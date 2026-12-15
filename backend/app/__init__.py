@@ -1,0 +1,1 @@
+"""HelioMind backend application."""

@@ -1,8 +1,33 @@
-# Progress
+# HelioMind progress and module plan
 
-Update this file at the end of every module (done, files changed, known issues).
+## Current checkpoint
 
-- [ ] M0 Foundation and repo setup
+- [x] Setup: Git initialized; original files committed as `26c602b` (`Initial commit: project blueprint and instructions`).
+- [x] Phase 1: read blueprint and AGENTS.md; reported understanding and risks.
+- [x] User confirmed Phase 1 and supplied eight specification decisions.
+- [x] Phase 2: record decisions in `docs/ASSUMPTIONS.md` and prepare the M0-M12 checklist below.
+- [x] User approves the plan and explicitly proposed conventions, with deterministic shared scheduling, naive costed baseline SOC restoration, exact formulas, and continuous progress updates.
+- [ ] Phase 3: M0 completed; M1-M12 each require a separate explicit proceed.
+- [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
+
+M0 is complete; awaiting `Proceed to M1?`. No later module is authorized. `docs/BLUEPRINT.md` is unchanged; `docs/ASSUMPTIONS.md` is the approved companion specification.
+
+## Rules for every module
+
+- Read blueprint, assumptions, and applicable AGENTS.md instructions; build only the authorized module.
+- Implement fully with no placeholders or fabricated results. Keep engine functions pure, typed, and deterministic; use seeded randomness.
+- Backend: Python 3.11, FastAPI, Pydantic v2, pytest, ruff, mypy. Frontend: React 18, strict TypeScript, Tailwind, token-only colors, ESLint, Prettier, Vitest.
+- Preserve 15-minute alignment and units. Every strategy's decision intervals have reason codes and explanations.
+- Strategies share inputs, complete-run obligations, initial conditions, terminal SOC, and metric accounting. Report simulated cost and comfort together.
+- Run all tests and linters available at the module, existing regression tests, type checks, and build checks. Fix failures; report unavailable hosted CI honestly.
+- Update completion records with actual files, commands/results, deviations, and known issues; commit `M<number>: <module name>`.
+- Report what was built, how to run/verify it, results, deviations, and issues. Ask `Proceed to M<next>?` and stop. After M12, perform Phase 4 instead.
+
+File lists include creates and explicit updates. Necessary package `__init__.py` files, lockfiles, configuration, and supporting tests belong to their owning module. No listed path authorizes implementing later features early.
+
+## Module checklist
+
+- [x] M0 Foundation and repo setup
 - [ ] M1 Domain models and catalogs
 - [ ] M2 Environment engine: tariff, weather, solar
 - [ ] M3 Thermal and comfort model
@@ -15,3 +40,240 @@ Update this file at the end of every module (done, files changed, known issues).
 - [ ] M10 Dashboard and Timeline Explorer
 - [ ] M11 What-If Lab, Resilience and Investment Advisor
 - [ ] M12 Reports, alerts, polish and release
+
+## M0: Foundation and repo setup
+
+**Status:** Complete, 2026-12-15. M0 only; M1 has not started.
+
+**Actual files changed:** Root `.gitignore`, `.gitattributes`, `Makefile`, `README.md`, `PROGRESS.md`; `.github/workflows/ci.yml`; `docs/ASSUMPTIONS.md`; `tools/tasks.py`. Backend: `pyproject.toml`, `uv.lock`, `.python-version`, application/API package initializers, `app/main.py`, `app/api/health.py`, `tests/conftest.py`, `tests/test_health.py`. Frontend: `package.json`, `package-lock.json`, `index.html`, Vite/Tailwind/PostCSS/ESLint/Prettier configurations, three TypeScript project configs, `src/main.tsx`, `App.tsx`, `App.test.tsx`, `index.css`, `vite-env.d.ts`, `design/tokens.ts`, `lib/api.ts`, `test/setup.ts`. Blueprint and AGENTS.md are unchanged.
+
+**Verification evidence:** Commands used workspace-local GNU Make 4.4.1 (`./.tools/make.exe`) because Make is not installed globally. Every Make target delegates to the same documented portable Python runner.
+
+| Check | Result |
+| --- | --- |
+| `make setup` | PASS: `uv sync --locked` and clean `npm ci`; npm audit reports zero known vulnerabilities |
+| `make test` | PASS: pytest 2/2, Vitest 6/6, no skipped tests |
+| `make lint` | PASS: ruff lint/format, strict mypy (7 source files), strict TypeScript, ESLint with zero warnings, Prettier |
+| `make build` | PASS: TypeScript and Vite production bundle |
+| `make dev` | PASS: both apps start; direct health, Vite-proxied health and frontend HTML return successful responses |
+| Browser verification | PASS: local Chrome, real API, check-again action, induced connection failure/recovery, no page errors; desktop 1440x1000 and tablet 768x1024 without horizontal overflow; screenshots visually inspected |
+| Shutdown | PASS: Ctrl+C stops the apps and both 8000/5173 listening ports are released |
+| Workflow validation | PASS: standalone actionlint 1.7.12 validates the Ubuntu/Windows workflow |
+| Repository review | PASS: whitespace check; application colors occur only in tokens; no M1 files; blueprint/rules unchanged |
+
+**Environment:** Windows, backend CPython 3.11.14, Node 24.21.0, npm 11.8.0, uv 0.9.6. Lockfiles retain exact dependency versions. The task runner also ran under the machine's default Python 3.14 while uv correctly selected Python 3.11 for backend commands.
+
+**Decisions and fixes:** Approved scheduler/naive SOC conditions and exact comfort/tolerance formulas recorded in ASSUMPTIONS.md and README. Current Starlette TestClient uses httpx2; no deprecation warnings are suppressed. Restricted hot reload to `backend/app`, fixed cross-platform typing and readonly token adaptation, and selected supported ESLint. These are M0 implementation details; no further blueprint change was made.
+
+**Known issues/verification limits:** No Git remote is configured, so hosted GitHub Actions and the Linux matrix job have not run; do not call CI green. Integrated browser initialization failed due to its sandbox helper, so real browser checks used an ignored local Playwright/Chrome script instead. `.tools` contains only ignored local verification tools/screenshots, not shipped app dependencies. GNU Make remains an external prerequisite; documented Python equivalents work without it. No unresolved local test/lint/build failures.
+
+**Commit title:** `M0: Foundation and repo setup` (identify its hash with `git log -1` after the checkpoint commit). **Checkpoint:** awaiting user approval to proceed to M1.
+
+**Files**
+
+- Create `README.md`, `Makefile`, `tools/tasks.py`, `.github/workflows/ci.yml`.
+- Create `backend/pyproject.toml`, dependency lockfile, `backend/app/main.py`, `backend/app/api/health.py`, `backend/tests/conftest.py`, `backend/tests/test_health.py`.
+- Create `frontend/package.json`, `package-lock.json`, `index.html`, `vite.config.ts`, strict `tsconfig*.json`, Tailwind/PostCSS and ESLint/Prettier configuration under `frontend/`.
+- Create `frontend/src/main.tsx`, `App.tsx`, `index.css`, `vite-env.d.ts`, `design/tokens.ts`, `lib/api.ts`, `test/setup.ts`, `App.test.tsx`.
+- Update `.gitignore` and progress; preserve AGENTS.md.
+
+**Key functions/components:** FastAPI app factory, typed real `GET /api/health`, frontend health client/page with loading/success/error states, development proxy. Establish only the tokens needed for this page; expand in M8. Portable task runner behind `make dev`, `make test`, `make lint`, with Windows prerequisites and clean shutdown of both servers. CI installs pinned dependencies and runs tests, linters, type/format checks, and frontend build.
+
+**Tests:** TestClient health response/status; Vitest health page loading/success/failure with mocked transport. Production page always calls the endpoint.
+
+**Done when**
+
+- [x] `make dev` starts both apps and the browser reaches backend health.
+- [x] `make test`, `make lint`, mypy, TypeScript checks, and frontend build pass.
+- [x] CI workflow defines equivalent checks and passes actionlint. Hosted execution explicitly unverified: no remote exists.
+- [x] README setup verified from lockfiles; actual results recorded for `M0: Foundation and repo setup`; stop at this checkpoint.
+
+## M1: Domain models and catalogs
+
+**Files:** Create `backend/app/domain/models.py`, `schedules.py`, `catalog.py`, `presets.py`; create `backend/tests/test_domain_models.py`, `test_catalog.py`, `test_presets.py`. Update assumptions with implemented editable preset/appliance defaults and progress.
+
+**Key functions/components:** Pydantic Site, Zone, ApplianceGroup, SolarArray, Battery, Tariff/periods, ComfortBand, Scenario, occupancy and shiftable-run inputs. Catalog all ten specified appliance categories with watts, duty profiles, flexibility, and explicit criticality/normal-load handling. Six independent editable presets with approved thermal defaults and critical additions. Validate finite ranges, counts, SOC/efficiency, comfort ordering, schedules, references, and run energy/duration/windows. Define zero assets/absent AC explicitly.
+
+**Tests:** All presets/catalog entries validate and round-trip; copied presets cannot leak mutations. Reject negative/nonfinite values, invalid SOC/efficiency, inconsistent comfort bounds, malformed/overlapping schedules, bad references, and impossible run windows. Verify initial SOC 50%, reserve 20%, preferred starting temperatures, timezone, and critical-load protection.
+
+**Done when**
+
+- [ ] All six presets load with documented editable defaults and no simulated outputs invented.
+- [ ] Cross-midnight schedules are representable; invalid input fails clearly.
+- [ ] Full tests/linters pass; commit `M1: Domain models and catalogs`; stop.
+
+## M2: Environment engine: tariff, weather, solar
+
+**Files:** Create `backend/app/engine/environment/tariff.py`, `weather.py`, `solar.py`, `timebase.py`; `backend/app/domain/weather.py`. Create `backend/tests/test_tariff.py`, `test_weather.py`, `test_solar.py`, `test_timebase.py`, frozen provider fixtures in `backend/tests/fixtures/weather/`. Update dependencies/locks, assumptions, progress as needed.
+
+**Key functions/components:** Dated tariff resolver with weekday/weekend and midnight boundaries; Open-Meteo client/normalizer for temperature, humidity, cloud cover, irradiance; cache with source/freshness; seeded synthetic fallback. Support 24-hour and seven-day weather plus 48-hour dispatch look-ahead. Solar model uses capacity, clear sky/clouds, and derate; document provider-irradiance usage to avoid double cloud attenuation. Pure alignment/normalization separated from network/cache effects.
+
+**Tests:** Solar zero at night, near-midday peak, array-size scaling, bounds, repeatable fallback. Tariff crossings/boundaries/weekday changes and timezone alignment. Mock HTTP and fixed clock for success, timeout, bad payload, cache hit/expiry, fallback, and horizon lengths.
+
+**Done when**
+
+- [ ] 96 daily intervals, 192 look-ahead intervals, and seven-day series are consistently aligned.
+- [ ] Offline simulation is reproducible and weather provenance visible.
+- [ ] Full tests/linters pass; commit `M2: Environment engine: tariff, weather, solar`; stop.
+
+## M3: Thermal and comfort model
+
+**Files:** Create `backend/app/engine/thermal/rc.py`, `ac.py`, `comfort.py`, `simulation.py`; `backend/tests/test_thermal_rc.py`, `test_ac.py`, `test_comfort.py`, `test_thermal_simulation.py`. Update assumptions with discretization, units, interval semantics and validated preset defaults; update progress.
+
+**Key functions/components:** Pure RC step and zone/setpoint simulation, occupancy/background/appliance/solar gains without double counting, inverter modulation and fixed-speed duty cycling. Start at preferred setpoint. Comfort score, degree-hours, occupied violation percentage, explicit no-occupancy status, and `predict_drift`. Share thermal coefficients/discretization with the future LP.
+
+**Tests:** Pre-cooling prolongs comfort; hotter outdoor conditions worsen drift under otherwise identical inputs. Analytical no-cooling/equilibrium cases, AC saturation/COP conversion, stability at proposed defaults, lower/upper violations, unoccupied/zero-occupancy cases, and multi-zone alignment.
+
+**Done when**
+
+- [ ] Thermal energy/units are consistent; undersized AC produces visible violations rather than clipped temperatures.
+- [ ] Drift/pre-cooling and occupied comfort acceptance tests pass.
+- [ ] Full tests/linters pass; commit `M3: Thermal and comfort model`; stop.
+
+## M4: Baseline simulator and battery model
+
+**Files:** Create `backend/app/domain/results.py`; `backend/app/engine/battery.py`, `loads.py`, `dispatch.py`, `baseline.py`, `metrics.py`, `validation.py`. Create `backend/tests/test_battery.py`, `test_loads.py`, `test_dispatch.py`, `test_baseline.py`, `test_metrics.py`, deterministic scenario fixtures. Update assumptions with inverter boundaries, demand/emissions estimates, terminal treatment; update progress.
+
+**Key functions/components:** Common PlanInterval/PlanResult/KPIReport and feasibility diagnostics. Pure split-efficiency SOC transitions, reserve/outage policy, power limits, hybrid-inverter accounting. Proposed deterministic whole-run scheduler, respecting deadlines/known outages and energy; common load obligations and shedding order. Baseline fixed setpoints, surplus charging, load-following discharge, and approved costed terminal guard. Per-step power/energy accounting, curtailment, cost, comfort, and honest critical/terminal infeasibility. Metrics for import/export/demand cost, grid/peak energy, self-consumption, cycles, carbon, comfort and simulated savings with defined zero-denominator behavior.
+
+**Tests:** Per-step energy conservation; SOC/reserve/efficiency/terminal bounds and combined inverter limit. Whole-run timing/energy, impossible schedules, critical protection, shared immutable schedule. No solar/battery, outages, critical shortage, terminal failure, deterministic reruns. Hand-computed costs, actual month lengths/prior peaks, throughput/carbon/comfort, and zero-baseline comparisons.
+
+**Done when**
+
+- [ ] Baseline yields 96 explained intervals or explicit infeasibility; it cannot win by net battery depletion.
+- [ ] All physical constraints and reported metrics reconcile to interval data.
+- [ ] Full tests/linters pass; commit `M4: Baseline simulator and battery model`; stop.
+
+## M5: Rule-based smart decision engine
+
+**Files:** Create `backend/app/engine/rules.py`, `modes.py`, `explanations.py`; `backend/tests/test_rules.py`, `test_modes.py`, `test_explanations.py`. Update common dispatch/load helpers only as needed, assumptions for mode defaults, and progress.
+
+**Key functions/components:** Forecast-aware SOC targets, solar-first dispatch, surplus allocation, pre-cooling, peak discharge/setpoint relaxation, cheap-grid weak-solar charging, comfort override, critical-only outage mode. Five mode presets with documented weights used by the M6 objective evaluator. Same run obligations, inverter/battery/terminal constraints as baseline. Explain primary and concurrent actions, including terminal restoration and feasibility failures.
+
+**Tests:** Every rule and priority conflict; pre-peak target, tomorrow's weak solar, midnight cheap periods, comfort override/outage shedding. Reference household solar+battery beats baseline cost with occupied comfort at least 95%, without fixed savings. All modes deterministic/physically valid, terminal SOC preserved, all intervals truthfully explained.
+
+**Done when**
+
+- [ ] Reference acceptance passes; adverse scenarios report actual comfort and feasibility.
+- [ ] Every interval has a reason and explanation; mode parameters are auditable.
+- [ ] Full tests/linters pass; commit `M5: Rule-based smart decision engine`; stop.
+
+## M6: LP optimizer
+
+**Files:** Create `backend/app/engine/optimizer.py`, `objective.py`; `backend/tests/test_optimizer.py`, `test_objective.py`, `backend/benchmarks/benchmark_optimizer.py`. Update rules/modes to share objective evaluation, dependencies/locks, assumptions, progress as needed.
+
+**Key functions/components:** SciPy `linprog`/HiGHS variables for import/export, charge/discharge/SOC, cooling, temperature, comfort slack, peak demand. Energy/RC dynamics, power/inverter limits, hard critical/outage service, terminal SOC, and proposed fixed whole-run schedule. Common cost/discomfort/peak/wear evaluator; proposed Cost Saver rule-cost cap and documented tolerance. Derive interval reasons and validate returned schedules with the common simulator; label solver/invalid-result fallback explicitly. Ask before changing the prescribed mathematical approach.
+
+**Tests:** Objective no worse than rules under identical weights; Cost Saver cost also no worse within tolerance; cost and comfort retained side by side. Check every energy/thermal/SOC/terminal/inverter/outage constraint and slack, opposing-flow artifacts, result translation, solver exceptions/infeasibility/fallback, numerical comparisons, small analytical cases. Benchmark reference household 96 steps/one to three zones with hardware and solver/end-to-end scope recorded.
+
+**Done when**
+
+- [ ] Approved objective/cost acceptance and physical validation pass on shared scenarios.
+- [ ] Under-two-second goal is measured; misses are reported as issues rather than concealed or called correctness failures.
+- [ ] Full tests/linters pass; commit `M6: LP optimizer`; stop.
+
+## M7: API and persistence
+
+**Files:** Create `backend/app/api/presets.py`, `sites.py`, `weather.py`, `simulate.py`, `compare.py`, `scenarios.py`, `export.py`, `errors.py`. Create `backend/app/services/database.py`, `sites.py`, `simulation.py`, `scenarios.py`, `exports.py`; `backend/app/persistence/models.py`, `backend/alembic.ini`, `backend/migrations/env.py`, `backend/migrations/versions/0001_initial.py`. Add integration tests under `backend/tests/api/`, persistence/migration/export tests and isolated DB fixtures. Update app wiring, locks, README API docs, assumptions, progress.
+
+**Key functions/components:** Real preset/site CRUD/weather APIs, three simulation routes, comparison, scenario save/list/load, CSV and PDF export. SQLModel/SQLite persistence with Alembic and PostgreSQL-compatible schema choices. Comparison service freezes shared inputs/weather/run schedules and returns cost/comfort, objective weights, simulated labels, provenance, fallback/infeasibility. Consistent request/error schemas and OpenAPI. Data-complete exports work now; M12 adds branded charts/polish.
+
+**Tests:** TestClient site-to-three-strategy comparison with fixed weather. CRUD, validation/not-found, error consistency, isolated persistence, scenario reproducibility, clean database migration. CSV/PDF values reconcile with interval output and show cost/comfort; visually inspect rendered PDF pages during implementation.
+
+**Done when**
+
+- [ ] Every specified endpoint performs its actual operation and has documented schemas.
+- [ ] Saved scenarios preserve reproducible inputs/metadata and exports reflect real results.
+- [ ] Full tests/linters pass; commit `M7: API and persistence`; stop.
+
+## M8: Design system and app shell
+
+**Files:** Expand `frontend/src/design/tokens.ts`; create typography/spacing helpers and `frontend/src/design/primitives/{Button,Card,Stat,Tabs,Slider,Select,Stepper,Tooltip,Badge,Skeleton,EmptyState,Toast}.tsx`. Create `frontend/src/app/{AppShell,Sidebar,TopBar,router,providers}.tsx`, `frontend/src/features/design/DesignPage.tsx`, design/app tests. Update App/styles, Tailwind mappings, dependencies/locks, progress.
+
+**Key functions/components:** Full blueprint tokens/palette/energy semantics, restrained darkest blue, specified fonts/radii/shadows, tabular figures and motion. Accessible reusable controls and real `/design` demonstration. Sidebar navigation for nine screens, top-bar scenario switcher, tablet layout, route transitions, reduced motion. Feature contents arrive in their assigned modules; do not fabricate results to populate navigation.
+
+**Tests:** Keyboard/label/focus behavior, tabs/select/slider, tooltip/toast, reduced motion, token-color enforcement and contrast checks. Inspect tablet layout/focus visibility manually as well as automated checks.
+
+**Done when**
+
+- [ ] Shell/primitives work at tablet width, meet AA contrast, and use token colors only.
+- [ ] Full tests/linters/type checks/build pass; commit `M8: Design system and app shell`; stop.
+
+## M9: Setup wizard
+
+**Files:** Create `frontend/src/features/wizard/{SetupWizard,SiteStep,AppliancesStep,AssetsStep,TariffStep,ComfortStep,ReviewStep}.tsx`, `store.ts`, `validation.ts`, wizard tests. Create reusable editors and actual screen components under `frontend/src/features/zones/` and `frontend/src/features/tariff-weather/`; typed API contracts/hooks under `frontend/src/lib/`. Update routes/providers, locks as needed, progress.
+
+**Key functions/components:** Six-step wizard with real presets, zones/appliance counters/computed power, asset settings/energy-flow animation, draggable tariff windows with keyboard editing, comfort/occupancy, review/Run. Zustand draft persistence, per-step validation, real create-site/comparison requests with recoverable errors. Expose editable SOC/reserve/thermal defaults and run obligations; tariffs labelled examples. Reuse editors for Zones and Appliances and Tariff and Weather screens, with real updates and weather provenance, so all blueprint screens have an owner.
+
+**Tests:** Presets, navigation, restored draft, estimates, inline validation, midnight tariffs, occupancy/asset bounds. API submission success/error/retry, persistent edits, comparison requests and keyboard alternatives.
+
+**Done when**
+
+- [ ] Empty state reaches a real result; measure under-two-minute flow goal.
+- [ ] Invalid values show accessible inline errors; editable inputs match assumptions.
+- [ ] Full tests/linters/type checks/build pass; commit `M9: Setup wizard`; stop.
+
+## M10: Dashboard and Timeline Explorer
+
+**Files:** Create `frontend/src/features/dashboard/{CommandCenter,KpiCards,StatusStrip,PlanSummary,ComfortHeatmap,ApplianceBreakdown}.tsx`; `frontend/src/features/timeline/{TimelineExplorer,PowerChart,SocChart,TemperatureChart,TariffBands,Scrubber,DecisionExplainer}.tsx`; chart adapters/formatters and dashboard/timeline tests. Update routes/hooks/progress.
+
+**Key functions/components:** Real strategy switcher, animated simulated savings/peak/solar/carbon KPIs, status/summary, adjacent cost and comfort including violations/degree-hours. Synchronized 96-step power/SOC/zone-temperature charts, comfort bands, tariff shading, scrubber and selected-interval explainer. Show action, reason, supporting values, assumptions and feasibility/fallback. Heatmap and appliance breakdown reconcile to backend output; no invented client KPIs.
+
+**Tests:** Fixture-to-chart/KPI consistency, strategy switch, zero/negative savings, no occupancy, infeasible/fallback states. Correct timestamp/interval selection, keyboard scrubber and chart/table alternatives. Profile 96 steps times three strategies on tablet/desktop and record responsiveness.
+
+**Done when**
+
+- [ ] Every interval is explainable; every number traces to output; cost/comfort remain visible together.
+- [ ] Charts stay responsive on the reference data.
+- [ ] Full tests/linters/type checks/build pass; commit `M10: Dashboard and Timeline Explorer`; stop.
+
+## M11: What-If Lab, Resilience and Investment Advisor
+
+**Files:** Create `backend/app/api/{whatif,resilience,advisor}.py`, `backend/app/services/{whatif,resilience,advisor,projections}.py`, API/service tests, `backend/benchmarks/benchmark_whatif.py`. Create `frontend/src/features/whatif/WhatIfLab.tsx`, `frontend/src/features/resilience/ResilienceSimulator.tsx`, `frontend/src/features/advisor/InvestmentAdvisor.tsx`, supporting hooks/controls/tests. Update assumptions with all economic/scaling defaults, routes/API clients/README/progress.
+
+**Key functions/components:** `/api/whatif` real override/rerun for battery, solar, peak price, setpoints, with debounce and stale-request handling. `/api/resilience` chosen outage start, critical/comfort survival, reserve access, first physical failure, horizon censoring and terminal restoration diagnostics. `/api/advisor` 30-day simulations for solar/battery alternatives, visible editable equipment/emissions/annualization estimates, honest rankings/no-payback states. All savings labelled simulated and cost/comfort shown together.
+
+**Tests:** Override versus direct rerun and original-scenario immutability; stale frontend responses ignored. Analytically checkable survival, reserve, critical limits, comfort, no energy, horizon and terminal failures. Trace 30-day output to annual savings/payback, economic edits, zero/negative savings and repeatability. Measure about-one-second what-if reference goal with environment/scope.
+
+**Done when**
+
+- [ ] All three workflows use real simulations and visible assumptions; advisor values trace to outputs.
+- [ ] Performance goal and any miss are reported honestly.
+- [ ] Full tests/linters/type checks/build pass; commit `M11: What-If Lab, Resilience and Investment Advisor`; stop.
+
+## M12: Reports, alerts, polish and release
+
+**Files:** Create `frontend/src/features/reports/{ReportsPage,ScenarioComparison,ExportControls}.tsx`, `frontend/src/features/alerts/AlertsCenter.tsx`, shared error boundaries/demo initialization. Create `backend/app/services/{alerts,demo}.py`, needed alert/projection routes, report assets/templates under `backend/app/services/report_templates/`. Expand existing export/scenario/projection tests/services. Create `frontend/playwright.config.ts`, `frontend/e2e/wizard-dashboard.spec.ts`, `frontend/e2e/demo-reports.spec.ts`, `docs/assets/` screenshots and 60-second demo GIF. Expand README; update CI/locks/assumptions/progress.
+
+**Key functions/components:** Saved scenario browser/side-by-side comparison; branded report with computed KPIs/charts/all 96 decisions, cost/comfort, provenance and simulated labels. Actual low-battery/cloud/comfort alerts, seven-day/monthly projections with visible assumptions. Seeded offline demo generated through the engine. Loading/empty/error states, keyboard access, responsive polish on all nine screens. Fresh-clone one-command start, full README setup/architecture/API/design decisions/limitations and blueprint credits.
+
+**Tests:** Playwright wizard-to-dashboard, offline demo, explanation, scenario save/load/compare, and export smoke. Alert boundaries/projection math, report-result consistency, regression/error recovery/keyboard flow. Render and inspect every report page; confirm screenshots/GIF depict actual implemented behavior.
+
+**Done when**
+
+- [ ] Fresh clone starts with one documented command; offline demo and all nine screens work.
+- [ ] Reports/projections reconcile with outputs and expose assumptions/unmet comfort.
+- [ ] Full tests, linters, type checks, production build, Playwright pass; verify hosted CI where available.
+- [ ] README/assets/credits complete; commit `M12: Reports, alerts, polish and release`.
+- [ ] Phase 4: rerun complete suite, give final summary and next improvements, and disclose remaining issues.
+
+## Approved planning decisions
+
+The user approved all marked proposals in `docs/ASSUMPTIONS.md`: identical deterministic scheduling outside LP, naive costed baseline terminal restoration, thermal/occupancy tables and critical additions, comfort aggregation, tolerance, time boundaries, and demand-charge formula. Exact formulas and explicit scheduler limitations are recorded in the spec and README. Keep this file in sync with changes.
+
+Shared fixed scheduling means the optimizer optimizes energy/cooling around complete appliance runs; it does not claim globally optimal appliance starts. If joint start optimization is wanted, obtain approval for a model/solver change before implementation.
+
+Mode weights, economic estimates, and solver settings are documented when their modules introduce them. Ask before any departure from the specification. Physically infeasible scenarios are explicit; hard constraints are never silently relaxed.
+
+## Module completion record template
+
+Replace planned status with actual evidence in the completed module's section:
+
+- Status and completion date:
+- Actual files created/changed:
+- Test/lint/type-check/build commands and results:
+- Performance/manual verification and environment:
+- Approved deviations and assumption references:
+- Known issues, including unavailable hosted CI:
+- Commit hash and exact module title:
+- User checkpoint: awaiting `Proceed to M<next>?`, or Phase 4 complete after M12.

@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply m-0 min-h-screen bg-gradient-to-b from-page to-surface font-body text-body antialiased;
+  }
+
+  h1,
+  h2 {
+    @apply font-heading text-heading;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    @apply outline outline-2 outline-offset-4 outline-primary;
+  }
+}
