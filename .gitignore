@@ -19,3 +19,5 @@ htmlcov/
 .env.*
 !.env.example
 .weather-cache/
+
+backend/data/

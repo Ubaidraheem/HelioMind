@@ -142,6 +142,7 @@ def main() -> int:
                     "app",
                     "tests",
                     "benchmarks",
+                    "migrations",
                     "../tools",
                 ),
                 BACKEND,
@@ -156,11 +157,15 @@ def main() -> int:
                     "app",
                     "tests",
                     "benchmarks",
+                    "migrations",
                     "../tools",
                 ),
                 BACKEND,
             )
-            run(python_command("mypy", "app", "tests", "benchmarks", "../tools"), BACKEND)
+            run(
+                python_command("mypy", "app", "tests", "benchmarks", "migrations", "../tools"),
+                BACKEND,
+            )
             run([executable("npm"), "run", "typecheck"], FRONTEND)
             run([executable("npm"), "run", "lint"], FRONTEND)
         else:

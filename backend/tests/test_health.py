@@ -8,7 +8,11 @@ def test_health_returns_live_service_contract(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/json"
-    assert response.json() == {"status": "ok", "service": "heliomind-api"}
+    payload = response.json()
+    meta = payload.pop("metadata")
+    assert payload == {"status": "ok", "service": "heliomind-api"}
+    assert meta["simulated"] and meta["perfect_foresight"]
+    assert meta["assumptions_version"] == "M7-v1"
 
 
 def test_health_is_documented_with_response_schema(client: TestClient) -> None:

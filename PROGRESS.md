@@ -7,10 +7,10 @@
 - [x] User confirmed Phase 1 and supplied eight specification decisions.
 - [x] Phase 2: record decisions in `docs/ASSUMPTIONS.md` and prepare the M0-M12 checklist below.
 - [x] User approves the plan and explicitly proposed conventions, with deterministic shared scheduling, naive costed baseline SOC restoration, exact formulas, and continuous progress updates.
-- [ ] Phase 3: M0-M6 implemented; historical M5 cost miss addressed by M5c. M7-M12 require separate explicit proceed.
+- [ ] Phase 3: M0-M7 implemented; historical M5 cost miss addressed by M5c. M8-M12 require separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M0-M5 and M4b are complete. M5b is committed; M5c solar-aware pre-cooling is complete at its separate checkpoint. M6 is complete at its separate checkpoint. M5b keeps original baseline controls/M4b inputs unchanged, adds symmetric surplus-SOC valuation and a labelled fixed-pre-start reference, and investigates arbitrage with controlled ablations.
+M0-M7 and M4b/M5b/M5c are complete. M7 adds four-strategy APIs, explicit gross/credit/adjusted fields, primary gross-bill savings, metadata, SQLModel/SQLite/Alembic snapshots, CSV and validated errors. It preserves all accepted M6 engines/defaults. The PDF deferral to M12 is explicitly authorized. M7 stops at `Proceed to M8?`; no M8 work has started. Historical calibration/fairness/solar/optimizer evidence remains recorded below.
 
 ## Rules for every module
 
@@ -37,7 +37,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 - [x] M5b Fair cost comparison (separate checkpoint; 40 honest comfort-reference losses)
 - [x] M5c Solar-aware pre-cooling (36/36 solar targets; 86/86 previous wins protected)
 - [x] M6 LP optimizer
-- [ ] M7 API and persistence
+- [x] M7 API and persistence (separate checkpoint; awaiting M8 authorization)
 - [ ] M8 Design system and app shell
 - [ ] M9 Setup wizard
 - [ ] M10 Dashboard and Timeline Explorer
@@ -424,17 +424,37 @@ Hosted CI has not run. Passing physical/tests checks does not imply the missed h
 
 ## M7: API and persistence
 
-**Files:** Create `backend/app/api/presets.py`, `sites.py`, `weather.py`, `simulate.py`, `compare.py`, `scenarios.py`, `export.py`, `errors.py`. Create `backend/app/services/database.py`, `sites.py`, `simulation.py`, `scenarios.py`, `exports.py`; `backend/app/persistence/models.py`, `backend/alembic.ini`, `backend/migrations/env.py`, `backend/migrations/versions/0001_initial.py`. Add integration tests under `backend/tests/api/`, persistence/migration/export tests and isolated DB fixtures. Update app wiring, locks, README API docs, assumptions, progress.
+**Status:** Complete, 2026-12-16. M7 only. Implemented explicit gross_bill/inventory_credit/adjusted_cost, gross-bill headline savings, separate adjusted and comfort-reference savings, shared four-strategy comparison, input-hash cache, provenance/assumptions metadata, SQLModel/SQLite snapshots with Alembic, consistent field-level errors, OpenAPI and offline API tests. Every simulated/saved strategy retains comfort, degree-hours, peak-tariff grid energy, cycles and all explained intervals. Original Baseline and M6 physical engines/defaults remain unchanged. M8 remains unstarted.
 
-**Key functions/components:** Real preset/site CRUD/weather APIs, three simulation routes, comparison, scenario save/list/load, CSV and PDF export. SQLModel/SQLite persistence with Alembic and PostgreSQL-compatible schema choices. Comparison service freezes shared inputs/weather/run schedules and returns cost/comfort, objective weights, simulated labels, provenance, fallback/infeasibility. Consistent request/error schemas and OpenAPI. Data-complete exports work now; M12 adds branded charts/polish.
+**Files created:** API `schemas.py`, `dependencies.py`, `presets.py`, `sites.py`, `weather.py`, `simulate.py`, `compare.py`, `scenarios.py`, `export.py`, `errors.py`; services `container.py`, `database.py`, `sites.py`, `simulation.py`, `scenarios.py`, `exports.py` and package marker; persistence models/package; `backend/alembic.ini`, `backend/migrations/env.py`, `versions/0001_initial.py`; API test package/helpers plus six test files (contract, errors/site inputs, cache, persistence/CSV, weather, migrations); `backend/benchmarks/benchmark_api.py`; `docs/M7_API_REPORT.md`.
 
-**Tests:** TestClient site-to-three-strategy comparison with fixed weather. CRUD, validation/not-found, error consistency, isolated persistence, scenario reproducibility, clean database migration. CSV/PDF values reconcile with interval output and show cost/comfort; visually inspect rendered PDF pages during implementation.
+**Files updated:** `.gitignore`, app `main.py`/health router, backend dependency manifest/lock, test fixtures/health contract, `tools/tasks.py` (migrations included in all backend lint/type checks), README, ASSUMPTIONS and PROGRESS. No frontend, preset, engine or objective changes.
+
+**Key functions/components:** Real preset/site CRUD/weather APIs, four simulation roles including the labelled comfort reference, four-way comparison, scenario save/list/load and CSV export. User-authorized PDF endpoint returns 501 `pdf_deferred` with `TODO M12`. SQLModel/SQLite snapshots use real Alembic migrations and portable JSON tables. Responses retain gross bill, inventory credit, adjusted cost, gross-bill headline savings and separately named adjusted savings; all plans retain physical KPIs/reasons/provenance. A bounded 300-second input-hash LRU coalesces concurrent identical requests and never caches optimizer fallback. No engine, preset or weight changes.
+
+**Tests:** `python tools/tasks.py test` passes **665 backend tests in 220.22 s and 6 frontend tests**, no skips. The 42 new API/service tests cover TestClient four-way comparison and individual endpoints, full edited-site JSON flow, three money fields and both savings bases, negative adjusted-cost explanation, nonzero credit, all-interval reasons/shared schedules, nested validation/malformed JSON/mode conflict/not-found/conflict/sanitized-500 schemas/OpenAPI, forced solver and entrypoint fallback with retry, infeasible-plan savings suppression, isolated snapshot restart/exact full JSON load/exact numeric KPI recomputation without network, real Alembic upgrade/downgrade/reupgrade, PostgreSQL DDL compilation, offline/injected-source weather, CSV reconciliation and explicit PDF 501. Cache tests prove substantive hash coverage, volatile-provenance exclusion, TTL, LRU, concurrent identical computation sharing and failure recovery. Existing 120-reference-comparison/physical regressions still pass. Real HTTP transport is blocked in pytest. Initial tests caught nominal-zero solver roundoff and test-fixture field-name mistakes; these were corrected without changing physical output or acceptance tolerances.
+
+**Linters/build:** `python tools/tasks.py lint` passes ruff/check/format (114 files), strict mypy (113 source files), TypeScript, ESLint and Prettier. `python tools/tasks.py build` passes TypeScript/Vite production build (28 modules). `git diff --check` passes. Hosted CI has not been observed; local equivalents pass.
+
+**Measured real HTTP response time:** Separate Uvicorn/localhost TCP benchmark with five cold and five cached requests, full response transfer and JSON decode, retaining first samples: **cold median/worst 2.554623/3.474003 s; cached 0.077454/0.084231 s**. Cold requests miss the two-second goal. First complete response is 1,700,088 uncompressed bytes. Imports/startup/migration are excluded. The selected remedy is a process-local SHA256-input LRU (16 entries, 300 seconds), with shared computation for simultaneous identical misses. Strategies do not run concurrently. Fallbacks are never cached; weather values/settings/version changes invalidate entries. Full samples and actual response excerpt are in `docs/M7_API_REPORT.md`. Not a performance guarantee.
+
+**Simulated reference output:** Household/Balanced/solar+battery, 2026-06-15 seed 42: O/C/Rules/Optimizer gross bills 662.229871/701.658169/568.483593/256.282526 PKR; inventory credits zero, so adjusted costs equal bills. Comfort 75/100/100/100%, unmet degree-hours 16.712120/0/0/0. Rules/Optimizer gross headline savings 14.156154/61.300066%. This preserves accepted engine outputs; it does not hide the naive baseline's 75% comfort.
+
+**Persistence/provenance:** `M7-v1` records the unchanged M6 accounting plus the public API contract. All simulation/saved strategies include actual source, date, seed, role/mode, simulated/perfect-foresight flags and assumptions version. Configuration/error/bulk envelopes expose null scenario-specific fields; saved rows retain their own metadata. CSV carries metadata per row and all application responses include the metadata header. Loading snapshots never re-simulates. Tables use portable JSON/string types, but live PostgreSQL is not tested.
+
+**Authorized deviation/known issues:** User explicitly permits PDF stub, so its endpoint honestly returns 501 `pdf_deferred`/`TODO M12`; no PDF output or rendering is claimed. Cold compare latency and the 1.70 MB response are visible limits; cache is per-process, not durable or distributed. The frontend remains the existing health page. Authentication/multi-host deployment is not claimed. Perfect foresight, synthetic hot-day weather, stock estimates and accepted M6 model limits remain. No other blueprint deviation or default tuning.
+
+**Reproduce:** Root `python tools/tasks.py dev`, tests/lint/build commands above; API docs `http://127.0.0.1:8000/docs`. From backend `uv run --locked alembic upgrade head`; `uv run --locked python -m benchmarks.benchmark_api --repeats 5 --output ../docs/M7_API_REPORT.md`. README includes complete endpoint list and PowerShell compare/save/load/CSV example. The measured report includes actual Household/Balanced/both-assets request/response and all numeric summary fields.
+
+**Commit:** `M7: API and persistence` (exact hash supplied in checkpoint report/Git log).
+
+**User checkpoint:** Stop and ask `Proceed to M8?`. No M8 implementation.
 
 **Done when**
 
-- [ ] Every specified endpoint performs its actual operation and has documented schemas.
-- [ ] Saved scenarios preserve reproducible inputs/metadata and exports reflect real results.
-- [ ] Full tests/linters pass; commit `M7: API and persistence`; stop.
+- [x] Every specified endpoint has documented schemas and actual behavior; user-authorized PDF returns explicit 501/TODO M12.
+- [x] Saved scenarios preserve reproducible inputs/metadata; CSV exports reflect real results.
+- [x] Full tests/linters/build pass; commit `M7: API and persistence`; stop.
 
 ## M8: Design system and app shell
 

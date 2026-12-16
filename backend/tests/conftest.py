@@ -1,6 +1,7 @@
 """Isolated API test clients."""
 
 from collections.abc import Iterator
+from pathlib import Path
 from typing import TYPE_CHECKING, NoReturn
 
 import httpx2
@@ -25,8 +26,10 @@ def block_real_http(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
-    with TestClient(create_app()) as test_client:
+def client(tmp_path: Path) -> Iterator[TestClient]:
+    with TestClient(
+        create_app(database_url=f"sqlite:///{(tmp_path / 'api.db').as_posix()}")
+    ) as test_client:
         yield test_client
 
 

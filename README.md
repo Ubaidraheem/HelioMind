@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M6 — LP optimizer.** Baseline, the labelled comfort reference, five M5c rule modes and the HiGHS optimizer share physical models, appliance jobs and inventory accounting. Every LP plan is replayed through the full simulator and independent audits; failed solves return an explicitly labelled Rules fallback. All 120 reference and 150 held-out optimizer cases pass weighted acceptance, including Cost Saver's additional cost/comfort check. Figures are simulated with perfect foresight, not measured savings. The frontend remains the health connection page; simulation API/persistence and dashboards belong to M7 onward.
+**Current release: M7 — API and persistence.** FastAPI exposes four-strategy comparisons, explicit cash bills and inventory credits, immutable saved scenarios, site CRUD, offline weather and CSV exports. SQLite uses SQLModel with Alembic migrations. Baseline, the labelled comfort reference, five M5c rule modes and the HiGHS optimizer retain the accepted M6 physical models and shared deterministic appliance schedule. Headline savings use gross bills; adjusted-cost savings are separate. Figures are simulated with perfect foresight, not measured savings. The frontend remains the health connection page; app shell and dashboard work require later checkpoints. PDF returns a labelled `TODO M12`/501, as explicitly authorized for M7.
 
 ## Prerequisites
 
@@ -32,7 +32,7 @@ python tools/tasks.py dev
 | Address | Purpose |
 | --- | --- |
 | `http://127.0.0.1:5173` | React/Vite development page |
-| `http://127.0.0.1:8000/api/health` | API liveness: `{"status":"ok","service":"heliomind-api"}` |
+| `http://127.0.0.1:8000/api/health` | API liveness: status/service plus metadata |
 | `http://127.0.0.1:8000/docs` | FastAPI interactive API documentation |
 | `http://127.0.0.1:8000/openapi.json` | API schema |
 
@@ -71,6 +71,80 @@ PROGRESS.md          Approved M0–M12 plan and checkpoint evidence
 ```
 
 React 18, strict TypeScript, Tailwind, FastAPI, and Pydantic v2 follow the blueprint. The minimal M0 palette lives only in `frontend/src/design/tokens.ts`; the complete design system belongs to M8. Both development servers stop when the runner is interrupted or either server fails.
+
+## M7 API and persistence
+
+Start both apps with `python tools/tasks.py dev`, or only the API from `backend/` with `uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000`. Startup applies Alembic migrations to `backend/data/heliomind.db`. For a different file, set `HELIOMIND_DATABASE_URL` before startup (PowerShell: `$env:HELIOMIND_DATABASE_URL='sqlite:///data/demo.db'`). From `backend/`, `uv run --locked alembic upgrade head` applies the same migration explicitly; `uv run --locked alembic current` shows its revision. No database or external HTTP service is required for tests.
+
+| Method | Endpoint | Operation |
+| --- | --- | --- |
+| GET | `/api/health` | Liveness with metadata |
+| GET | `/api/presets`, `/api/presets/{preset_id}` | Six editable presets / one preset |
+| GET, POST | `/api/sites` | List / create validated site JSON |
+| GET, PUT, DELETE | `/api/sites/{site_id}` | Get / replace / delete a site |
+| POST | `/api/weather` | 1-, 2- or 7-day weather; offline by default |
+| POST | `/api/simulate/baseline` | Original occupancy-only operator |
+| POST | `/api/simulate/comfort-reference` | Separately labelled naive pre-start reference |
+| POST | `/api/simulate/rules` | Five-mode rules plan |
+| POST | `/api/simulate/optimize` | Replayed LP plan or labelled Rules fallback |
+| POST | `/api/compare` | All four roles on identical resolved inputs |
+| GET, POST | `/api/scenarios` | List summaries / save server-computed snapshot |
+| GET | `/api/scenarios/{scenario_id}` | Load exact saved inputs, plans and metadata |
+| POST | `/api/export/csv` | Full inputs, summaries and explained interval rows |
+| POST | `/api/export/pdf` | HTTP 501 `pdf_deferred`, explicitly `TODO M12` |
+| GET | `/openapi.json`, `/docs`, `/redoc` | Actual schemas and interactive docs |
+
+All simulations accept exactly one of `preset` or full `scenario` JSON. For a stored site, load its JSON and place it in `scenario.site`; there is no hidden reference to mutable site defaults. Optional `weather`, `load_settings`, `metrics_settings`, `rule_parameters` and `optimizer_settings` are validated and frozen in the result. Unknown fields and nonfinite numbers are rejected. A supplied weather series must cover the aligned 48-hour window. `offline=false` explicitly enables Open-Meteo with the existing synthetic fallback.
+
+Example `POST /api/compare` body, Household with solar+battery in Balanced mode:
+
+```json
+{
+  "preset": {
+    "id": "household",
+    "date": "2026-06-15",
+    "mode": "balanced",
+    "seed": 42,
+    "solar_enabled": true,
+    "battery_enabled": true
+  },
+  "offline": true
+}
+```
+
+Using PowerShell while the API is running:
+
+```powershell
+$payload = @{ preset = @{ id='household'; date='2026-06-15'; mode='balanced'; seed=42; solar_enabled=$true; battery_enabled=$true }; offline=$true }
+$body = $payload | ConvertTo-Json -Depth 10
+$comparison = Invoke-RestMethod http://127.0.0.1:8000/api/compare -Method Post -ContentType 'application/json' -Body $body
+$comparison.results.optimizer | Select-Object gross_bill,inventory_credit,adjusted_cost,comfort_percentage,unmet_degree_hours,peak_hour_grid_kwh,battery_cycles,headline_savings,adjusted_cost_savings
+$save = @{ name='Balanced household'; request=$payload } | ConvertTo-Json -Depth 10
+$saved = Invoke-RestMethod http://127.0.0.1:8000/api/scenarios -Method Post -ContentType 'application/json' -Body $save
+Invoke-RestMethod "http://127.0.0.1:8000/api/scenarios/$($saved.id)"
+$export = @{ saved_scenario_id=$saved.id } | ConvertTo-Json
+Invoke-WebRequest http://127.0.0.1:8000/api/export/csv -Method Post -ContentType 'application/json' -Body $export -OutFile household.csv
+```
+
+The [measured M7 report](docs/M7_API_REPORT.md) includes an actual HTTP 200 response excerpt with all four cost/KPI/savings summaries and full per-strategy metadata. For that simulated example, Baseline/comfort reference/Rules/Optimizer gross bills are 662.23/701.66/568.48/256.28 PKR. Credits are zero; comfort is 75%/100%/100%/100%. Rules/Optimizer **gross-bill** headline savings are 14.16%/61.30% versus occupancy-only Baseline. These are measured simulation outputs, not constants used by the API. Gross bill, inventory credit and adjusted cost remain distinct even when the first and third happen to be equal.
+
+`headline_savings` always compares gross bills. `adjusted_cost_savings` compares estimated inventory-adjusted costs separately. Comfort-reference savings have their own explicitly named fields and are suppressed if actual comfort is not matched. Invalid physical plans cannot claim savings. Nonpositive reference bills yield null savings percentages with a reason. No-occupancy comfort and no-battery cycles are null. Every negative adjusted cost includes a short inventory-credit explanation: ending stored energy is not income. See [M7 assumptions](docs/ASSUMPTIONS.md#m7-api-cost-fields-and-persisted-snapshots-assumptions-version-m7-v1) for exact formulas, versioning and tolerances.
+
+Simulation/saved responses include `metadata` with `simulated=true`, `perfect_foresight=true`, actual weather source, date, seed, strategy, mode, `M7-v1` assumptions version, input hash and full weather provenance. All responses also expose `X-HelioMind-Metadata`; standard OpenAPI/Swagger and CSV bodies retain their formats. Configuration/error/list envelopes have null scenario-specific fields instead of invented weather/date; each saved result retains its own metadata. Solver failure returns HTTP 200 with a full Rules plan labelled `fallback=true`, `actual_strategy=rules`, `fallback_reason` and explained `OPTIMIZER_FALLBACK` intervals. It is not an optimizer success.
+
+Saved snapshots contain original requests, resolved weather/settings, all four plans, three costs and metadata. Load never invokes a new simulation; restarting the application or editing/deleting a site does not change saved numbers. To explicitly rerun, submit a loaded scenario's `inputs` to `/api/compare`. Wall-clock solve times can differ, while numeric physical KPIs reproduce exactly under locked dependencies. Clients cannot post replacement results. List endpoints accept `offset>=0` and `limit=1..100` (default 20). Site IDs are unique; duplicate creation returns 409.
+
+Errors consistently return `{ "metadata": {...}, "error": { "code": "validation_error", "message": "Request validation failed.", "details": [{ "location": ["body", "preset", "seed"], "field": "preset.seed", "message": "...", "type": "..." }] } }` with HTTP 422 for invalid inputs. Missing resources are 404; unexpected errors are sanitized 500. The OpenAPI contract documents the error envelope, complete inputs/results and actual costs.
+
+CSV accepts `{ "request": <simulation request> }` or `{ "saved_scenario_id": "<UUID>" }`. Its one inputs row, four summary rows and 384 explained interval rows preserve metadata and real values. Daily KPIs are blank in interval rows to prevent accidental repeated totals. PDF is the explicitly authorized M12 deferral, not a working export.
+
+Real localhost HTTP timing on this machine, five cold and five warm calls: **cold median/worst 2.554623/3.474003 s; cached 0.077454/0.084231 s**, including full response transfer/JSON decode, excluding startup/imports/migration. Cold calls miss the two-second goal. The response is approximately 1.70 MB. The implemented performance path is a process-local input-hash LRU (16 entries/300 seconds), not parallel strategy execution. Identical concurrent misses share a computation; fallback results are not cached, allowing retries. Hashes include all substantive inputs/weather/settings and assumptions version. Cached snapshots retain their original provenance. Different processes have separate caches. Reproduce the benchmark from `backend/`:
+
+```sh
+uv run --locked python -m benchmarks.benchmark_api --repeats 5 --output ../docs/M7_API_REPORT.md
+```
+
+API tests block real HTTP, use temporary SQLite databases and injected weather, and cover actual four-way runs, forced solver/entrypoint failure, credit semantics, exact snapshot restart/recompute, migration upgrade/downgrade, CRUD/errors/OpenAPI, CSV and cache concurrency/expiry/retry. PostgreSQL table SQL is compiled as a portability check; live PostgreSQL is not tested. This local application API does not yet provide multi-user authentication or production deployment hardening.
 
 ## Domain inputs and example presets
 
@@ -218,7 +292,7 @@ Cost Saver, Balanced, Comfort First, Eco and Outage Ready differ in pre-cooling,
 
 The comfort guard reruns any worsened zone with baseline thermal control through the shared simulator; it never selects a plan because baseline costs less. M5b additionally checks the optional arbitrage branch against the same rule policy with arbitrage off, rejecting a forecast cost increase or comfort regression. Requested and effective flags plus both forecast costs are saved. At the historical M5b checkpoint, household Eco versus Cost Saver was not an arbitrage defect: toggling Cost Saver's flag left its household result unchanged; Eco's other controls captured more PV. M5c changes those results: Cost Saver now costs 522.65 versus Eco 540.32 PKR for household solar+battery, both at 100% comfort. The wider check did find and reject real clinic/office arbitrage losses.
 
-No unmet temperature is clipped or hidden. The simulator remains temperature-only: humidity, perceived fan benefit, hourly marginal carbon and detailed HVAC design are not claimed. [M5 assumptions](docs/ASSUMPTIONS.md#m5-rule-engine-policy-and-fairness) retain original policy conventions; [M5b assumptions](docs/ASSUMPTIONS.md#m5b-fair-cost-comparison) supersede gross-bill-only savings and document the credit, fixed pre-start, marginal guard and all remaining losses. M4b stands without further tuning; the original baseline still has no early cooling. M6 remains unstarted.
+No unmet temperature is clipped or hidden. The simulator remains temperature-only: humidity, perceived fan benefit, hourly marginal carbon and detailed HVAC design are not claimed. [M5 assumptions](docs/ASSUMPTIONS.md#m5-rule-engine-policy-and-fairness) retain original policy conventions; [M5b assumptions](docs/ASSUMPTIONS.md#m5b-fair-cost-comparison) document inventory-adjusted comparison, the credit, fixed pre-start, marginal guard and historical remaining losses. M7 additionally exposes gross-bill headline savings separately from adjusted savings. M4b stands without further tuning; the original baseline still has no early cooling.
 
 ## Solar-aware rule evidence
 
@@ -263,7 +337,7 @@ These are binding design requirements for the later engine modules. See [ASSUMPT
 - Savings are always labelled **simulated**, computed from outputs, and compared under identical assumptions. Equipment prices, emission factors, and annualization are editable estimates.
 - Optimizer acceptance compares weighted objectives under the same weights. Cost Saver also checks electricity cost against rules within the documented tolerance.
 
-The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests, linters, a progress update, a named commit, and an explicit proceed gate. M6 requires a separate user proceed.
+The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests, linters, a progress update, a named commit, and an explicit proceed gate. M8 requires a separate user proceed.
 
 ## Credits
 

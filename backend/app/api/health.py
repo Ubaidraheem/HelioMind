@@ -2,8 +2,11 @@
 
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict
+
+from app.api.dependencies import expose_metadata
+from app.api.schemas import ResponseMetadata
 
 router = APIRouter(prefix="/api", tags=["health"])
 
@@ -15,8 +18,9 @@ class HealthResponse(BaseModel):
 
     status: Literal["ok"] = "ok"
     service: Literal["heliomind-api"] = "heliomind-api"
+    metadata: ResponseMetadata
 
 
 @router.get("/health", response_model=HealthResponse)
-def get_health() -> HealthResponse:
-    return HealthResponse()
+def get_health(request: Request) -> HealthResponse:
+    return HealthResponse(metadata=expose_metadata(request, ResponseMetadata(strategy="health")))
