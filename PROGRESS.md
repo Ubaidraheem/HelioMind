@@ -7,10 +7,10 @@
 - [x] User confirmed Phase 1 and supplied eight specification decisions.
 - [x] Phase 2: record decisions in `docs/ASSUMPTIONS.md` and prepare the M0-M12 checklist below.
 - [x] User approves the plan and explicitly proposed conventions, with deterministic shared scheduling, naive costed baseline SOC restoration, exact formulas, and continuous progress updates.
-- [ ] Phase 3: M0 completed; M1-M12 each require a separate explicit proceed.
+- [ ] Phase 3: M0 and M1 completed; M2-M12 each require a separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M0 is complete; awaiting `Proceed to M1?`. No later module is authorized. `docs/BLUEPRINT.md` is unchanged; `docs/ASSUMPTIONS.md` is the approved companion specification.
+M0 and M1 are complete; awaiting `Proceed to M2?`. M2 and later modules require separate approval. `docs/BLUEPRINT.md` is unchanged; `docs/ASSUMPTIONS.md` is the approved companion specification.
 
 ## Rules for every module
 
@@ -28,7 +28,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 ## Module checklist
 
 - [x] M0 Foundation and repo setup
-- [ ] M1 Domain models and catalogs
+- [x] M1 Domain models and catalogs
 - [ ] M2 Environment engine: tariff, weather, solar
 - [ ] M3 Thermal and comfort model
 - [ ] M4 Baseline simulator and battery model
@@ -43,7 +43,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 ## M0: Foundation and repo setup
 
-**Status:** Complete, 2026-12-15. M0 only; M1 has not started.
+**Status:** Complete, 2026-12-15. At that checkpoint only M0 was implemented; the M1 gate was approved on 2026-12-16.
 
 **Actual files changed:** Root `.gitignore`, `.gitattributes`, `Makefile`, `README.md`, `PROGRESS.md`; `.github/workflows/ci.yml`; `docs/ASSUMPTIONS.md`; `tools/tasks.py`. Backend: `pyproject.toml`, `uv.lock`, `.python-version`, application/API package initializers, `app/main.py`, `app/api/health.py`, `tests/conftest.py`, `tests/test_health.py`. Frontend: `package.json`, `package-lock.json`, `index.html`, Vite/Tailwind/PostCSS/ESLint/Prettier configurations, three TypeScript project configs, `src/main.tsx`, `App.tsx`, `App.test.tsx`, `index.css`, `vite-env.d.ts`, `design/tokens.ts`, `lib/api.ts`, `test/setup.ts`. Blueprint and AGENTS.md are unchanged.
 
@@ -67,7 +67,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 **Known issues/verification limits:** No Git remote is configured, so hosted GitHub Actions and the Linux matrix job have not run; do not call CI green. Integrated browser initialization failed due to its sandbox helper, so real browser checks used an ignored local Playwright/Chrome script instead. `.tools` contains only ignored local verification tools/screenshots, not shipped app dependencies. GNU Make remains an external prerequisite; documented Python equivalents work without it. No unresolved local test/lint/build failures.
 
-**Commit title:** `M0: Foundation and repo setup` (identify its hash with `git log -1` after the checkpoint commit). **Checkpoint:** awaiting user approval to proceed to M1.
+**Commit:** `e1c64f7` — `M0: Foundation and repo setup`. **Checkpoint:** user approved M1 on 2026-12-16; see its record below.
 
 **Files**
 
@@ -90,6 +90,35 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 ## M1: Domain models and catalogs
 
+**Status:** Complete, 2026-12-16. M1 only; M2 has not started.
+
+**Actual files created:** `backend/app/domain/__init__.py`, `base.py`, `models.py`, `schedules.py`, `catalog.py`, `presets.py`, `defaults.py`; `backend/tests/test_domain_models.py`, `test_schedules.py`, `test_catalog.py`, `test_presets.py`.
+
+**Actual files updated:** `backend/pyproject.toml`, `backend/uv.lock` (IANA tzdata runtime dependency), `docs/ASSUMPTIONS.md`, `README.md`, `PROGRESS.md`. No frontend, API behavior, blueprint, AGENTS.md, or M2 engine/provider files changed.
+
+**Built:** Typed Pydantic v2 Site, Zone, ApplianceGroup, SolarArray, Battery, Tariff/periods, ComfortBand, Scenario, location, thermal/AC input parameters, occupancy/duty schedules, and uninterrupted run requests. Immutable snapshots support validated copies and JSON round trips. Validators reject unknown fields, malformed/overlapping schedules, tariff gaps, invalid/nonfinite physical values, fractional/negative counts, inconsistent cooling/run descriptions, broken/duplicate references, and downgrading mandatory critical loads. Zero assets and zones without AC are supported.
+
+**Catalog/presets:** Ten required appliance kinds plus server/network and medical circuits; six independent site presets using approved thermal/occupancy tables. Refrigerator, lights and pumps are critical; school adds essential lights/network, clinic adds a designated medical circuit. Normal loads explicitly represent the approved normal shedding tier. AC input profiles represent availability; shiftable run requests specify their complete energy without extra duty demand. This module does not choose appliance starts, simulate trajectories, or compute KPIs.
+
+**Defaults documentation:** Every catalog input, shared location/tariff value, preset input and group override is in ASSUMPTIONS.md's complete reference with an editable-estimate label and a one-line justification. Inherited catalog values are referenced explicitly, unlisted equipment counts are estimated as zero, and starting temperatures derive from preferred setpoints. Standalone model defaults, schedule semantics, units, and exact input-consistency tolerances are documented. A deterministic generator updates the marked reference block, and tests fail on drift, including shared location/tariff override cases.
+
+| Check | Result |
+| --- | --- |
+| `make test` | PASS: 93 backend tests and 6 frontend tests, no skips |
+| `make lint` | PASS: ruff lint/format, strict mypy on 18 files, strict TypeScript, ESLint with zero warnings, Prettier |
+| `make build` | PASS: TypeScript and Vite production bundle |
+| README preset-load command | PASS: all six names load successfully |
+| Default-reference verification | PASS: generated reference exactly matches the committed specification block |
+| Scope/whitespace review | PASS: blueprint/rules unchanged; changes confined to M1 and supporting docs/dependency metadata |
+
+**Environment:** Windows, CPython 3.11.14, uv 0.9.6, Node 24.21.0; used ignored local GNU Make 4.4.1 as in M0. `python tools/tasks.py test/lint/build` runs the same commands without Make. Tests are independent of current time, random state, and network.
+
+**Decisions/deviations:** No unapproved blueprint change. Added `normal` flexibility to express the already-approved normal-load tier, retaining all three blueprint classes; added tzdata for portable IANA validation. Safety-critical flags remain constrained by the approved policy even though configuration inputs are editable estimates. Formula and default changes are documented rather than hidden.
+
+**Known issues/limits:** No unresolved local test/lint/type/build failures. Hosted CI remains unverified without a configured Git remote. Presets are uncalibrated editable estimates; no performance or savings claims. Combined-job scheduling, outage feasibility, battery dispatch/terminal restoration, and comfort simulation belong to their later modules.
+
+**Commit title:** `M1: Domain models and catalogs` (checkpoint hash reported after committing). **Checkpoint:** awaiting explicit `Proceed to M2?`.
+
 **Files:** Create `backend/app/domain/models.py`, `schedules.py`, `catalog.py`, `presets.py`; create `backend/tests/test_domain_models.py`, `test_catalog.py`, `test_presets.py`. Update assumptions with implemented editable preset/appliance defaults and progress.
 
 **Key functions/components:** Pydantic Site, Zone, ApplianceGroup, SolarArray, Battery, Tariff/periods, ComfortBand, Scenario, occupancy and shiftable-run inputs. Catalog all ten specified appliance categories with watts, duty profiles, flexibility, and explicit criticality/normal-load handling. Six independent editable presets with approved thermal defaults and critical additions. Validate finite ranges, counts, SOC/efficiency, comfort ordering, schedules, references, and run energy/duration/windows. Define zero assets/absent AC explicitly.
@@ -98,9 +127,9 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 **Done when**
 
-- [ ] All six presets load with documented editable defaults and no simulated outputs invented.
-- [ ] Cross-midnight schedules are representable; invalid input fails clearly.
-- [ ] Full tests/linters pass; commit `M1: Domain models and catalogs`; stop.
+- [x] All six presets load with documented editable defaults and no simulated outputs invented.
+- [x] Cross-midnight schedules are representable; invalid input fails clearly.
+- [x] Full tests/linters/build pass; record complete for `M1: Domain models and catalogs`; stop at this checkpoint.
 
 ## M2: Environment engine: tariff, weather, solar
 

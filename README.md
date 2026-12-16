@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M0 — foundation only.** The FastAPI health endpoint and React connection page work. Simulation, scheduling, optimization, and their dashboards arrive in later approved modules. No savings are claimed by this release.
+**Current release: M1 — domain models and catalogs.** The FastAPI health endpoint and React connection page work. The backend also provides validated site inputs, an editable appliance catalog, and six site presets. Simulation, scheduling, optimization, and their dashboards arrive in later approved modules. No savings are claimed by this release.
 
 ## Prerequisites
 
@@ -48,7 +48,7 @@ make build
 
 Without Make, replace each command with `python tools/tasks.py test`, `python tools/tasks.py lint`, or `python tools/tasks.py build`.
 
-- Tests: pytest/TestClient API contract checks and Vitest/Testing Library connection-state, failure, retry, and response-validation checks. Tests use mocked browser transport and do not require live network calls.
+- Tests: pytest input validation, schedule integrity, catalog/preset round trips, complete default-reference consistency, and TestClient health checks; Vitest/Testing Library connection, failure, retry, and response validation. Tests do not require live network calls.
 - Lint: ruff checks/formatting, strict mypy, strict TypeScript, ESLint (including React hooks), and Prettier. Component tests use accessible roles and names.
 - Build: TypeScript project checks and Vite production bundle.
 - GitHub Actions: equivalent install/test/lint/build tasks on Ubuntu and Windows for pushes and pull requests. Hosted CI requires a GitHub remote; local success is not represented as a hosted green run.
@@ -59,7 +59,8 @@ The production bundle is written to `frontend/dist`. `make build` verifies bundl
 
 ```text
 backend/app/          FastAPI entry point and health router
-backend/tests/        pytest API tests
+backend/app/domain/   Validated input models, schedules, appliance catalog, presets
+backend/tests/        pytest API, domain, catalog, preset, and documentation tests
 frontend/src/         React 18 connection page and typed API client
 frontend/src/design/  Single source of color tokens
 tools/tasks.py        Cross-platform setup/dev/test/lint/build orchestration
@@ -69,9 +70,38 @@ PROGRESS.md          Approved M0–M12 plan and checkpoint evidence
 
 React 18, strict TypeScript, Tailwind, FastAPI, and Pydantic v2 follow the blueprint. The minimal M0 palette lives only in `frontend/src/design/tokens.ts`; the complete design system belongs to M8. Both development servers stop when the runner is interrupted or either server fails.
 
+## Domain inputs and example presets
+
+M1 supplies Household, Apartment, School or Institute, Clinic, Small Office or Shop, and Mosque or Community Hall presets. The catalog covers the ten blueprint appliance kinds plus server/network and designated medical circuits. Every wattage, duty fraction, thermal parameter, occupancy window, count, asset, and tariff default is an **editable estimate** with a one-line justification in [ASSUMPTIONS.md](docs/ASSUMPTIONS.md#m1-complete-default-reference).
+
+Run a preset check from `backend/`:
+
+```sh
+uv run --locked python -c "from app.domain.presets import list_presets; print([site.name for site in list_presets()])"
+```
+
+Use validated copies to edit immutable snapshots:
+
+```python
+from app.domain.presets import get_preset
+
+site = get_preset("household")
+edited = site.with_updates(solar=site.solar.with_updates(capacity_kw=6.0))
+```
+
+`Site.model_validate_json(...)` accepts saved JSON and rechecks nested physical limits and references. All input models reject unknown fields and nonfinite numbers. The IANA `tzdata` dependency makes timezone checks consistent on Windows and Linux. Appliance start selection and load/thermal simulation are later modules; these presets do not contain computed savings or decision plans.
+
+When approved default inputs change, regenerate the reference from `backend/` and review the documentation diff:
+
+```sh
+uv run --locked python -m app.domain.defaults
+```
+
+The reference lists catalog values once, then every preset's values and explicit appliance overrides. Tests fail if the generated block in ASSUMPTIONS.md differs from the implementation. Custom scenarios remain independent of the example defaults.
+
 ## Simulation specification for later modules
 
-These are binding design requirements, not implemented simulation features in M0. See [ASSUMPTIONS.md](docs/ASSUMPTIONS.md) for the exact formulas, defaults, and precedence over explicitly amended blueprint checks.
+These are binding design requirements for the later engine modules. See [ASSUMPTIONS.md](docs/ASSUMPTIONS.md) for the exact formulas, defaults, and precedence over explicitly amended blueprint checks.
 
 - A day contains 96 fifteen-minute steps; dispatch sees 48 hours of weather, with default timezone Asia/Karachi. Units are kW, kWh, degrees C, and configurable currency (default PKR).
 - Appliance start times are scheduled by deterministic rules, **not optimized by the LP**. The shared appliance scheduler runs identically for Baseline, Rules, and Optimizer, giving each the same uninterrupted run schedule. LP optimality is limited to energy and cooling decisions around that schedule.
@@ -80,7 +110,7 @@ These are binding design requirements, not implemented simulation features in M0
 - Savings are always labelled **simulated**, computed from outputs, and compared under identical assumptions. Equipment prices, emission factors, and annualization are editable estimates.
 - Optimizer acceptance compares weighted objectives under the same weights. Cost Saver also checks electricity cost against rules within the documented tolerance.
 
-The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests, linters, a progress update, a named commit, and an explicit proceed gate. M1 has not started.
+The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests, linters, a progress update, a named commit, and an explicit proceed gate. M2 requires a separate user proceed.
 
 ## Credits
 

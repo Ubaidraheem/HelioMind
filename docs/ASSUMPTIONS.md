@@ -1,6 +1,6 @@
 # HelioMind assumptions and specification amendments
 
-Status: Approved specification. The user approved the Phase 2 plan and every marked proposal, with the additional conditions recorded below. Only M0 is authorized for implementation; engine requirements remain specifications until their modules are approved.
+Status: Approved specification. The user approved the Phase 2 plan and every marked proposal, with the additional conditions recorded below. M0 and M1 are complete; M2 requires explicit proceed. Engine requirements remain specifications until their modules are approved.
 
 Read this file with `BLUEPRINT.md` and `../AGENTS.md` before implementing a module. The blueprint remains unchanged. These eight decisions control where they explicitly amend it; all other blueprint requirements still apply. Ask before any further specification change.
 
@@ -24,7 +24,7 @@ Approved numerical policy: for reference value `R`, `tolerance(R) = 1e-6 * max(1
 - The blueprint's critical-only outage operation still applies; reserve access is specified below.
 - If available supply cannot serve critical demand within safety limits, report physical infeasibility, time, and demand/supply shortfall. Never fabricate service or silently violate a hard constraint. Resilience may report the first failure time.
 
-Approved metric formulas (implemented in M3/M4):
+Approved metric formulas (implementation planned in M3/M4):
 
 - Occupied temperature deviation is `max(T_min - T, 0) + max(T - T_max, 0)` degrees C per zone-interval.
 - Unmet comfort is the sum of deviation times `0.25 h`. Return lower/upper contributions, per-zone totals, and the site total in degree-hours.
@@ -135,6 +135,1413 @@ Document emissions/demand numeric estimates in M4 and equipment prices/annualiza
 
 ## Change control
 
-- The Phase 2 plan is approved. Implement exactly M0, run tests/linters, update progress, commit `M0: Foundation and repo setup`, and stop. Ask `Proceed to M1?` and wait.
+- M1 domain models/catalogs/presets and the full default reference are complete. Its checkpoint commit is `M1: Domain models and catalogs`. Stop, ask `Proceed to M2?`, and wait before any M2 work.
 - Keep PROGRESS.md in sync with every change. Each later module requires a separate explicit proceed.
 - Document editable defaults and approved clarifications as modules introduce them; never infer approval for further blueprint changes.
+
+## M1 input validation conventions
+
+All site/catalog defaults below are editable estimates within validated constraints. Required critical service, nonnegative counts, finite physical values, 15-minute alignment, and positive capacities/COP are input constraints, not estimated defaults. Normal non-critical loads have the `normal` flexibility class alongside the blueprint's three classes to represent the approved shedding tier. Refrigerators, lights, and pumps cannot be edited into non-critical service. Criticality and critical flexibility must agree; AC groups use thermal flexibility.
+
+Input snapshots are immutable to prevent accidental edits leaking across presets. `with_updates(...)` rebuilds and validates the full nested model; JSON validation is also supported. There are no implicit site/zone IDs, run dates, or current-clock inputs. Required fields must be supplied. The complete reference below documents the convenience defaults on standalone assets and scenarios as well as every value used by the catalog and presets.
+
+For numerical consistency of input descriptions, AC watts are `cooling_capacity_kw / cop * 1000`; an explicit run profile's energy is `0.25 * sum(power_profile_kw)`. Each equality uses `abs(a-b) <= 1e-9 * max(abs(a), abs(b))` with zero absolute tolerance (`math.isclose`, `rel_tol=1e-9`, `abs_tol=0`). Requested maximum run power must be `<= rated_watts / 1000 * count + 1e-9` kW. This tiny capacity allowance only handles float representation; it is separate from the approved strategy-comparison tolerance and does not alter comfort metrics. Derived powers must remain finite. A null run profile uses constant total-group power `energy_per_run_kwh / (duration_minutes / 60)`.
+
+Shiftable profiles contribute no separate idle or window demand: their complete run requests specify all requested energy, avoiding double counting. Whole-run scheduling and combined-job feasibility are M4 responsibilities; M1 validates each request's timing, energy, profile, and installed capacity. Built-in catalog runs describe one unit and the factory multiplies run energy/profile by group count; zero count produces no requests. All other unlisted appliance kinds have an editable estimate of zero installed units. No thermal trajectory, appliance start, SOC restoration, or KPI is computed in M1.
+
+<!-- M1-DEFAULTS:START -->
+## M1 complete default reference
+
+Every value below is an **editable estimate**, not a measured rating, calibrated building, current tariff, or simulation result. Each leaf value has a one-line justification. Edits must still satisfy hard safety rules, reference integrity, and physical validation. IDs and names are example labels; enum choices and booleans are example configuration. The 15-minute grid and required critical service are specification constraints, not estimates.
+
+Models are immutable snapshots. Edit through `with_updates(...)` or validated JSON, including dependent fields together (for example AC capacity, COP, and rated watts). Pydantic's unchecked `model_copy(update=...)` is not a validated edit API.
+
+Duty fractions are interval-average fractions of rated watts; for AC they are availability, with actual power determined later by the thermal model. Unlisted duty times use idle_fraction. Occupancy-following demand is gated by that zone's weekday/weekend occupancy. Each weekday/weekend variant describes that calendar day's clock coverage, including both pieces of a crossing-midnight window. Saturdays and Sundays are weekends. Empty occupancy means unoccupied, not missing data. Shiftable run energy is total group energy; the group factory scales one-unit catalog runs by count. A null run power profile means constant power = energy / (duration_minutes / 60). No start time is scheduled in M1.
+
+### Standalone asset defaults
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `solar.capacity_kw` | `0.0` | Illustrative solar size; zero in the standalone model represents absent solar. |
+| `solar.derate_fraction` | `0.8` | The blueprint's 0.8 example allows aggregate solar conversion losses. |
+| `solar.net_metering_enabled` | `false` | Disabled until the user supplies an applicable export arrangement. |
+| `battery.capacity_kwh` | `0.0` | Example storage size; zero represents an absent battery. |
+| `battery.max_charge_kw` | `0.0` | Example charge limit; zero disables an absent battery. |
+| `battery.max_discharge_kw` | `0.0` | Example discharge limit; zero disables an absent battery. |
+| `battery.initial_soc_percent` | `50.0` | Approved 50% starting state makes comparisons fair. |
+| `battery.reserve_soc_percent` | `20.0` | Approved 20% reserve is accessible during outages. |
+| `battery.minimum_soc_percent` | `0.0` | Example physical minimum; replace with hardware limits. |
+| `battery.maximum_soc_percent` | `100.0` | Example physical maximum; replace with hardware limits. |
+| `battery.round_trip_efficiency` | `0.9` | Example 90% efficiency, split evenly by square root. |
+| `battery.wear_cost_per_kwh` | `0.0` | Zero until a monetary wear estimate is supplied. |
+
+### Scenario defaults
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `mode` | `"balanced"` | Neutral example mode; weights arrive in M5. |
+| `random_seed` | `42` | Fixed example seed makes later synthetic runs reproducible. |
+| `grid_outages` | `[]` | No outage is assumed until the user requests one. |
+
+Scenario id, name, site and start_date are required; there is no implicit current date. An empty site appliance tuple represents no installed appliances; zones may exist without AC. Zero-count non-running groups are valid. Every unlisted appliance kind has an editable estimated count of zero: no unlisted equipment is assumed installed. Missing runs are rejected for installed shiftable groups. The additional normal flexibility class represents the approved non-critical normal shedding tier; critical, shiftable and thermal classes are preserved.
+
+### Shared preset location and tariff
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `location.city` | `"Karachi"` | Karachi is the illustrative hot-climate location; users select their actual city. |
+| `location.latitude` | `24.86` | Rounded example Karachi latitude; verify actual site coordinates. |
+| `location.longitude` | `67.01` | Rounded example Karachi longitude; verify actual site coordinates. |
+| `location.timezone` | `"Asia/Karachi"` | Asia/Karachi is the user-approved editable timezone default. |
+| `tariff.name` | `"Editable example tariff"` | Human-readable example label; replace with the site's actual label. |
+| `tariff.currency` | `"PKR"` | PKR is the user-approved example currency, configurable independently of amounts. |
+| `tariff.weekday[0].name` | `"Off-peak"` | Human-readable example label; replace with the site's actual label. |
+| `tariff.weekday[0].kind` | `"off_peak"` | Example equipment category selects the relevant validated input structure. |
+| `tariff.weekday[0].window.start_minute` | `1320` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `tariff.weekday[0].window.end_minute` | `360` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `tariff.weekday[0].price_per_kwh` | `35.0` | Invented tariff example; replace with the actual billed rate. |
+| `tariff.weekday[1].name` | `"Shoulder"` | Human-readable example label; replace with the site's actual label. |
+| `tariff.weekday[1].kind` | `"shoulder"` | Example equipment category selects the relevant validated input structure. |
+| `tariff.weekday[1].window.start_minute` | `360` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `tariff.weekday[1].window.end_minute` | `1080` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `tariff.weekday[1].price_per_kwh` | `45.0` | Invented tariff example; replace with the actual billed rate. |
+| `tariff.weekday[2].name` | `"Peak"` | Human-readable example label; replace with the site's actual label. |
+| `tariff.weekday[2].kind` | `"peak"` | Example equipment category selects the relevant validated input structure. |
+| `tariff.weekday[2].window.start_minute` | `1080` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `tariff.weekday[2].window.end_minute` | `1320` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `tariff.weekday[2].price_per_kwh` | `65.0` | Invented tariff example; replace with the actual billed rate. |
+| `tariff.weekend[0].name` | `"Off-peak"` | Human-readable example label; replace with the site's actual label. |
+| `tariff.weekend[0].kind` | `"off_peak"` | Example equipment category selects the relevant validated input structure. |
+| `tariff.weekend[0].window.start_minute` | `1320` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `tariff.weekend[0].window.end_minute` | `360` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `tariff.weekend[0].price_per_kwh` | `35.0` | Invented tariff example; replace with the actual billed rate. |
+| `tariff.weekend[1].name` | `"Shoulder"` | Human-readable example label; replace with the site's actual label. |
+| `tariff.weekend[1].kind` | `"shoulder"` | Example equipment category selects the relevant validated input structure. |
+| `tariff.weekend[1].window.start_minute` | `360` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `tariff.weekend[1].window.end_minute` | `1080` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `tariff.weekend[1].price_per_kwh` | `40.0` | Invented tariff example; replace with the actual billed rate. |
+| `tariff.weekend[2].name` | `"Peak"` | Human-readable example label; replace with the site's actual label. |
+| `tariff.weekend[2].kind` | `"peak"` | Example equipment category selects the relevant validated input structure. |
+| `tariff.weekend[2].window.start_minute` | `1080` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `tariff.weekend[2].window.end_minute` | `1320` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `tariff.weekend[2].price_per_kwh` | `60.0` | Invented tariff example; replace with the actual billed rate. |
+| `tariff.export_price_per_kwh` | `0.0` | Zero avoids assuming export revenue before an agreement is supplied. |
+| `tariff.monthly_demand_charge_per_kw` | `0.0` | Zero until the actual demand-charge rate is supplied. |
+| `tariff.prior_month_to_date_peak_kw` | `0.0` | Unknown peak estimated as zero; disclose in cost reports. |
+
+### Catalog: ceiling_fan
+
+A small example fan provides a comfort load without claiming dry-bulb cooling.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `name` | `"Ceiling fan"` | Human-readable example label; replace with the site's actual label. |
+| `kind` | `"ceiling_fan"` | Example equipment category selects the relevant validated input structure. |
+| `rated_watts` | `70.0` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `flexibility` | `"thermal"` | Example demand class implements the approved shedding tiers. |
+| `critical` | `false` | Approved essential service; mandatory kinds cannot be downgraded. |
+| `follows_occupancy` | `true` | Example gating limits demand to occupied rooms. |
+| `duty_profile.weekday[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekday[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekday[0].fraction` | `1.0` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.weekend[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekend[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekend[0].fraction` | `1.0` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.idle_fraction` | `0.0` | Zero avoids inventing operation outside the documented duty windows. |
+| `ac` | `null` | Null means this appliance has no AC cooling model. |
+| `runs` | `[]` | Empty means this fixed or thermal load has no scheduler-controlled runs. |
+
+### Catalog: led_light
+
+An example LED circuit is essential when demanded, with occupancy limiting its demand.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `name` | `"LED light"` | Human-readable example label; replace with the site's actual label. |
+| `kind` | `"led_light"` | Example equipment category selects the relevant validated input structure. |
+| `rated_watts` | `12.0` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `flexibility` | `"critical"` | Example demand class implements the approved shedding tiers. |
+| `critical` | `true` | Approved essential service; mandatory kinds cannot be downgraded. |
+| `follows_occupancy` | `true` | Example gating limits demand to occupied rooms. |
+| `duty_profile.weekday[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekday[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekday[0].fraction` | `1.0` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.weekend[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekend[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekend[0].fraction` | `1.0` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.idle_fraction` | `0.0` | Zero avoids inventing operation outside the documented duty windows. |
+| `ac` | `null` | Null means this appliance has no AC cooling model. |
+| `runs` | `[]` | Empty means this fixed or thermal load has no scheduler-controlled runs. |
+
+### Catalog: inverter_ac
+
+A 3.5 kW cooling unit at COP 3.2 illustrates modulating cooling availability.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `name` | `"Inverter split AC"` | Human-readable example label; replace with the site's actual label. |
+| `kind` | `"inverter_ac"` | Example equipment category selects the relevant validated input structure. |
+| `rated_watts` | `1093.75` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `flexibility` | `"thermal"` | Example demand class implements the approved shedding tiers. |
+| `critical` | `false` | Approved essential service; mandatory kinds cannot be downgraded. |
+| `follows_occupancy` | `true` | Example gating limits demand to occupied rooms. |
+| `duty_profile.weekday[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekday[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekday[0].fraction` | `1.0` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.weekend[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekend[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekend[0].fraction` | `1.0` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.idle_fraction` | `0.0` | Zero avoids inventing operation outside the documented duty windows. |
+| `ac.cooling_capacity_kw` | `3.5` | Thermal capacity estimate; replace with installed cooling kW. |
+| `ac.cop` | `3.2` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
+| `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
+| `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
+| `runs` | `[]` | Empty means this fixed or thermal load has no scheduler-controlled runs. |
+
+### Catalog: fixed_speed_ac
+
+A 3.5 kW unit at COP 2.8 illustrates full-output operation with duty cycling.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `name` | `"Fixed-speed split AC"` | Human-readable example label; replace with the site's actual label. |
+| `kind` | `"fixed_speed_ac"` | Example equipment category selects the relevant validated input structure. |
+| `rated_watts` | `1250.0` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `flexibility` | `"thermal"` | Example demand class implements the approved shedding tiers. |
+| `critical` | `false` | Approved essential service; mandatory kinds cannot be downgraded. |
+| `follows_occupancy` | `true` | Example gating limits demand to occupied rooms. |
+| `duty_profile.weekday[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekday[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekday[0].fraction` | `1.0` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.weekend[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekend[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekend[0].fraction` | `1.0` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.idle_fraction` | `0.0` | Zero avoids inventing operation outside the documented duty windows. |
+| `ac.cooling_capacity_kw` | `3.5` | Thermal capacity estimate; replace with installed cooling kW. |
+| `ac.cop` | `2.8` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
+| `ac.inverter` | `false` | Example AC technology determines modulation versus fixed-speed cycling. |
+| `ac.minimum_modulation_fraction` | `1.0` | Estimated minimum output; fixed-speed output is full when on. |
+| `runs` | `[]` | Empty means this fixed or thermal load has no scheduler-controlled runs. |
+
+### Catalog: water_pump
+
+Two mandatory half-hour pumping windows illustrate essential water service.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `name` | `"Water pump motor"` | Human-readable example label; replace with the site's actual label. |
+| `kind` | `"water_pump"` | Example equipment category selects the relevant validated input structure. |
+| `rated_watts` | `750.0` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `flexibility` | `"critical"` | Example demand class implements the approved shedding tiers. |
+| `critical` | `true` | Approved essential service; mandatory kinds cannot be downgraded. |
+| `follows_occupancy` | `false` | Example gating limits demand to occupied rooms. |
+| `duty_profile.weekday[0].window.start_minute` | `420` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekday[0].window.end_minute` | `450` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekday[0].fraction` | `1.0` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.weekday[1].window.start_minute` | `1080` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekday[1].window.end_minute` | `1110` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekday[1].fraction` | `1.0` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.weekend[0].window.start_minute` | `420` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekend[0].window.end_minute` | `450` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekend[0].fraction` | `1.0` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.weekend[1].window.start_minute` | `1080` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekend[1].window.end_minute` | `1110` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekend[1].fraction` | `1.0` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.idle_fraction` | `0.0` | Zero avoids inventing operation outside the documented duty windows. |
+| `ac` | `null` | Null means this appliance has no AC cooling model. |
+| `runs` | `[]` | Empty means this fixed or thermal load has no scheduler-controlled runs. |
+
+### Catalog: refrigerator
+
+A fractional compressor duty illustrates always-available critical refrigeration.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `name` | `"Refrigerator"` | Human-readable example label; replace with the site's actual label. |
+| `kind` | `"refrigerator"` | Example equipment category selects the relevant validated input structure. |
+| `rated_watts` | `150.0` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `flexibility` | `"critical"` | Example demand class implements the approved shedding tiers. |
+| `critical` | `true` | Approved essential service; mandatory kinds cannot be downgraded. |
+| `follows_occupancy` | `false` | Example gating limits demand to occupied rooms. |
+| `duty_profile.weekday[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekday[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekday[0].fraction` | `0.35` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.weekend[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekend[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekend[0].fraction` | `0.35` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.idle_fraction` | `0.0` | Zero avoids inventing operation outside the documented duty windows. |
+| `ac` | `null` | Null means this appliance has no AC cooling model. |
+| `runs` | `[]` | Empty means this fixed or thermal load has no scheduler-controlled runs. |
+
+### Catalog: water_heater
+
+One daytime resistive-heating run provides a simple uninterrupted flexible load.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `name` | `"Water heater"` | Human-readable example label; replace with the site's actual label. |
+| `kind` | `"water_heater"` | Example equipment category selects the relevant validated input structure. |
+| `rated_watts` | `2000.0` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `flexibility` | `"shiftable"` | Example demand class implements the approved shedding tiers. |
+| `critical` | `false` | Approved essential service; mandatory kinds cannot be downgraded. |
+| `follows_occupancy` | `false` | Example gating limits demand to occupied rooms. |
+| `duty_profile.weekday` | `[]` | Empty weekday windows represent no scheduled weekday use. |
+| `duty_profile.weekend` | `[]` | Empty weekend windows represent no scheduled weekend use. |
+| `duty_profile.idle_fraction` | `0.0` | Zero avoids inventing operation outside the documented duty windows. |
+| `ac` | `null` | Null means this appliance has no AC cooling model. |
+| `runs[0].id` | `"daily-run"` | Readable example reference key; update linked references together when editing. |
+| `runs[0].energy_per_run_kwh` | `2.0` | Example job energy request; replace with actual required kWh. |
+| `runs[0].duration_minutes` | `60` | Example uninterrupted run length on the 15-minute simulation grid. |
+| `runs[0].earliest_start_minute` | `600` | Example permitted start boundary, not a scheduled start. |
+| `runs[0].deadline_minute` | `960` | Example same-day completion deadline; the whole run must fit before it. |
+| `runs[0].power_profile_kw` | `null` | Null means constant requested energy divided by run hours. |
+
+### Catalog: washing_machine
+
+One one-hour average-power wash illustrates a complete non-interruptible run.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `name` | `"Washing machine"` | Human-readable example label; replace with the site's actual label. |
+| `kind` | `"washing_machine"` | Example equipment category selects the relevant validated input structure. |
+| `rated_watts` | `500.0` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `flexibility` | `"shiftable"` | Example demand class implements the approved shedding tiers. |
+| `critical` | `false` | Approved essential service; mandatory kinds cannot be downgraded. |
+| `follows_occupancy` | `false` | Example gating limits demand to occupied rooms. |
+| `duty_profile.weekday` | `[]` | Empty weekday windows represent no scheduled weekday use. |
+| `duty_profile.weekend` | `[]` | Empty weekend windows represent no scheduled weekend use. |
+| `duty_profile.idle_fraction` | `0.0` | Zero avoids inventing operation outside the documented duty windows. |
+| `ac` | `null` | Null means this appliance has no AC cooling model. |
+| `runs[0].id` | `"daily-run"` | Readable example reference key; update linked references together when editing. |
+| `runs[0].energy_per_run_kwh` | `0.5` | Example job energy request; replace with actual required kWh. |
+| `runs[0].duration_minutes` | `60` | Example uninterrupted run length on the 15-minute simulation grid. |
+| `runs[0].earliest_start_minute` | `540` | Example permitted start boundary, not a scheduled start. |
+| `runs[0].deadline_minute` | `1020` | Example same-day completion deadline; the whole run must fit before it. |
+| `runs[0].power_profile_kw` | `null` | Null means constant requested energy divided by run hours. |
+
+### Catalog: computer
+
+An occupied office computer is a normal load with an illustrative utilization factor.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `name` | `"Computer"` | Human-readable example label; replace with the site's actual label. |
+| `kind` | `"computer"` | Example equipment category selects the relevant validated input structure. |
+| `rated_watts` | `120.0` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `flexibility` | `"normal"` | Example demand class implements the approved shedding tiers. |
+| `critical` | `false` | Approved essential service; mandatory kinds cannot be downgraded. |
+| `follows_occupancy` | `true` | Example gating limits demand to occupied rooms. |
+| `duty_profile.weekday[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekday[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekday[0].fraction` | `0.65` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.weekend[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekend[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekend[0].fraction` | `0.65` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.idle_fraction` | `0.0` | Zero avoids inventing operation outside the documented duty windows. |
+| `ac` | `null` | Null means this appliance has no AC cooling model. |
+| `runs` | `[]` | Empty means this fixed or thermal load has no scheduler-controlled runs. |
+
+### Catalog: ev_charger
+
+A two-hour overnight charging request illustrates a deadline-constrained flexible load.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `name` | `"EV charger"` | Human-readable example label; replace with the site's actual label. |
+| `kind` | `"ev_charger"` | Example equipment category selects the relevant validated input structure. |
+| `rated_watts` | `7000.0` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `flexibility` | `"shiftable"` | Example demand class implements the approved shedding tiers. |
+| `critical` | `false` | Approved essential service; mandatory kinds cannot be downgraded. |
+| `follows_occupancy` | `false` | Example gating limits demand to occupied rooms. |
+| `duty_profile.weekday` | `[]` | Empty weekday windows represent no scheduled weekday use. |
+| `duty_profile.weekend` | `[]` | Empty weekend windows represent no scheduled weekend use. |
+| `duty_profile.idle_fraction` | `0.0` | Zero avoids inventing operation outside the documented duty windows. |
+| `ac` | `null` | Null means this appliance has no AC cooling model. |
+| `runs[0].id` | `"daily-run"` | Readable example reference key; update linked references together when editing. |
+| `runs[0].energy_per_run_kwh` | `14.0` | Example job energy request; replace with actual required kWh. |
+| `runs[0].duration_minutes` | `120` | Example uninterrupted run length on the 15-minute simulation grid. |
+| `runs[0].earliest_start_minute` | `0` | Example permitted start boundary, not a scheduled start. |
+| `runs[0].deadline_minute` | `420` | Example same-day completion deadline; the whole run must fit before it. |
+| `runs[0].power_profile_kw` | `null` | Null means constant requested energy divided by run hours. |
+
+### Catalog: server
+
+An always-on IT circuit can be designated critical by the school preset.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `name` | `"Server and network circuit"` | Human-readable example label; replace with the site's actual label. |
+| `kind` | `"server"` | Example equipment category selects the relevant validated input structure. |
+| `rated_watts` | `250.0` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `flexibility` | `"normal"` | Example demand class implements the approved shedding tiers. |
+| `critical` | `false` | Approved essential service; mandatory kinds cannot be downgraded. |
+| `follows_occupancy` | `false` | Example gating limits demand to occupied rooms. |
+| `duty_profile.weekday[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekday[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekday[0].fraction` | `0.9` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.weekend[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekend[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekend[0].fraction` | `0.9` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.idle_fraction` | `0.0` | Zero avoids inventing operation outside the documented duty windows. |
+| `ac` | `null` | Null means this appliance has no AC cooling model. |
+| `runs` | `[]` | Empty means this fixed or thermal load has no scheduler-controlled runs. |
+
+### Catalog: medical_equipment
+
+An essential clinic circuit illustrates service continuity, not a certified medical device.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `name` | `"Designated medical circuit"` | Human-readable example label; replace with the site's actual label. |
+| `kind` | `"medical_equipment"` | Example equipment category selects the relevant validated input structure. |
+| `rated_watts` | `300.0` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `flexibility` | `"critical"` | Example demand class implements the approved shedding tiers. |
+| `critical` | `true` | Approved essential service; mandatory kinds cannot be downgraded. |
+| `follows_occupancy` | `false` | Example gating limits demand to occupied rooms. |
+| `duty_profile.weekday[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekday[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekday[0].fraction` | `0.6` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.weekend[0].window.start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `duty_profile.weekend[0].window.end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `duty_profile.weekend[0].fraction` | `0.6` | Example power fraction or AC availability; replace with actual duty. |
+| `duty_profile.idle_fraction` | `0.0` | Zero avoids inventing operation outside the documented duty windows. |
+| `ac` | `null` | Null means this appliance has no AC cooling model. |
+| `runs` | `[]` | Empty means this fixed or thermal load has no scheduler-controlled runs. |
+
+### Preset: household
+
+Location and tariff use the shared table except explicit overrides below. Appliance groups inherit every catalog value except the explicit overrides below. All listed values and inherited values remain editable estimates.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"household"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Household"` | Human-readable example label; replace with the site's actual label. |
+| `site_type` | `"household"` | Example site category selects a starting inventory, not measured behavior. |
+| `solar.capacity_kw` | `5.0` | Illustrative solar size; zero in the standalone model represents absent solar. |
+| `solar.derate_fraction` | `0.8` | The blueprint's 0.8 example allows aggregate solar conversion losses. |
+| `solar.net_metering_enabled` | `false` | Disabled until the user supplies an applicable export arrangement. |
+| `battery.capacity_kwh` | `10.0` | Example storage size; zero represents an absent battery. |
+| `battery.max_charge_kw` | `3.0` | Example charge limit; zero disables an absent battery. |
+| `battery.max_discharge_kw` | `3.0` | Example discharge limit; zero disables an absent battery. |
+| `battery.initial_soc_percent` | `50.0` | Approved 50% starting state makes comparisons fair. |
+| `battery.reserve_soc_percent` | `20.0` | Approved 20% reserve is accessible during outages. |
+| `battery.minimum_soc_percent` | `0.0` | Example physical minimum; replace with hardware limits. |
+| `battery.maximum_soc_percent` | `100.0` | Example physical maximum; replace with hardware limits. |
+| `battery.round_trip_efficiency` | `0.9` | Example 90% efficiency, split evenly by square root. |
+| `battery.wear_cost_per_kwh` | `0.0` | Zero until a monetary wear estimate is supplied. |
+| `inverter_ac_limit_kw` | `5.0` | Example single-hybrid-inverter AC output limit. |
+
+#### Zone: household/living
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"living"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Living room"` | Human-readable example label; replace with the site's actual label. |
+| `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
+| `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
+| `comfort.maximum_c` | `27.0` | Example ceiling measures discomfort; feasibility is not promised. |
+| `thermal.resistance_c_per_kw` | `2.0` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.capacitance_kwh_per_c` | `3.0` | Thermal-mass estimate represents temperature inertia. |
+| `thermal.background_gain_kw` | `0.15` | Residual heat estimate excludes modeled appliance heat. |
+| `thermal.occupied_gain_kw` | `0.4` | Added occupant-heat estimate; calibrate to actual use. |
+| `thermal.effective_solar_area_m2` | `1.5` | Effective glazing/shading estimate, not floor area. |
+| `occupancy.weekday[0].start_minute` | `360` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[0].end_minute` | `540` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekday[1].start_minute` | `1020` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[1].end_minute` | `1380` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekend[0].start_minute` | `480` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekend[0].end_minute` | `1380` | Example exclusive local-clock end; 1440 means the end of the same day. |
+
+Initial indoor temperature is `25.0` degrees C, derived from the editable preferred setpoint as required by the specification.
+
+#### Zone: household/bedroom
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"bedroom"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Bedroom"` | Human-readable example label; replace with the site's actual label. |
+| `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
+| `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
+| `comfort.maximum_c` | `27.0` | Example ceiling measures discomfort; feasibility is not promised. |
+| `thermal.resistance_c_per_kw` | `2.5` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.capacitance_kwh_per_c` | `2.5` | Thermal-mass estimate represents temperature inertia. |
+| `thermal.background_gain_kw` | `0.08` | Residual heat estimate excludes modeled appliance heat. |
+| `thermal.occupied_gain_kw` | `0.2` | Added occupant-heat estimate; calibrate to actual use. |
+| `thermal.effective_solar_area_m2` | `0.8` | Effective glazing/shading estimate, not floor area. |
+| `occupancy.weekday[0].start_minute` | `1320` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[0].end_minute` | `480` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekend[0].start_minute` | `1320` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekend[0].end_minute` | `480` | Example exclusive local-clock end; 1440 means the end of the same day. |
+
+Initial indoor temperature is `25.0` degrees C, derived from the editable preferred setpoint as required by the specification.
+
+#### Group: household/living-fans
+
+Inherits `ceiling_fan` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"living-fans"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"living"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `2` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: household/living-lights
+
+Inherits `led_light` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"living-lights"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"living"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `6` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: household/living-ac
+
+Inherits `inverter_ac` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"living-ac"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"living"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: household/living-computers
+
+Inherits `computer` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"living-computers"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"living"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: household/bedroom-fans
+
+Inherits `ceiling_fan` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"bedroom-fans"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"bedroom"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: household/bedroom-lights
+
+Inherits `led_light` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"bedroom-lights"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"bedroom"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `2` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: household/bedroom-ac
+
+Inherits `inverter_ac` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `rated_watts` | `812.5` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `2.6` | Thermal capacity estimate; replace with installed cooling kW. |
+| `ac.cop` | `3.2` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
+| `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
+| `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
+| `id` | `"bedroom-ac"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"bedroom"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: household/refrigerator
+
+Inherits `refrigerator` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"refrigerator"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: household/pump
+
+Inherits `water_pump` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"pump"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: household/washer
+
+Inherits `washing_machine` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"washer"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+### Preset: apartment
+
+Location and tariff use the shared table except explicit overrides below. Appliance groups inherit every catalog value except the explicit overrides below. All listed values and inherited values remain editable estimates.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"apartment"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Apartment"` | Human-readable example label; replace with the site's actual label. |
+| `site_type` | `"apartment"` | Example site category selects a starting inventory, not measured behavior. |
+| `solar.capacity_kw` | `2.0` | Illustrative solar size; zero in the standalone model represents absent solar. |
+| `solar.derate_fraction` | `0.8` | The blueprint's 0.8 example allows aggregate solar conversion losses. |
+| `solar.net_metering_enabled` | `false` | Disabled until the user supplies an applicable export arrangement. |
+| `battery.capacity_kwh` | `5.0` | Example storage size; zero represents an absent battery. |
+| `battery.max_charge_kw` | `2.0` | Example charge limit; zero disables an absent battery. |
+| `battery.max_discharge_kw` | `2.0` | Example discharge limit; zero disables an absent battery. |
+| `battery.initial_soc_percent` | `50.0` | Approved 50% starting state makes comparisons fair. |
+| `battery.reserve_soc_percent` | `20.0` | Approved 20% reserve is accessible during outages. |
+| `battery.minimum_soc_percent` | `0.0` | Example physical minimum; replace with hardware limits. |
+| `battery.maximum_soc_percent` | `100.0` | Example physical maximum; replace with hardware limits. |
+| `battery.round_trip_efficiency` | `0.9` | Example 90% efficiency, split evenly by square root. |
+| `battery.wear_cost_per_kwh` | `0.0` | Zero until a monetary wear estimate is supplied. |
+| `inverter_ac_limit_kw` | `3.0` | Example single-hybrid-inverter AC output limit. |
+
+#### Zone: apartment/main
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"main"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Main room"` | Human-readable example label; replace with the site's actual label. |
+| `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
+| `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
+| `comfort.maximum_c` | `27.0` | Example ceiling measures discomfort; feasibility is not promised. |
+| `thermal.resistance_c_per_kw` | `2.5` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.capacitance_kwh_per_c` | `3.0` | Thermal-mass estimate represents temperature inertia. |
+| `thermal.background_gain_kw` | `0.12` | Residual heat estimate excludes modeled appliance heat. |
+| `thermal.occupied_gain_kw` | `0.3` | Added occupant-heat estimate; calibrate to actual use. |
+| `thermal.effective_solar_area_m2` | `1.0` | Effective glazing/shading estimate, not floor area. |
+| `occupancy.weekday[0].start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[0].end_minute` | `540` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekday[1].start_minute` | `1020` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[1].end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekend[0].start_minute` | `0` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekend[0].end_minute` | `1440` | Example exclusive local-clock end; 1440 means the end of the same day. |
+
+Initial indoor temperature is `25.0` degrees C, derived from the editable preferred setpoint as required by the specification.
+
+#### Group: apartment/main-fans
+
+Inherits `ceiling_fan` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"main-fans"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"main"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `2` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: apartment/main-lights
+
+Inherits `led_light` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"main-lights"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"main"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `4` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: apartment/main-ac
+
+Inherits `inverter_ac` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"main-ac"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"main"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: apartment/main-computers
+
+Inherits `computer` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"main-computers"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"main"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: apartment/refrigerator
+
+Inherits `refrigerator` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"refrigerator"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: apartment/pump
+
+Inherits `water_pump` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"pump"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: apartment/washer
+
+Inherits `washing_machine` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"washer"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+### Preset: school
+
+Location and tariff use the shared table except explicit overrides below. Appliance groups inherit every catalog value except the explicit overrides below. All listed values and inherited values remain editable estimates.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"school"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"School or Institute"` | Human-readable example label; replace with the site's actual label. |
+| `site_type` | `"school"` | Example site category selects a starting inventory, not measured behavior. |
+| `solar.capacity_kw` | `12.0` | Illustrative solar size; zero in the standalone model represents absent solar. |
+| `solar.derate_fraction` | `0.8` | The blueprint's 0.8 example allows aggregate solar conversion losses. |
+| `solar.net_metering_enabled` | `false` | Disabled until the user supplies an applicable export arrangement. |
+| `battery.capacity_kwh` | `20.0` | Example storage size; zero represents an absent battery. |
+| `battery.max_charge_kw` | `8.0` | Example charge limit; zero disables an absent battery. |
+| `battery.max_discharge_kw` | `8.0` | Example discharge limit; zero disables an absent battery. |
+| `battery.initial_soc_percent` | `50.0` | Approved 50% starting state makes comparisons fair. |
+| `battery.reserve_soc_percent` | `20.0` | Approved 20% reserve is accessible during outages. |
+| `battery.minimum_soc_percent` | `0.0` | Example physical minimum; replace with hardware limits. |
+| `battery.maximum_soc_percent` | `100.0` | Example physical maximum; replace with hardware limits. |
+| `battery.round_trip_efficiency` | `0.9` | Example 90% efficiency, split evenly by square root. |
+| `battery.wear_cost_per_kwh` | `0.0` | Zero until a monetary wear estimate is supplied. |
+| `inverter_ac_limit_kw` | `15.0` | Example single-hybrid-inverter AC output limit. |
+
+#### Zone: school/classroom-a
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"classroom-a"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Classroom A"` | Human-readable example label; replace with the site's actual label. |
+| `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
+| `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
+| `comfort.maximum_c` | `28.0` | Example ceiling measures discomfort; feasibility is not promised. |
+| `thermal.resistance_c_per_kw` | `1.5` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.capacitance_kwh_per_c` | `5.0` | Thermal-mass estimate represents temperature inertia. |
+| `thermal.background_gain_kw` | `0.1` | Residual heat estimate excludes modeled appliance heat. |
+| `thermal.occupied_gain_kw` | `2.0` | Added occupant-heat estimate; calibrate to actual use. |
+| `thermal.effective_solar_area_m2` | `2.0` | Effective glazing/shading estimate, not floor area. |
+| `occupancy.weekday[0].start_minute` | `480` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[0].end_minute` | `840` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekend` | `[]` | Empty weekend windows represent no scheduled weekend use. |
+
+Initial indoor temperature is `25.0` degrees C, derived from the editable preferred setpoint as required by the specification.
+
+#### Zone: school/classroom-b
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"classroom-b"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Classroom B"` | Human-readable example label; replace with the site's actual label. |
+| `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
+| `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
+| `comfort.maximum_c` | `28.0` | Example ceiling measures discomfort; feasibility is not promised. |
+| `thermal.resistance_c_per_kw` | `1.5` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.capacitance_kwh_per_c` | `5.0` | Thermal-mass estimate represents temperature inertia. |
+| `thermal.background_gain_kw` | `0.1` | Residual heat estimate excludes modeled appliance heat. |
+| `thermal.occupied_gain_kw` | `2.0` | Added occupant-heat estimate; calibrate to actual use. |
+| `thermal.effective_solar_area_m2` | `2.0` | Effective glazing/shading estimate, not floor area. |
+| `occupancy.weekday[0].start_minute` | `480` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[0].end_minute` | `840` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekend` | `[]` | Empty weekend windows represent no scheduled weekend use. |
+
+Initial indoor temperature is `25.0` degrees C, derived from the editable preferred setpoint as required by the specification.
+
+#### Zone: school/office
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"office"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"School office"` | Human-readable example label; replace with the site's actual label. |
+| `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
+| `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
+| `comfort.maximum_c` | `27.0` | Example ceiling measures discomfort; feasibility is not promised. |
+| `thermal.resistance_c_per_kw` | `2.0` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.capacitance_kwh_per_c` | `3.0` | Thermal-mass estimate represents temperature inertia. |
+| `thermal.background_gain_kw` | `0.1` | Residual heat estimate excludes modeled appliance heat. |
+| `thermal.occupied_gain_kw` | `0.4` | Added occupant-heat estimate; calibrate to actual use. |
+| `thermal.effective_solar_area_m2` | `1.0` | Effective glazing/shading estimate, not floor area. |
+| `occupancy.weekday[0].start_minute` | `480` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[0].end_minute` | `960` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekend` | `[]` | Empty weekend windows represent no scheduled weekend use. |
+
+Initial indoor temperature is `25.0` degrees C, derived from the editable preferred setpoint as required by the specification.
+
+#### Group: school/classroom-a-fans
+
+Inherits `ceiling_fan` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"classroom-a-fans"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"classroom-a"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `4` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: school/classroom-a-lights
+
+Inherits `led_light` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"classroom-a-lights"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"classroom-a"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `8` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: school/classroom-a-ac
+
+Inherits `inverter_ac` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `rated_watts` | `2333.3333333333335` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `7.0` | Thermal capacity estimate; replace with installed cooling kW. |
+| `ac.cop` | `3.0` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
+| `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
+| `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
+| `id` | `"classroom-a-ac"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"classroom-a"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: school/classroom-b-fans
+
+Inherits `ceiling_fan` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"classroom-b-fans"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"classroom-b"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `4` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: school/classroom-b-lights
+
+Inherits `led_light` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"classroom-b-lights"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"classroom-b"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `8` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: school/classroom-b-ac
+
+Inherits `inverter_ac` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `rated_watts` | `2333.3333333333335` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `7.0` | Thermal capacity estimate; replace with installed cooling kW. |
+| `ac.cop` | `3.0` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
+| `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
+| `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
+| `id` | `"classroom-b-ac"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"classroom-b"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: school/office-fans
+
+Inherits `ceiling_fan` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"office-fans"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"office"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: school/office-lights
+
+Inherits `led_light` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"office-lights"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"office"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `3` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: school/office-ac
+
+Inherits `inverter_ac` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"office-ac"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"office"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: school/office-computers
+
+Inherits `computer` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"office-computers"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"office"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `3` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: school/refrigerator
+
+Inherits `refrigerator` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"refrigerator"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: school/pump
+
+Inherits `water_pump` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"pump"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: school/essential-network
+
+Inherits `server` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `flexibility` | `"critical"` | Example demand class implements the approved shedding tiers. |
+| `critical` | `true` | Approved essential service; mandatory kinds cannot be downgraded. |
+| `id` | `"essential-network"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"office"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: school/essential-lighting
+
+Inherits `led_light` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `follows_occupancy` | `false` | Example gating limits demand to occupied rooms. |
+| `id` | `"essential-lighting"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `2` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+### Preset: clinic
+
+Location and tariff use the shared table except explicit overrides below. Appliance groups inherit every catalog value except the explicit overrides below. All listed values and inherited values remain editable estimates.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"clinic"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Clinic"` | Human-readable example label; replace with the site's actual label. |
+| `site_type` | `"clinic"` | Example site category selects a starting inventory, not measured behavior. |
+| `solar.capacity_kw` | `8.0` | Illustrative solar size; zero in the standalone model represents absent solar. |
+| `solar.derate_fraction` | `0.8` | The blueprint's 0.8 example allows aggregate solar conversion losses. |
+| `solar.net_metering_enabled` | `false` | Disabled until the user supplies an applicable export arrangement. |
+| `battery.capacity_kwh` | `15.0` | Example storage size; zero represents an absent battery. |
+| `battery.max_charge_kw` | `5.0` | Example charge limit; zero disables an absent battery. |
+| `battery.max_discharge_kw` | `5.0` | Example discharge limit; zero disables an absent battery. |
+| `battery.initial_soc_percent` | `50.0` | Approved 50% starting state makes comparisons fair. |
+| `battery.reserve_soc_percent` | `20.0` | Approved 20% reserve is accessible during outages. |
+| `battery.minimum_soc_percent` | `0.0` | Example physical minimum; replace with hardware limits. |
+| `battery.maximum_soc_percent` | `100.0` | Example physical maximum; replace with hardware limits. |
+| `battery.round_trip_efficiency` | `0.9` | Example 90% efficiency, split evenly by square root. |
+| `battery.wear_cost_per_kwh` | `0.0` | Zero until a monetary wear estimate is supplied. |
+| `inverter_ac_limit_kw` | `10.0` | Example single-hybrid-inverter AC output limit. |
+
+#### Zone: clinic/waiting
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"waiting"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Waiting room"` | Human-readable example label; replace with the site's actual label. |
+| `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
+| `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
+| `comfort.maximum_c` | `27.0` | Example ceiling measures discomfort; feasibility is not promised. |
+| `thermal.resistance_c_per_kw` | `1.8` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.capacitance_kwh_per_c` | `4.0` | Thermal-mass estimate represents temperature inertia. |
+| `thermal.background_gain_kw` | `0.15` | Residual heat estimate excludes modeled appliance heat. |
+| `thermal.occupied_gain_kw` | `0.8` | Added occupant-heat estimate; calibrate to actual use. |
+| `thermal.effective_solar_area_m2` | `1.5` | Effective glazing/shading estimate, not floor area. |
+| `occupancy.weekday[0].start_minute` | `480` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[0].end_minute` | `1200` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekend[0].start_minute` | `480` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekend[0].end_minute` | `1200` | Example exclusive local-clock end; 1440 means the end of the same day. |
+
+Initial indoor temperature is `25.0` degrees C, derived from the editable preferred setpoint as required by the specification.
+
+#### Zone: clinic/treatment
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"treatment"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Treatment room"` | Human-readable example label; replace with the site's actual label. |
+| `comfort.minimum_c` | `22.0` | Example lower bound allows limited pre-cooling. |
+| `comfort.preferred_c` | `24.0` | Example preference also sets initial indoor temperature. |
+| `comfort.maximum_c` | `26.0` | Example ceiling measures discomfort; feasibility is not promised. |
+| `thermal.resistance_c_per_kw` | `2.2` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.capacitance_kwh_per_c` | `3.5` | Thermal-mass estimate represents temperature inertia. |
+| `thermal.background_gain_kw` | `0.15` | Residual heat estimate excludes modeled appliance heat. |
+| `thermal.occupied_gain_kw` | `0.4` | Added occupant-heat estimate; calibrate to actual use. |
+| `thermal.effective_solar_area_m2` | `0.8` | Effective glazing/shading estimate, not floor area. |
+| `occupancy.weekday[0].start_minute` | `480` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[0].end_minute` | `1200` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekend[0].start_minute` | `480` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekend[0].end_minute` | `1200` | Example exclusive local-clock end; 1440 means the end of the same day. |
+
+Initial indoor temperature is `24.0` degrees C, derived from the editable preferred setpoint as required by the specification.
+
+#### Zone: clinic/dispensary
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"dispensary"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Dispensary"` | Human-readable example label; replace with the site's actual label. |
+| `comfort.minimum_c` | `22.0` | Example lower bound allows limited pre-cooling. |
+| `comfort.preferred_c` | `24.0` | Example preference also sets initial indoor temperature. |
+| `comfort.maximum_c` | `26.0` | Example ceiling measures discomfort; feasibility is not promised. |
+| `thermal.resistance_c_per_kw` | `2.5` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.capacitance_kwh_per_c` | `3.0` | Thermal-mass estimate represents temperature inertia. |
+| `thermal.background_gain_kw` | `0.1` | Residual heat estimate excludes modeled appliance heat. |
+| `thermal.occupied_gain_kw` | `0.2` | Added occupant-heat estimate; calibrate to actual use. |
+| `thermal.effective_solar_area_m2` | `0.5` | Effective glazing/shading estimate, not floor area. |
+| `occupancy.weekday[0].start_minute` | `480` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[0].end_minute` | `1320` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekend[0].start_minute` | `480` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekend[0].end_minute` | `1320` | Example exclusive local-clock end; 1440 means the end of the same day. |
+
+Initial indoor temperature is `24.0` degrees C, derived from the editable preferred setpoint as required by the specification.
+
+#### Group: clinic/waiting-fans
+
+Inherits `ceiling_fan` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"waiting-fans"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"waiting"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `2` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: clinic/waiting-lights
+
+Inherits `led_light` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"waiting-lights"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"waiting"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `6` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: clinic/waiting-ac
+
+Inherits `inverter_ac` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `rated_watts` | `1562.5` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `5.0` | Thermal capacity estimate; replace with installed cooling kW. |
+| `ac.cop` | `3.2` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
+| `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
+| `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
+| `id` | `"waiting-ac"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"waiting"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: clinic/treatment-fans
+
+Inherits `ceiling_fan` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"treatment-fans"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"treatment"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: clinic/treatment-lights
+
+Inherits `led_light` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"treatment-lights"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"treatment"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `4` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: clinic/treatment-ac
+
+Inherits `inverter_ac` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"treatment-ac"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"treatment"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: clinic/dispensary-fans
+
+Inherits `ceiling_fan` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"dispensary-fans"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"dispensary"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: clinic/dispensary-lights
+
+Inherits `led_light` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"dispensary-lights"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"dispensary"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `2` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: clinic/dispensary-ac
+
+Inherits `inverter_ac` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `rated_watts` | `812.5` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `2.6` | Thermal capacity estimate; replace with installed cooling kW. |
+| `ac.cop` | `3.2` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
+| `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
+| `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
+| `id` | `"dispensary-ac"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"dispensary"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: clinic/refrigerator
+
+Inherits `refrigerator` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"refrigerator"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: clinic/pump
+
+Inherits `water_pump` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"pump"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: clinic/medical-circuit
+
+Inherits `medical_equipment` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"medical-circuit"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"treatment"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: clinic/water-heater
+
+Inherits `water_heater` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"water-heater"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+### Preset: small_office
+
+Location and tariff use the shared table except explicit overrides below. Appliance groups inherit every catalog value except the explicit overrides below. All listed values and inherited values remain editable estimates.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"small_office"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Small Office or Shop"` | Human-readable example label; replace with the site's actual label. |
+| `site_type` | `"small_office"` | Example site category selects a starting inventory, not measured behavior. |
+| `solar.capacity_kw` | `6.0` | Illustrative solar size; zero in the standalone model represents absent solar. |
+| `solar.derate_fraction` | `0.8` | The blueprint's 0.8 example allows aggregate solar conversion losses. |
+| `solar.net_metering_enabled` | `false` | Disabled until the user supplies an applicable export arrangement. |
+| `battery.capacity_kwh` | `10.0` | Example storage size; zero represents an absent battery. |
+| `battery.max_charge_kw` | `4.0` | Example charge limit; zero disables an absent battery. |
+| `battery.max_discharge_kw` | `4.0` | Example discharge limit; zero disables an absent battery. |
+| `battery.initial_soc_percent` | `50.0` | Approved 50% starting state makes comparisons fair. |
+| `battery.reserve_soc_percent` | `20.0` | Approved 20% reserve is accessible during outages. |
+| `battery.minimum_soc_percent` | `0.0` | Example physical minimum; replace with hardware limits. |
+| `battery.maximum_soc_percent` | `100.0` | Example physical maximum; replace with hardware limits. |
+| `battery.round_trip_efficiency` | `0.9` | Example 90% efficiency, split evenly by square root. |
+| `battery.wear_cost_per_kwh` | `0.0` | Zero until a monetary wear estimate is supplied. |
+| `inverter_ac_limit_kw` | `8.0` | Example single-hybrid-inverter AC output limit. |
+
+#### Zone: small_office/workspace
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"workspace"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Workspace"` | Human-readable example label; replace with the site's actual label. |
+| `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
+| `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
+| `comfort.maximum_c` | `27.0` | Example ceiling measures discomfort; feasibility is not promised. |
+| `thermal.resistance_c_per_kw` | `2.0` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.capacitance_kwh_per_c` | `4.0` | Thermal-mass estimate represents temperature inertia. |
+| `thermal.background_gain_kw` | `0.15` | Residual heat estimate excludes modeled appliance heat. |
+| `thermal.occupied_gain_kw` | `0.6` | Added occupant-heat estimate; calibrate to actual use. |
+| `thermal.effective_solar_area_m2` | `1.5` | Effective glazing/shading estimate, not floor area. |
+| `occupancy.weekday[0].start_minute` | `540` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[0].end_minute` | `1080` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekend` | `[]` | Empty weekend windows represent no scheduled weekend use. |
+
+Initial indoor temperature is `25.0` degrees C, derived from the editable preferred setpoint as required by the specification.
+
+#### Zone: small_office/shop
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"shop"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Shop front"` | Human-readable example label; replace with the site's actual label. |
+| `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
+| `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
+| `comfort.maximum_c` | `27.0` | Example ceiling measures discomfort; feasibility is not promised. |
+| `thermal.resistance_c_per_kw` | `1.8` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.capacitance_kwh_per_c` | `3.0` | Thermal-mass estimate represents temperature inertia. |
+| `thermal.background_gain_kw` | `0.15` | Residual heat estimate excludes modeled appliance heat. |
+| `thermal.occupied_gain_kw` | `0.4` | Added occupant-heat estimate; calibrate to actual use. |
+| `thermal.effective_solar_area_m2` | `1.2` | Effective glazing/shading estimate, not floor area. |
+| `occupancy.weekday[0].start_minute` | `600` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[0].end_minute` | `1200` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekend[0].start_minute` | `600` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekend[0].end_minute` | `1200` | Example exclusive local-clock end; 1440 means the end of the same day. |
+
+Initial indoor temperature is `25.0` degrees C, derived from the editable preferred setpoint as required by the specification.
+
+#### Group: small_office/workspace-fans
+
+Inherits `ceiling_fan` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"workspace-fans"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"workspace"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `2` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: small_office/workspace-lights
+
+Inherits `led_light` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"workspace-lights"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"workspace"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `6` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: small_office/workspace-ac
+
+Inherits `inverter_ac` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `rated_watts` | `1562.5` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `5.0` | Thermal capacity estimate; replace with installed cooling kW. |
+| `ac.cop` | `3.2` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
+| `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
+| `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
+| `id` | `"workspace-ac"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"workspace"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: small_office/workspace-computers
+
+Inherits `computer` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"workspace-computers"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"workspace"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `4` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: small_office/shop-fans
+
+Inherits `ceiling_fan` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"shop-fans"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"shop"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: small_office/shop-lights
+
+Inherits `led_light` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"shop-lights"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"shop"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `4` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: small_office/shop-ac
+
+Inherits `inverter_ac` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"shop-ac"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"shop"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: small_office/shop-computers
+
+Inherits `computer` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"shop-computers"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"shop"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: small_office/refrigerator
+
+Inherits `refrigerator` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"refrigerator"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: small_office/pump
+
+Inherits `water_pump` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"pump"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: small_office/server
+
+Inherits `server` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"server"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"workspace"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+### Preset: community_hall
+
+Location and tariff use the shared table except explicit overrides below. Appliance groups inherit every catalog value except the explicit overrides below. All listed values and inherited values remain editable estimates.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"community_hall"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Mosque or Community Hall"` | Human-readable example label; replace with the site's actual label. |
+| `site_type` | `"community_hall"` | Example site category selects a starting inventory, not measured behavior. |
+| `solar.capacity_kw` | `10.0` | Illustrative solar size; zero in the standalone model represents absent solar. |
+| `solar.derate_fraction` | `0.8` | The blueprint's 0.8 example allows aggregate solar conversion losses. |
+| `solar.net_metering_enabled` | `false` | Disabled until the user supplies an applicable export arrangement. |
+| `battery.capacity_kwh` | `15.0` | Example storage size; zero represents an absent battery. |
+| `battery.max_charge_kw` | `6.0` | Example charge limit; zero disables an absent battery. |
+| `battery.max_discharge_kw` | `6.0` | Example discharge limit; zero disables an absent battery. |
+| `battery.initial_soc_percent` | `50.0` | Approved 50% starting state makes comparisons fair. |
+| `battery.reserve_soc_percent` | `20.0` | Approved 20% reserve is accessible during outages. |
+| `battery.minimum_soc_percent` | `0.0` | Example physical minimum; replace with hardware limits. |
+| `battery.maximum_soc_percent` | `100.0` | Example physical maximum; replace with hardware limits. |
+| `battery.round_trip_efficiency` | `0.9` | Example 90% efficiency, split evenly by square root. |
+| `battery.wear_cost_per_kwh` | `0.0` | Zero until a monetary wear estimate is supplied. |
+| `inverter_ac_limit_kw` | `12.0` | Example single-hybrid-inverter AC output limit. |
+
+#### Zone: community_hall/hall
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"hall"` | Readable example reference key; update linked references together when editing. |
+| `name` | `"Main hall"` | Human-readable example label; replace with the site's actual label. |
+| `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
+| `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
+| `comfort.maximum_c` | `28.0` | Example ceiling measures discomfort; feasibility is not promised. |
+| `thermal.resistance_c_per_kw` | `1.2` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.capacitance_kwh_per_c` | `8.0` | Thermal-mass estimate represents temperature inertia. |
+| `thermal.background_gain_kw` | `0.2` | Residual heat estimate excludes modeled appliance heat. |
+| `thermal.occupied_gain_kw` | `3.0` | Added occupant-heat estimate; calibrate to actual use. |
+| `thermal.effective_solar_area_m2` | `3.0` | Effective glazing/shading estimate, not floor area. |
+| `occupancy.weekday[0].start_minute` | `300` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[0].end_minute` | `360` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekday[1].start_minute` | `720` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[1].end_minute` | `840` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekday[2].start_minute` | `1020` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekday[2].end_minute` | `1260` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekend[0].start_minute` | `300` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekend[0].end_minute` | `360` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekend[1].start_minute` | `720` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekend[1].end_minute` | `840` | Example exclusive local-clock end; 1440 means the end of the same day. |
+| `occupancy.weekend[2].start_minute` | `1020` | Example local-clock start on the 15-minute grid; edit to match actual use. |
+| `occupancy.weekend[2].end_minute` | `1260` | Example exclusive local-clock end; 1440 means the end of the same day. |
+
+Initial indoor temperature is `25.0` degrees C, derived from the editable preferred setpoint as required by the specification.
+
+#### Group: community_hall/hall-fans
+
+Inherits `ceiling_fan` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"hall-fans"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"hall"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `12` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: community_hall/hall-lights
+
+Inherits `led_light` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"hall-lights"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"hall"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `24` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: community_hall/hall-ac
+
+Inherits `inverter_ac` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `rated_watts` | `4666.666666666667` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `14.0` | Thermal capacity estimate; replace with installed cooling kW. |
+| `ac.cop` | `3.0` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
+| `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
+| `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
+| `id` | `"hall-ac"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `"hall"` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: community_hall/refrigerator
+
+Inherits `refrigerator` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"refrigerator"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+#### Group: community_hall/pump
+
+Inherits `water_pump` catalog defaults.
+
+| Field | Editable estimate | One-line justification |
+| --- | --- | --- |
+| `id` | `"pump"` | Readable example reference key; update linked references together when editing. |
+| `zone_id` | `null` | Example equipment placement associates demand with its room or the whole site. |
+| `count` | `2` | Small illustrative inventory; replace with surveyed appliance counts. |
+
+<!-- M1-DEFAULTS:END -->
