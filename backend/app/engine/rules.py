@@ -401,18 +401,8 @@ def simulate_rules(
         metrics_settings=metrics_settings,
     )
 
-    def run(guard: frozenset[str]) -> PlanResult:
-        return simulate_plan(
-            scenario,
-            weather,
-            schedule=baseline.schedule,
-            load_settings=baseline.load_settings,
-            metrics_settings=baseline.metrics_settings,
-            policy_factory=lambda inputs: RulePolicy(inputs, settings, guard),
-        )
-
-    def worsened(result: PlanResult) -> frozenset[str]:
-        references = {z.zone_id: z.comfort for z in baseline.kpis.zone_comfort}
+    def worsened(result: PlanResult, reference: PlanResult) -> frozenset[str]:
+        references = {z.zone_id: z.comfort for z in reference.kpis.zone_comfort}
         return frozenset(
             z.zone_id
             for z in result.kpis.zone_comfort
@@ -420,26 +410,72 @@ def simulate_rules(
             or z.comfort.unmet_degree_hours > references[z.zone_id].unmet_degree_hours + 1e-9
         )
 
-    result = run(frozenset())
-    guard = worsened(result)
-    if guard:
-        result = run(guard)
-    remaining = worsened(result)
-    if remaining:
-        issue = FeasibilityIssue(
-            code="COMFORT_COMPARISON_INFEASIBLE",
-            explanation="Physical service differences prevent baseline comfort dominance in zones: "
-            + ", ".join(sorted(remaining)),
+    def controlled(active: RuleParameters) -> tuple[PlanResult, frozenset[str]]:
+        def run(guard: frozenset[str]) -> PlanResult:
+            return simulate_plan(
+                scenario,
+                weather,
+                schedule=baseline.schedule,
+                load_settings=baseline.load_settings,
+                metrics_settings=baseline.metrics_settings,
+                policy_factory=lambda inputs: RulePolicy(inputs, active, guard),
+            )
+
+        result = run(frozenset())
+        guard = worsened(result, baseline)
+        if guard:
+            result = run(guard)
+        remaining = worsened(result, baseline)
+        if remaining:
+            issue = FeasibilityIssue(
+                code="COMFORT_COMPARISON_INFEASIBLE",
+                explanation="Physical service differences prevent baseline comfort dominance "
+                "in zones: " + ", ".join(sorted(remaining)),
+            )
+            result = result.with_updates(
+                issues=(*result.issues, issue),
+                kpis=result.kpis.with_updates(valid_for_comparison=False),
+            )
+        return result, guard
+
+    result, guard = controlled(settings)
+    enabled_cost: float | None = None
+    disabled_cost: float | None = None
+    rejected = False
+    effective = settings.allow_grid_arbitrage
+    if settings.allow_grid_arbitrage:
+        alternative, alternative_guard = controlled(
+            settings.with_updates(allow_grid_arbitrage=False)
         )
-        result = result.with_updates(
-            issues=(*result.issues, issue),
-            kpis=result.kpis.with_updates(valid_for_comparison=False),
-        )
+        enabled_cost = result.kpis.comparison_cost
+        disabled_cost = alternative.kpis.comparison_cost
+        # This check is only about an optional marginal arbitrage action, never a baseline fallback.
+        if alternative.kpis.valid_for_comparison and (
+            not result.kpis.valid_for_comparison
+            or worsened(result, alternative)
+            or enabled_cost > disabled_cost + 1e-8
+        ):
+            result, guard = alternative, alternative_guard
+            rejected, effective = True, False
+            first = result.intervals[0]
+            first = first.with_updates(
+                action_codes=(*first.action_codes, "ARBITRAGE_REJECTED"),
+                explanation=first.explanation
+                + (
+                    f" Optional arbitrage rejected: projected adjusted costs enabled/disabled "
+                    f"{enabled_cost:.6f}/{disabled_cost:.6f}; comfort and safety also checked."
+                ),
+            )
+            result = result.with_updates(intervals=(first, *result.intervals[1:]))
     return result.with_updates(
         rule_metadata=RuleRunMetadata(
             parameters=settings,
             comfort_guard_zone_ids=tuple(sorted(guard)),
             baseline_comfort_percent=baseline.kpis.comfort.comfort_percent,
             baseline_unmet_degree_hours=baseline.kpis.comfort.unmet_degree_hours,
+            effective_allow_grid_arbitrage=effective,
+            arbitrage_enabled_comparison_cost=enabled_cost,
+            arbitrage_disabled_comparison_cost=disabled_cost,
+            arbitrage_rejected=rejected,
         )
     )

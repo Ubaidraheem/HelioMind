@@ -39,3 +39,7 @@ class RuleRunMetadata(DomainModel):
     comfort_guard_zone_ids: tuple[Identifier, ...] = ()
     baseline_comfort_percent: float | None
     baseline_unmet_degree_hours: NonNegative
+    effective_allow_grid_arbitrage: StrictBool = False
+    arbitrage_enabled_comparison_cost: float | None = None
+    arbitrage_disabled_comparison_cost: float | None = None
+    arbitrage_rejected: StrictBool = False

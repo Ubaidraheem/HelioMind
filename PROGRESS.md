@@ -10,7 +10,7 @@
 - [ ] Phase 3: M0-M5 implemented (M5 household cost target missed and reported); M6-M12 require separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M0-M5 implementation and M4b are complete; stopped at M5 awaiting explicit proceed to M6. The original M5 household cost-win target is not met and is reported under the user's explicit non-win requirement. All local tests/checks pass; M4b stands without retuning. `docs/BLUEPRINT.md` is unchanged. Baseline remains naive; rules improve/preserve reference comfort using the same physics/jobs/costs. M6 is unstarted.
+M0-M5 and M4b are complete. M5b fairness fixes are complete at their separate checkpoint; M6 remains unstarted. M5b keeps original baseline controls/M4b inputs unchanged, adds symmetric surplus-SOC valuation and a labelled fixed-pre-start reference, and investigates arbitrage with controlled ablations.
 
 ## Rules for every module
 
@@ -34,6 +34,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 - [x] M4 Baseline simulator and battery model
 - [x] M4b Preset calibration (separate checkpoint)
 - [x] M5 Rule-based smart decision engine (implemented; household cost acceptance missed and reported)
+- [x] M5b Fair cost comparison (separate checkpoint; 40 honest comfort-reference losses)
 - [ ] M6 LP optimizer
 - [ ] M7 API and persistence
 - [ ] M8 Design system and app shell
@@ -344,7 +345,35 @@ Hosted CI has not run. Passing physical/tests checks does not imply the missed h
 - [x] Every interval has a reason and explanation; mode parameters are auditable.
 - [x] Full tests/linters/build pass; commit `M5: Rule-based smart decision engine`; stop at this checkpoint.
 
+## M5b: Fair cost comparison
+
+**Status:** Complete, 2026-12-16. The user explicitly requested this separate checkpoint before M6. Original occupancy-only baseline controls and all M4b inputs remain unchanged.
+
+**Changes:** Added symmetric surplus-SOC inventory credit for O, C and all five modes: stored surplus above 1e-6 kWh at lowest dated off-peak price times discharge efficiency, with shared editable overrides/multiplier. Gross bills stay intact; savings use derived comparison cost. Added a separate naive reference: zero lead when O already comfort-matches R, otherwise a fixed six-hour preferred-setpoint pre-start and strict per-zone comfort matching. Both current report commands show savings versus original O and comfort-matched C, plus gross bill/credit audits. Generic optional-arbitrage on/off rollouts reject marginal adjusted-cost/comfort regressions and record requested/effective flags and raw comparison costs. No preset-specific rule, free refill, baseline substitution or M6 optimizer was added.
+
+**Investigation:** Household Cost Saver arbitrage enabled/disabled costs are identical; Eco's advantage comes from other controls and higher PV capture. The broader check found real Cost Saver arbitrage losses in clinic battery-only, clinic solar+battery and office battery-only and rejects them generically. All 120 warm comparisons match C at 100% temperature comfort/zero degree-hours. Wins versus O/C: Balanced 17/15, Cost Saver 17/16, Comfort First 8/9, Eco 17/18, Outage Ready 15/14 (each out of 24). There remain 40 losses versus C; every case is listed with cost-component deltas and reasons. Earlier naive pre-start can capture PV better even when Rules uses less electricity. Extra preferred cooling/reserve and timing/losses remain real costs after inventory credit. These are outcomes, not forced acceptance values.
+
+**Actual files changed:** `backend/app/domain/{results,rules}.py`; `backend/app/engine/{metrics,rules,simulation,explanations,baseline_report,rules_report}.py`; new `backend/app/engine/{prestart,fair_comparison}.py`; new `backend/tests/test_fair_comparison.py`; updated `backend/tests/test_rules.py` to use adjusted-cost non-wins. Updated README, ASSUMPTIONS, PROGRESS and both current report artifacts. Baseline wrapper/routing, physics, scheduler, preset/catalog/default reference, dependencies and frontend code are unchanged.
+
+**Verification:** `python tools/tasks.py test` passed: 438 backend tests (87.56 seconds on the final run), 6 frontend tests; no skips. The 15 fairness test cases cover hand-calculated symmetric credits, tolerances/overrides, no-off-peak fallback, JSON reconstruction, zero-lead physical equivalence, pre-start boundaries, zero preparation for already matched O, all 120 matched O/C/R physics/comfort/accounting comparisons, unmatched-reference rejection and controlled arbitrage ablations. Existing tests verify both generated reports are fresh, all interval explanations, energy balances, SOC bounds, critical service and terminal restoration. Real HTTP remains forbidden in tests. `python tools/tasks.py lint` passed: ruff, format (73 files), mypy (72 source files), TypeScript, ESLint and Prettier. `python tools/tasks.py build` passed (Vite production build, 28 modules). Both offline report commands completed. An independent Markdown audit checked 24 rows per mode, both savings columns within display rounding and all 40 individual loss explanations. `git diff --check` passed. Hosted CI was not observed; local equivalents passed. No test was skipped or weakened to manufacture a win.
+
+**Reproduce:** From backend, `uv run --locked python -m app.engine.rules_report` (all 120), or `python -m app.engine.baseline_report` through uv for the original gross baseline diagnostics plus Balanced dual-reference comparison. Each accepts `--output` for the checked-in UTF-8 report. Root `python tools/tasks.py test`, `lint`, `build` run full checks.
+
+**Commit:** `M5b: Fair cost comparison` (exact hash supplied in the checkpoint report and Git log).
+
+**Known issues:** Rules still loses in 40/120 comfort-matched cases; Balanced wins 15/24 with 7 losses and 2 ties. The reference is a labelled commissioning experiment, not a globally optimal naive controller. Inventory credit is an editable unrealized estimate, not cash bill savings. No M4b defaults were retuned.
+
+**User checkpoint:** Stop and report Balanced and five-mode tables, valuation choice, controlled arbitrage explanation and all C losses; awaiting `Proceed to M6?`. M6 has not started.
+
+- [x] Same documented terminal treatment for all strategies; original baseline dispatch unchanged.
+- [x] Labelled C reference and both savings columns, guarded by actual comfort matching.
+- [x] Controlled arbitrage investigation and generic rejection of marginal losses.
+- [x] All 120 comparisons recomputed; every remaining C loss disclosed.
+- [ ] Full checks pass; named commit; stop.
+
 ## M6: LP optimizer
+
+M6 remains unstarted pending the separate M5b checkpoint and explicit proceed.
 
 **Files:** Create `backend/app/engine/optimizer.py`, `objective.py`; `backend/tests/test_optimizer.py`, `test_objective.py`, `backend/benchmarks/benchmark_optimizer.py`. Update rules/modes to share objective evaluation, dependencies/locks, assumptions, progress as needed.
 

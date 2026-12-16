@@ -1,6 +1,6 @@
 # HelioMind assumptions and specification amendments
 
-Status: Approved specification. The user approved the Phase 2 plan and every marked proposal, with the additional conditions recorded below. M0-M5 implementation and M4b are complete; M5's original household cost-win target is missed and reported under the user's explicit non-win requirement. All local tests/linters pass. M4b stands with no further tuning; M6 and later modules require explicit proceed. The M4b section supersedes the original preset R/capacity values. Baseline pre-start remains a separate labelled experiment and is not applied; M5 rules may prepare/pre-cool rooms independently.
+Status: Approved specification. The user approved the Phase 2 plan and every marked proposal, with the additional conditions recorded below. M0-M5 and M4b are complete; M5b fair-cost comparison is complete at its separate checkpoint. M4b and occupancy-only baseline controls remain unchanged. M5b supersedes gross-bill-only savings, adds a labelled comfort reference and a generic marginal-arbitrage check. M6 and later modules require explicit proceed. The M4b section supersedes the original preset R/capacity values. Baseline pre-start remains a separate labelled experiment and is not applied to the original occupancy-only controller; M5 rules may prepare/pre-cool rooms independently.
 
 Read this file with `BLUEPRINT.md` and `../AGENTS.md` before implementing a module. The blueprint remains unchanged. These eight decisions control where they explicitly amend it; all other blueprint requirements still apply. Ask before any further specification change.
 
@@ -2031,3 +2031,72 @@ Balanced has 16 cost wins, 2 ties and 6 cost increases among 24 cases. Household
 For the reference household solar+battery, simulated rule costs by mode are 859.684526 (Cost Saver), 907.066296 (Balanced), 1207.047106 (Comfort First), 834.517147 (Eco) and 1295.813922 (Outage Ready) PKR. All show 100% temperature comfort; peak-grid energy and cycling/inventory differ and remain visible. Comfort First and Outage Ready may finish above starting SOC due to their declared night/reserve settings. A local warm-process timing observation on this Windows/Python 3.11 environment was about 0.216-0.248 seconds per reference mode plan including its baseline and forecast; this is limited local evidence, not a general laptop guarantee or a solver benchmark.
 
 No baseline cost/physics change, M4b retuning, new LP, API/UI route, financial claim or optimization result is included. Impossible outage and cold/no-heating cases still expose real limitations. The next module requires explicit `Proceed to M6?` approval after this checkpoint.
+
+
+## M5b fair cost comparison
+
+The user explicitly authorized this separate checkpoint: symmetric terminal treatment, a labelled comfort-matched reference, controlled Eco/Cost Saver investigation, a generic fix for harmful arbitrage, and all 120 comparisons. This section supersedes M4/M5 statements that comparison savings use gross bills only or give no surplus credit. Historical results remain in `b2d53a8`; the original occupancy-only controller and M4b presets remain unchanged. No M6 work is included.
+
+### Terminal inventory: chosen value, formulas and editable defaults
+
+Choose an explicit stock credit instead of forcing every mode to discard desired ending inventory. O (occupancy-only baseline), C (separate pre-start reference) and all five rule modes use identical `MetricsSettings` and accounting. Hard ending SOC >= initial remains; financial credit never excuses a deficit beyond the existing physical audit tolerance.
+
+New defaults are **editable estimates**, saved with results: `terminal_soc_tolerance_kwh=1e-6` ignores only tiny accounted roundoff; `terminal_value_multiplier=1.0` applies the full conservative value unless discounted; `terminal_value_per_stored_kwh_override=None` derives a scenario price instead of inventing a market value. A supplied override is nonnegative currency per stored kWh. Multiplier is in [0,1]. These are accounting estimates, not measured utility promises.
+
+```text
+E0 = capacity * initial_SOC_percent / 100
+S = max(0, E_end - E0); if S <= terminal_soc_tolerance_kwh: S = 0
+p_low = minimum import price among today's dated OFF_PEAK intervals
+        (fallback: minimum dated import price if no OFF_PEAK label exists)
+v = override if provided, otherwise p_low * eta_discharge
+v *= terminal_value_multiplier
+terminal_energy_credit = S * v
+gross_bill = import_cost - export_credit + prorated_demand_cost
+comparison_cost = gross_bill - terminal_energy_credit
+savings_vs_reference_pct = 100 * (reference.comparison_cost - rule.comparison_cost)
+                          / reference.comparison_cost
+```
+
+Absent storage has zero surplus/value/credit. The 1e-6 kWh threshold does not relax the existing 1e-8 kWh terminal-feasibility audit; it suppresses only numerical credit. M4's 1e-8 kWh reachability margin is still physically charged/billed. No stored energy is added or removed by valuation.
+
+At default 35 PKR/AC-kWh and round-trip efficiency 0.9, a stored kWh is worth `35*sqrt(0.9)=33.203915 PKR`. Its replacement cost would be `35/eta_charge`; the chosen value/replacement ratio is `eta_charge*eta_discharge=0.9`. Thus the credit is round-trip-discounted relative to replacement cost while respecting the **stored** kWh boundary. Multiplying a stored kWh by round-trip efficiency again would double-count the boundary adjustment. PV- and grid-sourced stored energy are valued identically.
+
+This is **unrealized inventory value**, not export revenue or cash bill reduction. Keep actual gross bills/import/export/demand components visible. KPI fields save surplus, unit value and credit; `comparison_cost` is a derived property, reproducible after JSON roundtrip from those components. Adjusted cost can be negative: do not clamp it into a false positive bill. Percentage savings are N/A for nonpositive adjusted reference costs, mismatched/infeasible comparisons as applicable; negative valid savings remain negative. The same treatment is required for future optimizer comparisons, without implementing M6 now.
+
+### Separate comfort reference: fixed six-hour preferred-setpoint pre-start
+
+O is exactly the original occupancy-only naive controller and battery behavior. C is a separate `baseline_prestart` strategy. If O already comfort-matches R under the per-zone check below, C uses `reference_prestart_minutes=0`; this avoids burdening an already comfortable naive operator with unnecessary cooling. Otherwise C uses `reference_prestart_minutes=360`. This decision uses comfort only, never cost. The 360-minute lead is one **editable estimate** shared across all zones/sites/assets/modes that need preparation. Reason: unchanged M4b effective masonry time constants are about 10-16 hours, so the earlier 60-90-minute example can be too short after long warm vacancies. Six hours is a clearly labelled commissioning example, not an optimized lead or a real building recommendation. It was not selected by cost or adjusted to individual presets.
+
+C enables the preferred-setpoint thermostat during occupancy and up to six hours beforehand. It never lowers preferred temperature, raises peak setpoints, cycles fans, or performs smart charging. There is no tariff/weather/solar awareness. Battery routing is exactly O's surplus-charge/load-discharge/costed naive restoration. Initial temperature/SOC, actual occupancy gains and comfort masks, appliance jobs, critical-only outage behavior, safety limits and all cost/credit formulas are shared. Pre-start does not pretend people/fans/lights are present. Mode tags do not change C's controls.
+
+At interval i, enable C if any occupied sample exists from i through `min(i+lead_minutes/15,95)`, inclusive. Do not pre-start solely for tomorrow's occupancy outside today's scored horizon or invent unbilled negative-time preparation. Lead must be an integer multiple of 15 minutes in [0,1440]. A zero lead reproduces every original physical interval and gross bill, apart from reference/reason labels; this is tested.
+
+Before reporting savings **versus comfort-matched C**, require identical scenario, weather, jobs, load/metrics settings and physical eligibility. Per zone require equal occupied sample count, equal violating sample count, and degree-hours equal within 1e-9 C*h summation roundoff. Scoring itself has no epsilon or clipping. If an adverse capacity/outage/cold-no-heating case does not match, show real comfort and N/A matched savings. Matching these occupied band metrics does not mean identical temperatures or identical cooler-temperature preferences.
+
+All 120 warm reference cases match C and R at 100% occupied band comfort and zero degree-hours. O's physical comfort stays unchanged. Both report commands now show savings versus O and C; the baseline report retains its gross-bill diagnostic and appends Balanced fairness/bill/credit tables. The full rule report gives every mode, loss, inventory component and arbitrage check.
+
+### Eco versus Cost Saver and the real arbitrage defect
+
+For household solar+battery, holding all Cost Saver controls fixed gives raw adjusted costs 859.684526 PKR with arbitrage either enabled or disabled; physical KPIs and charging are identical. Eco is 834.517147 PKR, cheaper by 25.167379, with no terminal credit in either case. Eco's other declared controls (longer/deeper pre-cooling and different relaxation/storage settings) use about 0.820313 more PV kWh, reduce grid imports about 0.425755 kWh and peak imports about 0.476135 kWh. The flag therefore does **not** explain this gap. Tests reproduce the matched-control ablation; no preset-specific rule is added.
+
+The broader controlled check found harmful optional arbitrage in Cost Saver: clinic battery-only enabled/disabled adjusted costs 2643.017956 / 2636.906090 PKR, clinic solar+battery 918.754714 / 912.868889, plus a smaller office battery-only loss. The old local price-spread estimate could overfill against preferred-load forecasts when actual relaxed demand or later PV made the energy less useful. Charging losses remain real even after symmetric stock credit. This is a marginal-profit assumption defect, not evidence that all grid charging is harmful.
+
+### Generic marginal-arbitrage guard and audit metadata
+
+Retain existing physical/comfort priorities, cheap-slot and round-trip/wear screens. If the mode requests arbitrage, run two deterministic forecast rollouts through the **same** rule/physics/baseline-comfort-guard pipeline, changing only `allow_grid_arbitrage`. The disabled branch still performs necessary restoration, outage readiness and weak-night-target charging; it is neither O nor C. Initial state, jobs, weather, mode settings and valuation are identical.
+
+If disabled is feasible, reject enabled when enabled is infeasible, worsens per-zone violation counts/degree-hours, or its adjusted comparison cost exceeds disabled by more than `1e-8` currency units absolute. Ties retain the requested flag. If disabled is infeasible but enabled is feasible retain enabled; if both fail, retain an explicit diagnostic with no savings claim. This checks one optional marginal action, not a cost-winning plan against a baseline. It supersedes M5's earlier no-branch-cost-evaluation statement under the user's explicit request to fix harmful arbitrage; it is a narrow binary profitability guard, not an LP or broader optimizer.
+
+Metadata saves requested `parameters`, actual `effective_allow_grid_arbitrage`, raw enabled/disabled comparison costs and `arbitrage_rejected`. Rejections carry ARBITRAGE_REJECTED plus a first-interval explanation. Only the wholly simulated selected trajectory is reported; no interval/cost stitching, fake KPIs, preset lookup or baseline cost substitution occurs. Existing comfort dominance remains active in both rollouts. The original declared mode parameter values are unchanged.
+
+### Recomputed outcomes and remaining limits
+
+[M5_RULES_REPORT.md](M5_RULES_REPORT.md) contains all 120 O/C/R comparisons, both savings columns, comfort/DH, peak kWh, cycles, actual gross bills, stock credits, final energy, raw arbitrage checks and every remaining C loss with exact accounting-component deltas and reasons. Wins versus O/C are: Balanced 17/15; Cost Saver 17/16; Comfort First 8/9; Eco 17/18; Outage Ready 15/14, each out of 24. There are still **40 losses versus C**, with no unmatched reference in this fixed warm dataset. Counts are computed, not inserted in engine output.
+
+Balanced's C losses are household solar-only and solar+battery; apartment solar-only; school solar+battery; office solar-only; hall solar-only and solar+battery. Earlier fixed pre-start can capture PV better: Rules can consume **less** total electricity yet import **more** grid kWh because of timing. Cooler preferences and high reserves explain further mode losses, while extra inventory has already been credited. Detailed component reconciliation is `delta import - delta export + delta demand - delta stock_credit = delta adjusted cost`. Every mode/configuration loss is listed rather than claiming the fairness fix makes Rules optimal.
+
+For household solar+battery, O/C adjusted costs are 662.23/701.66 PKR. R is 859.68 Cost Saver, 907.07 Balanced, 1117.66 Comfort First, 834.52 Eco and 1173.85 Outage Ready. Comfort First and Outage Ready keep their actual larger bills and receive the same conservative stock treatment as both baselines. Negative comfort-matched savings remain visible.
+
+M4b inputs and O dispatch are untouched. There is no free SOC refill, export-income assumption, job rescheduling, skipped test or M6 implementation. All figures are simulated and depend on the explicitly labelled controller and inventory-value estimate.
+
+M5b verification (2026-12-16): all 438 backend tests and 6 frontend tests pass, with real HTTP blocked. Ruff/format, mypy, TypeScript, ESLint/Prettier and the production build pass. Both offline reports are regenerated and checked against simulation output. The original baseline, M4b inputs and blueprint are unchanged; M6 remains unstarted.

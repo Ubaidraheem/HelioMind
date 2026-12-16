@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M5 — rule-based smart decision engine.** Baseline and five rule modes share validated M4b presets, offline weather, exact thermal/battery/inverter physics, deterministic appliance jobs and computed KPIs. Rules use forecast preparation/pre-cooling, peak relaxation/discharge, cheap charging and outage readiness, with a per-zone baseline comfort guard. All reference modes preserve or improve baseline comfort; cost wins are not universal and the original household cost-win target is missed. The health API and React connection page remain available; simulation API routes, optimizer and dashboards belong to later approved modules. All savings are simulated.
+**Current release: M5b — fair cost comparison.** Original occupancy-only baseline O, separate fixed-pre-start reference C and five rule modes R share M4b inputs, physical models, appliance jobs and accounting. Gross bills remain visible; every strategy receives the same explicit value for surplus terminal SOC. Reports show savings against both O and comfort-matched C. Optional arbitrage has a generic marginal-profit/comfort check. Rules still lose to C in 40 of 120 reference cases, all reported honestly. The health API and React connection page remain available; simulation API routes, optimizer and dashboards belong to later modules. All figures are simulated.
 
 ## Prerequisites
 
@@ -171,7 +171,7 @@ uv run --locked python -m app.engine.baseline_report
 
 [Current M4b baseline report](docs/M4_BASELINE_REPORT.md) contains cost, comfort, unmet degree-hours and PV self-consumption for every preset with grid only, solar only, battery only, and solar plus battery. Against the roughly 85–95% baseline comfort target, household/apartment remain below, school/clinic/office are above, and the hall is within range. The exact approved capacities and envelope R values were applied without score-driven retuning. [M4b assumptions](docs/ASSUMPTIONS.md#m4b-approved-preset-calibration) document every old/new value, representative floor areas, insulation/windows and primary references. These remain editable archetype estimates, not measured building calibrations.
 
-Baseline cooling remains occupied-hours-only. **EXPERIMENT_ONLY_PRESTART** labels the separately proposed 60–90-minute early-cooling experiment; it is not implemented or included in baseline results. There are no zero-cost configurations in the current report. School/clinic/office reach 100% PV self-consumption with positive grid imports: every available PV kWh is used or stored, which does not imply solar autonomy or lossless storage. Increased service to previously unmet cooling demand can increase bills despite better insulation.
+Baseline cooling remains occupied-hours-only. **EXPERIMENT_ONLY_PRESTART** labels the separately proposed 60–90-minute early-cooling experiment; that original short-lead proposal is not included in the occupancy-only baseline. M5b implements the separately labelled six-hour comfort-reference experiment described below. There are no zero-cost configurations in the current report. School/clinic/office reach 100% PV self-consumption with positive grid imports: every available PV kWh is used or stored, which does not imply solar autonomy or lossless storage. Increased service to previously unmet cooling demand can increase bills despite better insulation.
 
 ```python
 from app.domain.models import Scenario
@@ -195,7 +195,11 @@ From `backend/`, reproduce all 120 preset/asset/mode comparisons offline:
 uv run --locked python -m app.engine.rules_report
 ```
 
-[M5 simulated comparison report](docs/M5_RULES_REPORT.md) gives baseline versus rule cost, savings, comfort, unmet degree-hours, peak grid kWh and battery cycles for every preset and configuration in all five modes. It also shows the actual parameter presets, reference mode effects and every non-winning case. Balanced reduces cost in 16 of 24 reference cases; all modes improve or preserve occupied comfort. Household costs more while moving from 75% to 100% temperature comfort. School storage cases can cost more because of following-day inventory targets and losses. Negative savings and ties remain visible; no cost-based fallback or preset-specific tuning forces a win.
+[M5b simulated comparison report](docs/M5_RULES_REPORT.md) shows O/C/R costs, both savings columns, comfort, unmet degree-hours, peak grid kWh and battery cycles in all 120 cases. Every strategy's gross bill, terminal credit and final inventory are audited separately. Balanced wins against O in 17 of 24 cases and against C in 15 of 24 cases, but still loses to C in seven solar configurations. Across all modes there are 40 C losses, each with cost-component deltas and reasons. No baseline substitution or preset tuning forces a win.
+
+`comparison_cost = electricity_cost - terminal_energy_credit`. By default a surplus stored kWh is valued at the lowest dated off-peak import price times discharge efficiency (33.203915 PKR with the example inputs); a 1e-6 kWh threshold ignores only numeric residue. This is unrealized stock value, not cash export revenue. The same editable accounting settings apply to O, C and all modes. Nonpositive adjusted reference costs and invalid comparisons yield N/A savings.
+
+C is the separately labelled `simulate_prestart_baseline`: zero lead if O already comfort-matches R, otherwise preferred-setpoint cooling during occupancy and six hours beforehand. The choice uses comfort only; the preparation lead is one editable value shared by all sites/modes. It uses the original naive battery routing and no price-aware control. Only today's scored occupancy triggers pre-start. The original occupancy-only baseline is unchanged. Savings versus C are gated by matching per-zone occupied violation counts and degree-hours; this warm reference matches all 120 cases at 100%, but adverse scenarios can be explicitly unmatched. The commissioning example is not an optimal baseline or real-world recommendation.
 
 ```python
 from app.domain.models import Mode
@@ -206,12 +210,15 @@ scenario = scenario.with_updates(mode=Mode.BALANCED)
 parameters = get_mode(scenario.mode)  # Validated, editable estimate snapshot.
 result = simulate_rules(scenario, weather, parameters=parameters)
 print(result.kpis.model_dump())
+print(result.kpis.comparison_cost)  # Gross bill less explicitly estimated terminal stock credit.
 print(result.rule_metadata.model_dump())
 ```
 
 Cost Saver, Balanced, Comfort First, Eco and Outage Ready differ in pre-cooling, relaxation, storage targets, fan cycling and declared future objective weights. The full 48-hour forecast makes following-day solar visible to night charging. Economic pre-cooling uses available solar/unprotected battery energy; forecast comfort preparation may import grid power. Peak relaxation remains in band. Critical-only outage operation, reserve access and terminal restoration share the baseline's physical constraints. Actual mode settings, comfort-guard zones and every interval's reasons are saved with results.
 
-The comfort guard reruns any worsened zone with baseline thermal control through the shared simulator; it never selects a plan because baseline costs less. No unmet temperature is clipped or hidden. The simulator remains temperature-only: humidity, perceived fan benefit, hourly marginal carbon and detailed HVAC design are not claimed. [M5 assumptions](docs/ASSUMPTIONS.md#m5-rule-engine-policy-and-fairness) document all control equations, numerical conventions, editable defaults and the missed household cost acceptance. The M4b calibration stands without further tuning; baseline still has no early cooling. The optimizer is M6 work and has not started.
+The comfort guard reruns any worsened zone with baseline thermal control through the shared simulator; it never selects a plan because baseline costs less. M5b additionally checks the optional arbitrage branch against the same rule policy with arbitrage off, rejecting a forecast cost increase or comfort regression. Requested and effective flags plus both forecast costs are saved. Household Eco versus Cost Saver was not an arbitrage defect: toggling Cost Saver's flag leaves its household result unchanged; Eco's other controls capture more PV. The wider check did find and reject real clinic/office arbitrage losses.
+
+No unmet temperature is clipped or hidden. The simulator remains temperature-only: humidity, perceived fan benefit, hourly marginal carbon and detailed HVAC design are not claimed. [M5 assumptions](docs/ASSUMPTIONS.md#m5-rule-engine-policy-and-fairness) retain original policy conventions; [M5b assumptions](docs/ASSUMPTIONS.md#m5b-fair-cost-comparison) supersede gross-bill-only savings and document the credit, fixed pre-start, marginal guard and all remaining losses. M4b stands without further tuning; the original baseline still has no early cooling. M6 remains unstarted.
 
 ## Simulation specification for later modules
 

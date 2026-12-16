@@ -1,23 +1,14 @@
-"""Offline simulated comparisons for all six presets, four asset cases and five modes."""
+"""Offline fair comparisons against occupancy-only and comfort-matched references."""
 
 import argparse
-from dataclasses import dataclass
 from pathlib import Path
 
 from app.domain.models import Mode, SiteType
-from app.domain.results import PlanResult
 from app.engine.baseline import simulate_baseline
 from app.engine.baseline_report import run_preset_comparisons
-from app.engine.metrics import simulated_savings_percent
+from app.engine.fair_comparison import RuleComparison as RuleComparison
+from app.engine.fair_comparison import compare_baseline, number, render_fair_table
 from app.engine.modes import get_mode
-from app.engine.rules import simulate_rules
-
-
-@dataclass(frozen=True)
-class RuleComparison:
-    configuration: str
-    baseline: PlanResult
-    rules: PlanResult
 
 
 def run_rule_comparisons(modes: tuple[Mode, ...] = tuple(Mode)) -> tuple[RuleComparison, ...]:
@@ -37,52 +28,72 @@ def run_rule_comparisons(modes: tuple[Mode, ...] = tuple(Mode)) -> tuple[RuleCom
                     metrics_settings=reference.metrics_settings,
                 )
             )
-            rules = simulate_rules(
-                scenario,
-                baseline.weather,
-                schedule=baseline.schedule,
-                load_settings=baseline.load_settings,
-                metrics_settings=baseline.metrics_settings,
-            )
-            results.append(RuleComparison(label, baseline, rules))
+            results.append(compare_baseline(baseline, label))
     return tuple(results)
 
 
-def number(value: float | None, places: int = 2) -> str:
-    return "N/A" if value is None else f"{value:.{places}f}"
+def _triple(values: tuple[float | None, ...], places: int = 2) -> str:
+    return " / ".join(number(v, places) for v in values)
 
 
-def pair(before: float | None, after: float | None, places: int = 2) -> str:
-    return f"{number(before, places)} → {number(after, places)}"
+def _loss_reason(row: RuleComparison) -> str:
+    ref, rule = row.comfort_baseline.kpis, row.rules.kpis
+    reasons: list[str] = []
+    if rule.served_load_kwh > ref.served_load_kwh + 1e-6:
+        reasons.append("More actual electrical service/preparation")
+    if rule.grid_import_kwh > ref.grid_import_kwh + 1e-6:
+        reasons.append("more grid energy after PV/storage timing and losses")
+    if rule.peak_hour_grid_kwh > ref.peak_hour_grid_kwh + 1e-6:
+        reasons.append("more peak-period imports")
+    meta = row.rules.rule_metadata
+    if meta is not None:
+        if meta.parameters.preferred_offset_c < 0:
+            reasons.append("cooler occupied preference than C")
+        if (
+            meta.parameters.grid_reserve_fraction > 0
+            and row.rules.scenario.site.battery.capacity_kwh
+        ):
+            reasons.append("higher on-grid preparedness reserve")
+    if rule.terminal_energy_credit > ref.terminal_energy_credit + 1e-6:
+        reasons.append("extra terminal inventory already credited")
+    return "; ".join(reasons) or "Tariff timing and storage throughput differ; see component deltas"
 
 
 def render_rule_report(results: tuple[RuleComparison, ...]) -> str:
     lines = [
-        "# M5 simulated Baseline versus Rules",
+        "# M5b fair cost comparison: all figures simulated",
         "",
-        "All figures are **simulated**, including costs, savings, comfort, degree-hours, "
-        "energy and cycles. Reproduce from `backend/`: "
-        "`uv run --locked python -m app.engine.rules_report`.",
+        "Reproduce from `backend/`: `uv run --locked python -m app.engine.rules_report`. "
+        "Reference: Monday 2026-06-15, Asia/Karachi, synthetic seed 42, 48-hour weather / "
+        "96 dispatch steps, no outages. M4b and occupancy-only baseline controls are unchanged.",
         "",
-        "Reference: Monday 2026-06-15, Asia/Karachi, offline synthetic weather seed 42, "
-        "48-hour forecast / 96-step plan, no outages. M4b defaults stand without further tuning. "
-        "Both strategies share physics, appliance jobs, initial conditions, terminal SOC and "
-        "cost accounting. Baseline has no pre-start. B → R means Baseline → Rules; costs are "
-        "PKR/day, DH is occupied unmet degree-hours, peak is peak-tariff grid kWh, cycles are "
-        "nominal-capacity equivalent cycles at the internal storage boundary. N/A means "
-        "absent battery or undefined/infeasible savings, never a fabricated win.",
+        "## Accounting and comfort references",
         "",
-        "## Five parameter presets: editable estimates",
+        "Every strategy keeps its actual gross electricity bill. Comparison cost subtracts "
+        "an explicitly estimated inventory credit: max(0, ending stored kWh - initial stored "
+        "kWh), above a 1e-6 kWh numerical threshold, times the lowest dated off-peak import "
+        "price times discharge efficiency. With default tariffs/efficiency this is about "
+        "33.203915 PKR per stored kWh. No off-peak label falls back to the minimum dated "
+        "import price. All strategies use the same settings, with editable value override "
+        "and multiplier. This is unrealized inventory value, not cash export revenue. "
+        "The original lower terminal-SOC feasibility constraint still applies.",
         "",
-        "Weights are saved for the M6 objective: cost + lambda*DH + mu*max_grid_kW + "
-        "wear_multiplier*wear_cost. M5 applies deterministic rules, not an LP or an objective "
-        "candidate search. Eco avoids discretionary grid arbitrage and emphasizes renewables; "
-        "the constant emissions estimate does not claim hourly marginal-carbon forecasts.",
+        "C uses **zero pre-start when O already comfort-matches R**, avoiding needless cooling. "
+        "Otherwise it is a separate naive six-hour fixed-pre-start experiment: preferred setpoint "
+        "during occupancy and the preceding six hours, restricted to occupied intervals "
+        "inside this plan. It has no tariff awareness, setpoint lowering, peak relaxation "
+        "or fan cycling; its battery routing is exactly the naive baseline. Lead time is "
+        "one editable 360-minute value wherever preparation is needed, never selected by cost. "
+        "The zero/six-hour choice is based only on comfort metrics. All references "
+        "share initial state, physical models, jobs, weather and cost/credit calculation. "
+        "A strict per-zone comfort-match check gates savings versus C; an unmatched reference "
+        "is explicitly N/A. This is a commissioning example, not an optimal comfort baseline.",
         "",
-        "| Mode | Pre-peak h / lower °C | Peak relaxation °C | Preferred offset °C | "
-        "Peak / night SOC % | Weak PV ratio | Grid reserve % | Fan duty | Grid arbitrage | "
-        "lambda / mu / wear |",
-        "| --- | --- | ---: | ---: | --- | ---: | ---: | ---: | --- | --- |",
+        "## Five mode parameter presets: editable estimates",
+        "",
+        "| Mode | Pre-peak h / lower C | Peak relaxation C | Preferred offset C | "
+        "Peak / night SOC % | Grid reserve % | Arbitrage requested |",
+        "| --- | --- | ---: | ---: | --- | ---: | --- |",
     ]
     for mode in Mode:
         p = get_mode(mode)
@@ -90,19 +101,16 @@ def render_rule_report(results: tuple[RuleComparison, ...]) -> str:
             f"| {mode.value} | {p.precool_hours:g} / {p.precool_delta_c:g} | "
             f"{p.peak_relaxation_c:g} | {p.preferred_offset_c:g} | "
             f"{100 * p.peak_soc_target:g} / {100 * p.night_soc_target:g} | "
-            f"{p.weak_solar_ratio:g} | "
-            f"{100 * p.grid_reserve_fraction:g} | {p.fan_peak_duty:g} | "
-            f"{'yes' if p.allow_grid_arbitrage else 'no'} | "
-            f"{p.weights.discomfort_per_degree_hour:g} / {p.weights.peak_per_kw:g} / "
-            f"{p.weights.battery_wear_multiplier:g} |"
+            f"{100 * p.grid_reserve_fraction:g} | {p.allow_grid_arbitrage} |"
         )
     lines += [
         "",
-        "## Reference household, solar + battery: simulated mode effects",
+        "## Household solar+battery: simulated five-mode results",
         "",
-        "| Mode | Cost B → R PKR | Savings % | Comfort % B → R | Peak kWh B → R | "
-        "Cycles B → R | Final rule SOC % |",
-        "| --- | --- | ---: | --- | --- | --- | ---: |",
+        "| Mode | Adjusted cost O / C / R | Savings vs O % | Savings vs C % | "
+        "Rule bill / credit | Comfort % O / C / R | Rule peak kWh | "
+        "Rule cycles | Rule final SOC % |",
+        "| --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: |",
     ]
     for row in results:
         if (
@@ -110,112 +118,147 @@ def render_rule_report(results: tuple[RuleComparison, ...]) -> str:
             or row.rules.scenario.site.site_type != SiteType.HOUSEHOLD
         ):
             continue
-        before, after = row.baseline.kpis, row.rules.kpis
+        plans = (row.baseline, row.comfort_baseline, row.rules)
+        k = row.rules.kpis
         lines.append(
             f"| {row.rules.scenario.mode.value} | "
-            f"{pair(before.electricity_cost, after.electricity_cost)} | "
-            f"{number(simulated_savings_percent(before, after))} | "
-            f"{pair(before.comfort.comfort_percent, after.comfort.comfort_percent)} | "
-            f"{pair(before.peak_hour_grid_kwh, after.peak_hour_grid_kwh, 3)} | "
-            f"{pair(before.battery_equivalent_cycles, after.battery_equivalent_cycles, 3)} | "
+            f"{_triple(tuple(p.kpis.comparison_cost for p in plans))} | "
+            f"{number(row.savings_vs_occupancy_percent)} | "
+            f"{number(row.savings_vs_comfort_percent)} | "
+            f"{k.electricity_cost:.2f} / {k.terminal_energy_credit:.2f} | "
+            f"{_triple(tuple(p.kpis.comfort.comfort_percent for p in plans))} | "
+            f"{k.peak_hour_grid_kwh:.3f} | {number(k.battery_equivalent_cycles, 3)} | "
             f"{number(row.rules.intervals[-1].battery_soc_percent)} |"
         )
-    lines += [
-        "",
-        "The blueprint's original household cost-win acceptance is **not met** "
-        "on this reference: all five modes improve comfort but cost more. The user's M5 "
-        "requirement explicitly asks for honest reporting of non-wins; no acceptance pass, "
-        "preset retuning or cost-based baseline substitution is claimed.",
-    ]
     for mode in (Mode.BALANCED, Mode.COST_SAVER, Mode.COMFORT_FIRST, Mode.ECO, Mode.OUTAGE_READY):
         rows = tuple(r for r in results if r.rules.scenario.mode == mode)
         if not rows:
             continue
         lines += [
             "",
-            f"## {mode.value}: all figures simulated",
+            f"## {mode.value}: all 24 simulated comparisons",
             "",
-            "| Preset | Configuration | Cost B → R | Savings % | Comfort % B → R | "
-            "Unmet DH B → R | Peak kWh B → R | Battery cycles B → R |",
-            "| --- | --- | --- | ---: | --- | --- | --- | --- |",
+            *render_fair_table(rows),
         ]
-        for row in rows:
-            b, r = row.baseline.kpis, row.rules.kpis
-            lines.append(
-                f"| {row.rules.scenario.site.name} | {row.configuration} | "
-                f"{pair(b.electricity_cost, r.electricity_cost)} | "
-                f"{number(simulated_savings_percent(b, r))} | "
-                f"{pair(b.comfort.comfort_percent, r.comfort.comfort_percent)} | "
-                f"{pair(b.comfort.unmet_degree_hours, r.comfort.unmet_degree_hours, 3)} | "
-                f"{pair(b.peak_hour_grid_kwh, r.peak_hour_grid_kwh, 3)} | "
-                f"{pair(b.battery_equivalent_cycles, r.battery_equivalent_cycles, 3)} |"
-            )
-        wins = sum(
-            row.rules.kpis.electricity_cost < row.baseline.kpis.electricity_cost - 1e-8
-            for row in rows
-            if row.rules.kpis.valid_for_comparison
+        wins_o = sum(
+            r.savings_vs_occupancy_percent is not None
+            and r.rules.kpis.comparison_cost < r.baseline.kpis.comparison_cost - 1e-8
+            for r in rows
         )
-        failures = sum(not row.rules.kpis.valid_for_comparison for row in rows)
+        wins_c = sum(
+            r.savings_vs_comfort_percent is not None
+            and r.rules.kpis.comparison_cost < r.comfort_baseline.kpis.comparison_cost - 1e-8
+            for r in rows
+        )
+        matches = sum(r.comfort_matched for r in rows)
         lines += [
             "",
-            f"Strict cost wins: {wins}/{len(rows)}. Infeasible comparisons: {failures}. "
-            "Ties and cost increases remain visible.",
+            f"Cost wins vs O: {wins_o}/{len(rows)}; vs C: {wins_c}/{len(rows)}. "
+            f"Comfort-matched comparisons: {matches}/{len(rows)}.",
         ]
     lines += [
         "",
-        "## Every non-winning case: simulated accounting diagnostics",
+        "## Every rule loss versus comfort-matched C: simulated reasons",
         "",
-        "These are observed accounting differences, not preset-specific rules. More cooling "
-        "service, weak-solar charging targets, storage losses and terminal inventory can "
-        "increase costs. Rules never switches to baseline because it is cheaper. A separate "
-        "per-zone guard prevents worse occupied violation counts or degree-hours, and records "
-        "guarded zones explicitly. Ending inventory receives no artificial cost credit.",
+        "These are observed accounting differences, not preset-specific branches. Component "
+        "deltas reconcile exactly: delta import cost - delta export credit + delta demand "
+        "cost - delta terminal credit = delta adjusted cost. More cooling or reserve is "
+        "not free even at identical occupied band-comfort scores.",
         "",
-        "| Mode / preset / configuration | Cost change PKR | Served-load change kWh | "
-        "Grid-import change kWh | Final stored change kWh | Comfort guard zones |",
-        "| --- | ---: | ---: | ---: | ---: | --- |",
+        "| Mode / preset / assets | Adjusted cost R-C | "
+        "Import / export / demand / stock-credit deltas | "
+        "Served kWh R-C | Grid kWh R-C | Reason |",
+        "| --- | ---: | --- | ---: | ---: | --- |",
     ]
+    losses = 0
+    unmatched = 0
     for row in results:
-        baseline_plan, rule_plan = row.baseline, row.rules
-        if (
-            rule_plan.kpis.electricity_cost < baseline_plan.kpis.electricity_cost - 1e-8
-            and rule_plan.kpis.valid_for_comparison
-        ):
+        if not row.comfort_matched:
+            unmatched += 1
             continue
-        guard = rule_plan.rule_metadata.comfort_guard_zone_ids if rule_plan.rule_metadata else ()
-        inventory_change = (
-            rule_plan.intervals[-1].battery_energy_end_kwh
-            - baseline_plan.intervals[-1].battery_energy_end_kwh
-        )
+        ref, k = row.comfort_baseline.kpis, row.rules.kpis
+        if k.comparison_cost <= ref.comparison_cost + 1e-8:
+            continue
+        losses += 1
         lines.append(
-            f"| {rule_plan.scenario.mode.value} / {rule_plan.scenario.site.name} / "
-            f"{row.configuration} | "
-            f"{rule_plan.kpis.electricity_cost - baseline_plan.kpis.electricity_cost:+.3f} | "
-            f"{rule_plan.kpis.served_load_kwh - baseline_plan.kpis.served_load_kwh:+.3f} | "
-            f"{rule_plan.kpis.grid_import_kwh - baseline_plan.kpis.grid_import_kwh:+.3f} | "
-            f"{inventory_change:+.3f} | "
-            f"{', '.join(guard) if guard else 'none'} |"
+            f"| {row.rules.scenario.mode.value} / {row.rules.scenario.site.name} / "
+            f"{row.configuration} | {k.comparison_cost - ref.comparison_cost:+.3f} | "
+            f"{k.import_cost - ref.import_cost:+.3f} / "
+            f"{k.export_credit - ref.export_credit:+.3f} / "
+            f"{k.demand_cost - ref.demand_cost:+.3f} / "
+            f"{k.terminal_energy_credit - ref.terminal_energy_credit:+.3f} | "
+            f"{k.served_load_kwh - ref.served_load_kwh:+.3f} | "
+            f"{k.grid_import_kwh - ref.grid_import_kwh:+.3f} | {_loss_reason(row)} |"
         )
     lines += [
         "",
-        "## Interpretation and limits",
+        f"Losses versus C: {losses}/{len(results)}. Unmatched references: {unmatched}.",
         "",
-        "The baseline can have a low bill partly because it leaves occupied cooling unmet. "
-        "Preparing thermal mass supplies additional real cooling; all its cost is counted. "
-        "A strict cost win is not guaranteed. Little occupied evening cooling can leave "
-        "grid-only/solar-only cases tied, while weak-following-day storage targets can retain "
-        "more energy and increase a one-day bill. The mode tables expose these effects.",
+        "## Symmetric gross-bill / terminal-credit audit: all figures simulated",
         "",
-        "Only non-critical fans may cycle, after their zone's cooling coasts off and with no "
-        "active shared appliance run. Critical loads and uninterrupted jobs are protected. "
-        "Perceived fan comfort, humidity, temperature-dependent COP and degradation are not "
-        "modeled. A 100% temperature score is calculated from occupied endpoints, not a "
-        "real-world comfort guarantee. Infeasible plans are diagnostic and not savings wins.",
+        "| Mode / preset / assets | Gross bills O / C / R | Credits O / C / R | "
+        "Final stored kWh O / C / R | C lead minutes |",
+        "| --- | --- | --- | --- | ---: |",
+    ]
+    for row in results:
+        plans = (row.baseline, row.comfort_baseline, row.rules)
+        lines.append(
+            f"| {row.rules.scenario.mode.value} / {row.rules.scenario.site.name} / "
+            f"{row.configuration} | {_triple(tuple(p.kpis.electricity_cost for p in plans))} | "
+            f"{_triple(tuple(p.kpis.terminal_energy_credit for p in plans))} | "
+            f"{_triple(tuple(p.intervals[-1].battery_energy_end_kwh for p in plans), 3)} | "
+            f"{row.comfort_baseline.reference_prestart_minutes} |"
+        )
+    lines += [
         "",
-        "Actual mode parameters, comfort guard IDs and 96 explained intervals are serialized "
-        "in each result. Exact equations/defaults are in "
-        "[ASSUMPTIONS.md](ASSUMPTIONS.md#m5-rule-engine-policy-and-fairness). "
-        "The reference performance goal is not a guarantee. M6 remains unimplemented.",
+        "## Eco versus Cost Saver and the arbitrage fix",
+        "",
+        "The Cost Saver enabled/disabled check below holds every other control constant. "
+        "If those projected adjusted bills are equal, arbitrage cannot explain Eco's lower "
+        "household bill; Eco has a longer/deeper pre-cooling window and other declared "
+        "setpoint/storage controls. No preset retuning was applied.",
+        "",
+        "| Mode / preset / assets | Raw enabled / disabled adjusted cost | Arbitrage rejected |",
+        "| --- | --- | --- |",
+    ]
+    for row in results:
+        meta = row.rules.rule_metadata
+        if meta is None or meta.arbitrage_enabled_comparison_cost is None:
+            continue
+        if not meta.arbitrage_rejected and not (
+            row.configuration == "Solar + battery"
+            and row.rules.scenario.site.site_type == SiteType.HOUSEHOLD
+        ):
+            continue
+        lines.append(
+            f"| {row.rules.scenario.mode.value} / {row.rules.scenario.site.name} / "
+            f"{row.configuration} | {number(meta.arbitrage_enabled_comparison_cost, 6)} / "
+            f"{number(meta.arbitrage_disabled_comparison_cost, 6)} | {meta.arbitrage_rejected} |"
+        )
+    lines += [
+        "",
+        "The optional-arbitrage guard performs two forecast rollouts of the same rule "
+        "policy with only arbitrage toggled. Reject enabled arbitrage if a feasible disabled "
+        "rollout has lower inventory-adjusted cost (absolute tolerance 1e-8 currency units) "
+        "or better comfort. This is a general marginal-profit rule, not a baseline fallback "
+        "or a preset-specific winner selection. Requested/effective settings, raw check costs "
+        "and rejections are saved; only the selected physical trajectory is reported. "
+        "Other controls may still lose against C; every such case is listed above.",
+        "",
+        "## Limits and reproducibility",
+        "",
+        "All jobs, hard bounds, critical service, reserve/outage access and ending SOC >= "
+        "initial remain enforced; impossible traces are diagnostics ineligible for savings. "
+        "Comfort means unrounded occupied endpoint band scoring, not humidity or perceived "
+        "fan benefit. Matching those metrics does not imply identical indoor temperatures "
+        "or identical occupant preferences. The six-hour reference is deliberately explicit "
+        "and not an optimal commissioning recommendation. Fixed reference tariffs/geometry "
+        "remain editable estimates. No M6 optimizer is implemented.",
+        "",
+        "Exact formulas, tolerances, valuations, reference rules and evidence are in "
+        "[ASSUMPTIONS.md](ASSUMPTIONS.md#m5b-fair-cost-comparison). Negative savings, ties and "
+        "nonpositive reference-cost denominators are retained or labelled N/A, never forced "
+        "into wins.",
         "",
     ]
     return "\n".join(lines)

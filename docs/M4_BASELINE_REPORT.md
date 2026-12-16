@@ -89,3 +89,64 @@ Zero-cost configurations in this report: **0/24**. The earlier M4 school zero-co
 ## Interpretation and limits
 
 Battery-only bills can exceed grid-only bills: the naive operator discharges without price awareness, then pays the current tariff and round-trip losses to restore SOC. A zero bill (for example an oversized solar/storage reference) is a calculated result; savings percentages against a zero/nonpositive reference are N/A. End SOC may exceed initial SOC when surplus solar remains stored; stored surplus receives no bill credit. The output records per-zone comfort, 96 reasons/explanations, all flows, and feasibility. Infeasible runs retain diagnostic costs/temperatures but are ineligible for savings comparisons.
+
+
+## M5b Balanced fairness comparison: all figures simulated
+
+The original table above retains actual gross bills and baseline thermal control. The comparison below applies identical terminal inventory valuation to O, C and R. Surplus value is not cash bill revenue. The complete five-mode gross/credit audit and every comfort-reference loss are in [M5_RULES_REPORT.md](M5_RULES_REPORT.md).
+
+All figures are **simulated**. O = original occupancy-only baseline; C = comfort reference (zero lead if O already matches, otherwise fixed six-hour preferred-setpoint pre-start); R = rules. Costs are valuation-adjusted PKR/day (gross bill minus explicit terminal credit). Comfort % and degree-hours must match C before savings versus C are reported. N/A indicates an unmatched/infeasible or nonpositive-cost reference. Peak is peak-tariff grid kWh; cycles use the common internal-storage boundary.
+
+| Preset | Assets | Cost O / C / R | Savings vs O % | Savings vs C % | Comfort % O / C / R | Unmet DH O / C / R | Peak kWh O / C / R | Cycles O / C / R |
+| --- | --- | --- | ---: | ---: | --- | --- | --- | --- |
+| Household | Grid only | 1286.53 / 1732.02 / 1617.00 | -25.69 | 6.64 | 75.00 / 100.00 / 100.00 | 16.712 / 0.000 / 0.000 | 10.124 / 9.834 / 8.940 | N/A / N/A / N/A |
+| Household | Solar only | 1097.87 / 1115.63 / 1270.73 | -15.75 | -13.90 | 75.00 / 100.00 / 100.00 | 16.712 / 0.000 / 0.000 | 10.124 / 9.834 / 8.952 | N/A / N/A / N/A |
+| Household | Battery only | 1292.12 / 1743.09 / 1449.13 | -12.15 | 16.86 | 75.00 / 100.00 / 100.00 | 16.712 / 0.000 / 0.000 | 10.124 / 9.834 / 2.299 | 0.300 / 0.300 / 0.791 |
+| Household | Solar + battery | 662.23 / 701.66 / 907.07 | -36.97 | -29.27 | 75.00 / 100.00 / 100.00 | 16.712 / 0.000 / 0.000 | 5.138 / 5.658 / 2.311 | 1.100 / 1.100 / 0.800 |
+| Apartment | Grid only | 1121.89 / 1182.95 / 1073.80 | 4.29 | 9.23 | 81.25 / 100.00 / 100.00 | 7.358 / 0.000 / 0.000 | 9.545 / 5.171 / 4.665 | N/A / N/A / N/A |
+| Apartment | Solar only | 1009.96 / 818.34 / 891.08 | 11.77 | -8.89 | 81.25 / 100.00 / 100.00 | 7.358 / 0.000 / 0.000 | 9.545 / 5.171 / 4.665 | N/A / N/A / N/A |
+| Apartment | Battery only | 1127.43 / 1188.48 / 990.69 | 12.13 | 16.64 | 81.25 / 100.00 / 100.00 | 7.358 / 0.000 / 0.000 | 9.545 / 5.171 / 1.345 | 0.300 / 0.300 / 0.839 |
+| Apartment | Solar + battery | 808.84 / 758.17 / 740.51 | 8.45 | 2.33 | 81.25 / 100.00 / 100.00 | 7.358 / 0.000 / 0.000 | 7.750 / 5.171 / 1.345 | 1.100 / 0.608 / 0.939 |
+| School or Institute | Grid only | 2715.79 / 2715.79 / 2715.79 | 0.00 | 0.00 | 100.00 / 100.00 / 100.00 | 0.000 / 0.000 / 0.000 | 1.581 / 1.581 / 1.581 | N/A / N/A / N/A |
+| School or Institute | Solar only | 647.85 / 647.85 / 647.85 | 0.00 | 0.00 | 100.00 / 100.00 / 100.00 | 0.000 / 0.000 / 0.000 | 1.581 / 1.581 / 1.581 | N/A / N/A / N/A |
+| School or Institute | Battery only | 2699.09 / 2699.09 / 2646.58 | 1.95 | 1.95 | 100.00 / 100.00 / 100.00 | 0.000 / 0.000 / 0.000 | 1.581 / 1.581 / 0.000 | 0.300 / 0.300 / 0.575 |
+| School or Institute | Solar + battery | 143.10 / 143.10 / 158.91 | -11.05 | -11.05 | 100.00 / 100.00 / 100.00 | 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 | 0.575 / 0.575 / 0.534 |
+| Clinic | Grid only | 3178.68 / 3178.68 / 2929.22 | 7.85 | 7.85 | 100.00 / 100.00 / 100.00 | 0.000 / 0.000 / 0.000 | 10.354 / 10.354 / 6.517 | N/A / N/A / N/A |
+| Clinic | Solar only | 1546.05 / 1546.05 / 1296.58 | 16.14 | 16.14 | 100.00 / 100.00 / 100.00 | 0.000 / 0.000 / 0.000 | 10.354 / 10.354 / 6.517 | N/A / N/A / N/A |
+| Clinic | Battery only | 3166.54 / 3166.54 / 2767.81 | 12.59 | 12.59 | 100.00 / 100.00 / 100.00 | 0.000 / 0.000 / 0.000 | 10.354 / 10.354 / 0.000 | 0.300 / 0.300 / 0.543 |
+| Clinic | Solar + battery | 1427.88 / 1427.88 / 1043.55 | 26.92 | 26.92 | 100.00 / 100.00 / 100.00 | 0.000 / 0.000 / 0.000 | 10.354 / 10.354 / 0.000 | 0.466 / 0.466 / 0.543 |
+| Small Office or Shop | Grid only | 2164.67 / 2204.45 / 2099.38 | 3.02 | 4.77 | 98.68 / 100.00 / 100.00 | 0.075 / 0.000 / 0.000 | 3.909 / 3.909 / 2.850 | N/A / N/A / N/A |
+| Small Office or Shop | Solar only | 990.03 / 921.95 / 926.52 | 6.42 | -0.50 | 98.68 / 100.00 / 100.00 | 0.075 / 0.000 / 0.000 | 3.909 / 3.909 / 2.850 | N/A / N/A / N/A |
+| Small Office or Shop | Battery only | 2163.93 / 2215.51 / 2031.79 | 6.11 | 8.29 | 98.68 / 100.00 / 100.00 | 0.075 / 0.000 / 0.000 | 3.909 / 3.909 / 0.000 | 0.300 / 0.300 / 0.508 |
+| Small Office or Shop | Solar + battery | 864.92 / 905.71 / 732.95 | 15.26 | 19.07 | 98.68 / 100.00 / 100.00 | 0.075 / 0.000 / 0.000 | 3.909 / 3.909 / 0.000 | 0.591 / 0.364 / 0.804 |
+| Mosque or Community Hall | Grid only | 2532.17 / 2613.67 / 2327.45 | 8.09 | 10.95 | 89.29 / 100.00 / 100.00 | 0.161 / 0.000 / 0.000 | 19.328 / 13.283 / 14.535 | N/A / N/A / N/A |
+| Mosque or Community Hall | Solar only | 1896.07 / 1247.84 / 1320.59 | 30.35 | -5.83 | 89.29 / 100.00 / 100.00 | 0.161 / 0.000 / 0.000 | 19.328 / 13.283 / 10.475 | N/A / N/A / N/A |
+| Mosque or Community Hall | Battery only | 2546.55 / 2630.28 / 2075.70 | 18.49 | 21.08 | 89.29 / 100.00 / 100.00 | 0.161 / 0.000 / 0.000 | 19.328 / 13.283 / 4.574 | 0.300 / 0.300 / 0.776 |
+| Mosque or Community Hall | Solar + battery | 1139.84 / 590.64 / 715.57 | 37.22 | -21.15 | 89.29 / 100.00 / 100.00 | 0.161 / 0.000 / 0.000 | 13.944 / 6.040 / 0.225 | 1.335 / 1.126 / 0.900 |
+
+| Preset / assets | Gross bills O / C / R | Inventory credits O / C / R | C lead minutes |
+| --- | --- | --- | ---: |
+| Household / Grid only | 1286.53 / 1732.02 / 1617.00 | 0.00 / 0.00 / 0.00 | 360 |
+| Household / Solar only | 1097.87 / 1115.63 / 1270.73 | 0.00 / 0.00 / 0.00 | 360 |
+| Household / Battery only | 1292.12 / 1743.09 / 1488.09 | 0.00 / 0.00 / 38.95 | 360 |
+| Household / Solar + battery | 662.23 / 701.66 / 907.07 | 0.00 / 0.00 / 0.00 | 360 |
+| Apartment / Grid only | 1121.89 / 1182.95 / 1073.80 | 0.00 / 0.00 / 0.00 | 360 |
+| Apartment / Solar only | 1009.96 / 818.34 / 891.08 | 0.00 / 0.00 / 0.00 | 360 |
+| Apartment / Battery only | 1127.43 / 1188.48 / 1009.01 | 0.00 / 0.00 / 18.32 | 360 |
+| Apartment / Solar + battery | 808.84 / 758.17 / 758.84 | 0.00 / 0.00 / 18.32 | 360 |
+| School or Institute / Grid only | 2715.79 / 2715.79 / 2715.79 | 0.00 / 0.00 / 0.00 | 0 |
+| School or Institute / Solar only | 647.85 / 647.85 / 647.85 | 0.00 / 0.00 / 0.00 | 0 |
+| School or Institute / Battery only | 2699.09 / 2699.09 / 2743.55 | 0.00 / 0.00 / 96.97 | 0 |
+| School or Institute / Solar + battery | 159.57 / 159.57 / 230.71 | 16.47 / 16.47 / 71.80 | 0 |
+| Clinic / Grid only | 3178.68 / 3178.68 / 2929.22 | 0.00 / 0.00 / 0.00 | 0 |
+| Clinic / Solar only | 1546.05 / 1546.05 / 1296.58 | 0.00 / 0.00 / 0.00 | 0 |
+| Clinic / Battery only | 3166.54 / 3166.54 / 2840.49 | 0.00 / 0.00 / 72.67 | 0 |
+| Clinic / Solar + battery | 1427.88 / 1427.88 / 1116.22 | 0.00 / 0.00 / 72.67 | 0 |
+| Small Office or Shop / Grid only | 2164.67 / 2204.45 / 2099.38 | 0.00 / 0.00 / 0.00 | 360 |
+| Small Office or Shop / Solar only | 990.03 / 921.95 / 926.52 | 0.00 / 0.00 / 0.00 | 360 |
+| Small Office or Shop / Battery only | 2163.93 / 2215.51 / 2081.59 | 0.00 / 0.00 / 49.81 | 360 |
+| Small Office or Shop / Solar + battery | 864.92 / 905.71 / 782.76 | 0.00 / 0.00 / 49.81 | 360 |
+| Mosque or Community Hall / Grid only | 2532.17 / 2613.67 / 2327.45 | 0.00 / 0.00 / 0.00 | 360 |
+| Mosque or Community Hall / Solar only | 1896.07 / 1247.84 / 1320.59 | 0.00 / 0.00 / 0.00 | 360 |
+| Mosque or Community Hall / Battery only | 2546.55 / 2630.28 / 2149.95 | 0.00 / 0.00 / 74.25 | 360 |
+| Mosque or Community Hall / Solar + battery | 1139.84 / 590.64 / 715.57 | 0.00 / 0.00 / 0.00 | 360 |

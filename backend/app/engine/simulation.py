@@ -48,7 +48,9 @@ class ZoneControl:
 
 
 class SimulationPolicy(Protocol):
-    strategy: Literal["rules"]
+    @property
+    def strategy(self) -> Literal["rules", "baseline_prestart"]: ...
+
     mode: Mode
 
     def normal_fraction(
@@ -332,6 +334,10 @@ def simulate_plan(
             explanation = explain_rule_interval(
                 policy.mode, actions, flows, energy, critical_shortfall_kw=critical_shortfall
             )
+            if policy.strategy == "baseline_prestart":
+                explanation = "Naive pre-start reference: " + explanation.removeprefix(
+                    f"{policy.mode.value}: "
+                )
         intervals.append(
             PlanInterval(
                 starts_at=stamp,

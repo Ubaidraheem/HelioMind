@@ -217,6 +217,36 @@ def render_report(results: tuple[tuple[str, PlanResult], ...]) -> str:
         "for savings comparisons.",
         "",
     ]
+    # Keep the original gross-bill diagnostic, then show both fair references in this report too.
+    from app.engine.fair_comparison import compare_baseline, render_fair_table
+
+    comparisons = tuple(compare_baseline(result, label) for label, result in results)
+    lines += [
+        "",
+        "## M5b Balanced fairness comparison: all figures simulated",
+        "",
+        "The original table above retains actual gross bills and baseline thermal control. "
+        "The comparison below applies identical terminal inventory valuation to O, C and R. "
+        "Surplus value is not cash bill revenue. The complete five-mode gross/credit audit "
+        "and every comfort-reference loss are in [M5_RULES_REPORT.md](M5_RULES_REPORT.md).",
+        "",
+        *render_fair_table(comparisons),
+        "",
+    ]
+    lines += [
+        "| Preset / assets | Gross bills O / C / R | Inventory credits O / C / R | "
+        "C lead minutes |",
+        "| --- | --- | --- | ---: |",
+    ]
+    for row in comparisons:
+        plans = (row.baseline, row.comfort_baseline, row.rules)
+        bills = " / ".join(f"{p.kpis.electricity_cost:.2f}" for p in plans)
+        credits = " / ".join(f"{p.kpis.terminal_energy_credit:.2f}" for p in plans)
+        lines.append(
+            f"| {row.rules.scenario.site.name} / {row.configuration} | {bills} | {credits} | "
+            f"{row.comfort_baseline.reference_prestart_minutes} |"
+        )
+    lines.append("")
     return "\n".join(lines)
 
 

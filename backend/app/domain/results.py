@@ -67,6 +67,9 @@ class LoadSettings(DomainModel):
 
 class MetricsSettings(DomainModel):
     grid_emission_factor_kg_per_kwh: NonNegative = 0.5
+    terminal_soc_tolerance_kwh: NonNegative = 1e-6
+    terminal_value_multiplier: Fraction = 1.0
+    terminal_value_per_stored_kwh_override: NonNegative | None = None
     estimates: Literal[True] = True
 
 
@@ -177,6 +180,9 @@ class KPIReport(DomainModel):
     export_credit: NonNegative
     demand_cost: NonNegative
     electricity_cost: float
+    terminal_surplus_kwh: NonNegative = 0.0
+    terminal_value_per_stored_kwh: NonNegative = 0.0
+    terminal_energy_credit: NonNegative = 0.0
     battery_wear_cost: NonNegative
     grid_import_kwh: NonNegative
     grid_export_kwh: NonNegative
@@ -195,6 +201,11 @@ class KPIReport(DomainModel):
     comfort: ComfortReport
     zone_comfort: tuple["ZoneComfortReport", ...]
 
+    @property
+    def comparison_cost(self) -> float:
+        """Gross bill less explicit inventory valuation; never represented as cash revenue."""
+        return self.electricity_cost - self.terminal_energy_credit
+
 
 class ZoneComfortReport(DomainModel):
     zone_id: Identifier
@@ -202,7 +213,7 @@ class ZoneComfortReport(DomainModel):
 
 
 class PlanResult(DomainModel):
-    strategy: Literal["baseline", "rules", "optimizer"]
+    strategy: Literal["baseline", "baseline_prestart", "rules", "optimizer"]
     scenario: Scenario
     weather: WeatherSeries
     schedule: SharedLoadSchedule
@@ -212,3 +223,4 @@ class PlanResult(DomainModel):
     issues: tuple[FeasibilityIssue, ...]
     kpis: KPIReport
     rule_metadata: RuleRunMetadata | None = None
+    reference_prestart_minutes: Annotated[int, Field(ge=0, le=1440, strict=True)] | None = None

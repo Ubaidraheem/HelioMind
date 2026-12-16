@@ -90,7 +90,7 @@ def test_report_is_fresh_and_nonwinning_cases_are_not_replaced_with_baseline(
     losing = [
         c
         for c in rule_comparisons
-        if c.rules.kpis.electricity_cost > c.baseline.kpis.electricity_cost + 1e-8
+        if c.rules.kpis.comparison_cost > c.baseline.kpis.comparison_cost + 1e-8
     ]
     assert losing
     for comparison in losing:

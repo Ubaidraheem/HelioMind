@@ -6,6 +6,7 @@ from math import fsum
 
 from app.domain.models import Scenario, TariffKind
 from app.domain.results import KPIReport, MetricsSettings, PlanInterval, ZoneComfortReport
+from app.engine.battery import initial_energy
 from app.engine.environment.timebase import STEP_HOURS
 from app.engine.thermal.comfort import aggregate_comfort, score_comfort
 
@@ -26,6 +27,17 @@ def compute_metrics(
     import_cost = fsum(x.grid_import_kw * STEP_HOURS * x.price_per_kwh for x in intervals)
     export_credit = exported * tariff.export_price_per_kwh
     maximum = max(x.grid_import_kw for x in intervals)
+    low_prices = [x.price_per_kwh for x in intervals if x.tariff_kind == TariffKind.OFF_PEAK]
+    value = settings.terminal_value_per_stored_kwh_override
+    if value is None:
+        value = (
+            min(low_prices or [x.price_per_kwh for x in intervals])
+            * site.battery.discharge_efficiency
+        )
+    value = value * settings.terminal_value_multiplier if site.battery.capacity_kwh else 0.0
+    surplus = max(0.0, intervals[-1].battery_energy_end_kwh - initial_energy(site.battery))
+    if surplus <= settings.terminal_soc_tolerance_kwh:
+        surplus = 0.0
     days = monthrange(scenario.start_date.year, scenario.start_date.month)[1]
     demand = (
         tariff.monthly_demand_charge_per_kw
@@ -64,6 +76,9 @@ def compute_metrics(
         export_credit=export_credit,
         demand_cost=demand,
         electricity_cost=import_cost - export_credit + demand,
+        terminal_surplus_kwh=surplus,
+        terminal_value_per_stored_kwh=value,
+        terminal_energy_credit=surplus * value,
         battery_wear_cost=site.battery.wear_cost_per_kwh
         * fsum((x.battery_charge_kw + x.battery_discharge_kw) * STEP_HOURS for x in intervals),
         grid_import_kwh=imported,
@@ -92,15 +107,13 @@ def compute_metrics(
 
 
 def simulated_savings_percent(reference: KPIReport, candidate: KPIReport) -> float | None:
-    """Undefined for nonpositive reference bills or physically infeasible comparisons."""
+    """Inventory-adjusted savings; undefined for nonpositive/infeasible references."""
     if (
         not reference.valid_for_comparison
         or not candidate.valid_for_comparison
-        or reference.electricity_cost <= 0
+        or reference.comparison_cost <= 0
     ):
         return None
     if reference.currency != candidate.currency:
         raise ValueError("savings require the same currency")
-    return (
-        100 * (reference.electricity_cost - candidate.electricity_cost) / reference.electricity_cost
-    )
+    return 100 * (reference.comparison_cost - candidate.comparison_cost) / reference.comparison_cost

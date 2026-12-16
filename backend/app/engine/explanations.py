@@ -6,6 +6,8 @@ from app.domain.models import Mode
 from app.engine.dispatch import EnergyFlows
 
 ACTION_TEXT = {
+    "ARBITRAGE_REJECTED": "The optional arbitrage forecast failed the marginal cost/comfort check.",
+    "NAIVE_PRESTART_REFERENCE": "This reference uses fixed pre-start at the preferred setpoint.",
     "RULE_OCCUPIED_CONTROL": "Occupied rooms request their mode's setpoint.",
     "SOLAR_DIRECT": "Available solar serves live load first.",
     "CHARGE_FROM_SURPLUS": "Surplus solar charges storage within its limits.",
