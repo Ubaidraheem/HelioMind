@@ -6,6 +6,12 @@ from app.domain.models import Mode
 from app.engine.dispatch import EnergyFlows
 
 ACTION_TEXT = {
+    "OPTIMIZER_DISPATCH": "HiGHS chooses cooling and energy flows around fixed appliance starts; "
+    "the shared simulator verifies actual service, temperature, SOC and cost.",
+    "OPTIMIZER_COOLING": "LP cooling commands operate within installed AC capacity and COP.",
+    "OPTIMIZER_COAST": "The LP coasts this room without active cooling.",
+    "OPTIMIZER_COMFORT_SLACK": "Unmet occupied comfort is permitted and reported as degree-hours.",
+    "OPTIMIZER_FALLBACK": "The optimizer failed; use the fully simulated rule engine explicitly.",
     "SOLAR_POLICY_REJECTED": "The combined solar-window/recharge policy failed the marginal "
     "cost/comfort check; retain the same rule controller with those optional actions disabled.",
     "FORECAST_SOLAR_RECHARGE": "Forecast solar can refill storage before peak, so the battery "
@@ -45,7 +51,9 @@ def primary_rule_reason(actions: Sequence[str]) -> str:
         raise ValueError("every rule action must have a known explanation")
     priority = (
         "CRITICAL_SUPPLY_INFEASIBLE",
+        "OPTIMIZER_FALLBACK",
         "OUTAGE_CRITICAL_ONLY",
+        "OPTIMIZER_DISPATCH",
         "BASELINE_COMFORT_GUARD",
         "COMFORT_OVERRIDE",
         "TERMINAL_SOC_RESTORATION",

@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M5c — solar-aware pre-cooling.** Five rule modes share the baseline's physical models, deterministic appliance jobs and fair inventory accounting. Solar preparation now uses each zone's thermal retention and upcoming occupancy; peak storage holds account for forecast recharge. General marginal checks reject optional thermal/storage changes that raise forecast cost or worsen comfort. All 36 required solar cases meet the 2% comfort-matched cost ceiling at 100% comfort; all 86 prior winning cases remain within 1%. The 16 remaining comfort-reference losses belong to Comfort First and Outage Ready and remain visible. All figures are simulated. M6 and simulation API/dashboard modules remain unstarted.
+**Current release: M6 — LP optimizer.** Baseline, the labelled comfort reference, five M5c rule modes and the HiGHS optimizer share physical models, appliance jobs and inventory accounting. Every LP plan is replayed through the full simulator and independent audits; failed solves return an explicitly labelled Rules fallback. All 120 reference and 150 held-out optimizer cases pass weighted acceptance, including Cost Saver's additional cost/comfort check. Figures are simulated with perfect foresight, not measured savings. The frontend remains the health connection page; simulation API/persistence and dashboards belong to M7 onward.
 
 ## Prerequisites
 
@@ -231,6 +231,26 @@ uv run --locked python -m app.engine.rules_report --output ../docs/M5_RULES_REPO
 ```
 
 Historical snapshot JSON is test/report evidence from `0e651e4`; simulation controllers never read it. Solar acceptance and regression ceilings are tested independently of report rendering. Original occupancy-only O and separately labelled naive C remain unchanged.
+
+## LP optimizer and four-strategy evaluation
+
+`simulate_optimizer` uses SciPy `linprog(method="highs")` with exact shared RC coefficients and AC COPs. The LP chooses cooling, storage and grid flows. **Appliance start times stay scheduled by deterministic rules, not optimized by the LP.** Rules' normal-load service, including fan cycling, is retained for this comparison. O and C keep their naive controls. Cost, comfort, occupied degree-hours, peak grid energy, cycling, objective components, predictions and actual solve times remain visible.
+
+The common objective is inventory-adjusted cost plus weighted occupied degree-hours, daily maximum grid kW and battery wear. Mode weights are identical for Rules and Optimizer. Cost Saver additionally caps cost and preserves per-zone comfort. Acceptance is evaluated on full simulated output, not on the solver's objective alone; fallback is never counted as optimizer success. Raw comparisons and interval evidence for failures are retained.
+
+[Reference report](docs/M6_OPTIMIZER_REPORT.md) covers all 120 preset/asset/mode combinations. [Held-out evaluation](docs/M6_HOLDOUT_REPORT.md) covers five predeclared other dates/seeds, six solar+battery presets and all modes (150 cases), without tuning on their outcomes. [Trade-off evidence](docs/M6_TRADEOFF_EVIDENCE.md) records soft-comfort intervals and held-out cost losses against the other references. [Freeze protocol](docs/M6_EVALUATION_FREEZE.md) records the implementation fingerprint and evaluation order. [Measured benchmark](docs/M6_BENCHMARK.md) gives median/worst solve and total fresh-call times. Full derivations and limits are in [M6 assumptions](docs/ASSUMPTIONS.md#m6-lp-optimizer).
+
+From `backend`, reproduce:
+
+```sh
+uv run --locked python -m app.engine.optimizer_report --output ../docs/M6_OPTIMIZER_REPORT.md
+uv run --locked python -m app.engine.optimizer_report --holdouts --output ../docs/M6_HOLDOUT_REPORT.md
+uv run --locked python -m benchmarks.benchmark_optimizer --repeats 5 --output ../docs/M6_BENCHMARK.md
+```
+
+Reports' timing columns vary because they are actual measurements. The benchmark includes a fresh Rules run and full replay; comparison-table elapsed times reuse the already computed Rules reference. Dispatch is deterministic for fixed inputs and locked dependencies. The two-second solve target is a measured goal, not a guarantee.
+
+All strategies assume forecasts equal actual weather (**perfect foresight**). The synthetic weather is a hot-day example without seasonal climate calibration, so held-out dates/seeds are not a real-world seasonal validation. The LP has a 24-hour dispatch/objective and shares the 48-hour input window; its terminal stock estimate is not a full next-day value function. Comfort measures band compliance, not humidity or exact preferred-temperature fidelity. Continuous-flow direction refinement and conservative reserve operating regions limit global-optimality claims. Negative inventory-adjusted cost, where present, is unrealized stock value; actual gross bills and credits are reported separately. No baseline/preset values were retuned.
 
 ## Simulation specification for later modules
 

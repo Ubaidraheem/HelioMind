@@ -7,10 +7,10 @@
 - [x] User confirmed Phase 1 and supplied eight specification decisions.
 - [x] Phase 2: record decisions in `docs/ASSUMPTIONS.md` and prepare the M0-M12 checklist below.
 - [x] User approves the plan and explicitly proposed conventions, with deterministic shared scheduling, naive costed baseline SOC restoration, exact formulas, and continuous progress updates.
-- [ ] Phase 3: M0-M5 implemented (M5 household cost target missed and reported); M6-M12 require separate explicit proceed.
+- [ ] Phase 3: M0-M6 implemented; historical M5 cost miss addressed by M5c. M7-M12 require separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M0-M5 and M4b are complete. M5b is committed; M5c solar-aware pre-cooling is complete at its separate checkpoint. M6 remains unstarted. M5b keeps original baseline controls/M4b inputs unchanged, adds symmetric surplus-SOC valuation and a labelled fixed-pre-start reference, and investigates arbitrage with controlled ablations.
+M0-M5 and M4b are complete. M5b is committed; M5c solar-aware pre-cooling is complete at its separate checkpoint. M6 is complete at its separate checkpoint. M5b keeps original baseline controls/M4b inputs unchanged, adds symmetric surplus-SOC valuation and a labelled fixed-pre-start reference, and investigates arbitrage with controlled ablations.
 
 ## Rules for every module
 
@@ -36,7 +36,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 - [x] M5 Rule-based smart decision engine (implemented; household cost acceptance missed and reported)
 - [x] M5b Fair cost comparison (separate checkpoint; 40 honest comfort-reference losses)
 - [x] M5c Solar-aware pre-cooling (36/36 solar targets; 86/86 previous wins protected)
-- [ ] M6 LP optimizer
+- [x] M6 LP optimizer
 - [ ] M7 API and persistence
 - [ ] M8 Design system and app shell
 - [ ] M9 Setup wizard
@@ -398,19 +398,29 @@ Hosted CI has not run. Passing physical/tests checks does not imply the missed h
 
 ## M6: LP optimizer
 
-M6 remains unstarted pending the separate M5b checkpoint and explicit proceed.
+**Status:** Complete, 2026-12-16. Only M6; M7 remains unstarted. SciPy 1.17.1/HiGHS LP, shared objective, physical replay and explicit failure fallback are implemented. Baseline/C/M5c policy, presets, scheduler and mode weights are unchanged. Starts stay scheduled by rules; LP chooses cooling/storage/grid around fixed jobs and Rules normal-load service.
 
-**Files:** Create `backend/app/engine/optimizer.py`, `objective.py`; `backend/tests/test_optimizer.py`, `test_objective.py`, `backend/benchmarks/benchmark_optimizer.py`. Update rules/modes to share objective evaluation, dependencies/locks, assumptions, progress as needed.
+**Actual files:** New `backend/app/domain/optimizer.py`, `backend/app/engine/{objective,optimizer_lp,optimizer,optimizer_report}.py`, `backend/tests/{test_objective,test_optimizer}.py`, `backend/benchmarks/{__init__,benchmark_optimizer}.py`. Updated result metadata, optional shared simulation/routing command interfaces with unchanged defaults, reasons, test fixtures and symmetric-credit test, dependencies/lock, targeted SciPy mypy boundaries and root benchmark lint coverage. README/ASSUMPTIONS/progress updated. Added `docs/M6_{OPTIMIZER_REPORT,HOLDOUT_REPORT,EVALUATION_FREEZE,BENCHMARK,TRADEOFF_EVIDENCE}.md`.
 
-**Key functions/components:** SciPy `linprog`/HiGHS variables for import/export, charge/discharge/SOC, cooling, temperature, comfort slack, peak demand. Energy/RC dynamics, power/inverter limits, hard critical/outage service, terminal SOC, and proposed fixed whole-run schedule. Common cost/discomfort/peak/wear evaluator; proposed Cost Saver rule-cost cap and documented tolerance. Derive interval reasons and validate returned schedules with the common simulator; label solver/invalid-result fallback explicitly. Ask before changing the prescribed mathematical approach.
+**Implementation:** Shared exact RC/COP equations, fixed normal-load heat, PV/load balance, battery dynamics/ratings/reserve/terminal floors, inverter/export/outage/critical limits, soft occupied comfort and peak/demand epigraphs. Shared J uses adjusted cost, degree-hours, daily maximum grid kW and wear with identical weights. Cost Saver has a rule-cost cap and no-worse per-sample comfort constraints. Conservative reserve regions and bounded continuous direction refinement are documented without a global nonconvex-optimality claim. Solver certificates are checked, then controls run through the full common simulator/audits; only actual metrics become KPIs. Every interval is explained. Failed status/exception/vector/certificate/physical replay returns labelled Rules fallback and is not counted as optimizer success.
 
-**Tests:** Objective no worse than rules under identical weights; Cost Saver cost also no worse within tolerance; cost and comfort retained side by side. Check every energy/thermal/SOC/terminal/inverter/outage constraint and slack, opposing-flow artifacts, result translation, solver exceptions/infeasibility/fallback, numerical comparisons, small analytical cases. Benchmark reference household 96 steps/one to three zones with hardware and solver/end-to-end scope recorded.
+**Reference:** 120/120 solved/replayed, zero fallbacks, all weighted checks pass; 24/24 Cost Saver cost/comfort checks pass. No raw Optimizer cost losses against Rules. Balanced Household/Both P/R/C/O adjusted cost 256.28/568.48/701.66/662.23 PKR; P/R/C comfort 100%, O 75%. Full reports include cost, comfort, DH, peak kWh, cycles, objective, predicted/replayed cost and measured solve time. Maximum reported cost gap 0.000000332 PKR comes from the shared terminal-credit threshold.
 
-**Done when**
+**Held-out protocol/results:** Dates/seeds fixed before evaluation: 2026-01-19/103, 2026-04-18/211, 2026-07-21/307, 2026-09-23/401, 2026-12-06/503. All six solar+battery presets and five modes yield 150 cases. Reference tests passed before source freeze SHA256 `a301d42dd0c548209f9581b45e4f2ebc7dae6e7750e29999e2721bacd5f15c1f`. All 150 solves/replays and weighted checks pass, zero fallbacks; all 30 Cost Saver checks pass. No policy/weight changes followed these outcomes; fingerprints match freeze/reference/held-out/evidence. Rules loses to C in 18 Comfort First and 17 Outage Ready cases. Optimizer loses to C in two closed-school Outage Ready cases due to higher reserve/safe-region paid imports, with interval evidence. Household weekend Balanced/Eco/Outage Ready can exceed O cost at 100% versus 92% comfort. All losses remain visible.
 
-- [ ] Approved objective/cost acceptance and physical validation pass on shared scenarios.
-- [ ] Under-two-second goal is measured; misses are reported as issues rather than concealed or called correctness failures.
-- [ ] Full tests/linters pass; commit `M6: LP optimizer`; stop.
+**Trade-offs/limits:** Reference Balanced/Eco hall grid-only and battery-only have 96.43% comfort/0.049851409 degree-hours versus Rules 100%/zero; the 20:45 temperature and objective deltas are recorded. Some adjusted costs are negative inventory credits, not cash income; gross bills stay separate. Perfect-foresight seeded hot days are not seasonal/real forecast validation. Today's LP has 96 dispatch intervals with terminal stock estimation, not a full next-day value function. No preset tuning, constraint loosening or M7 work is included.
+
+**Tests:** `python tools/tasks.py test`: 623 backend tests passed in 246.37 seconds and 6 frontend tests passed, no skips. The 139 new cases cover 120 full replay acceptances; objective/tolerance calculations; forced solver status, exception, nonfinite and bad-certificate fallback; tampered incumbent rejection; no-AC soft comfort, no load/N/A comfort, mixed COPs, exports/opposing flows, critical outage/terminal service, invalid settings. The shared credit test includes Optimizer. Existing physical/report/M5c regressions still pass. Tests forbid real HTTP.
+
+**Linters/build:** Root lint passes ruff/check/format (84 files), mypy (83 source files), TypeScript, ESLint and Prettier, including benchmarks. Production build passes, 28 modules. All report commands and benchmark run offline. Independent 270-row audit verifies solved/accepted flags, prediction gaps, bill/credit reconciliation and identical source fingerprints. `git diff --check` passes. Hosted CI was not observed; local equivalents pass.
+
+**Measured timing:** Five fresh household/two-zone/96-step calls per mode, retaining first samples: median/worst solve 0.027881/0.051277 s; total including Rules, LP construction, replay/audits 1.140028/1.511196 s. Both meet the local two-second goal, not a guarantee. Comparison-table elapsed times reuse Rules; benchmark totals do not. The initial direct-file benchmark launch failed package import; module invocation fixed developer tooling only, without changing frozen policy.
+
+**Reproduce:** Root `python tools/tasks.py test`, `python tools/tasks.py lint`, `python tools/tasks.py build`. From backend `uv run --locked python -m app.engine.optimizer_report --output ../docs/M6_OPTIMIZER_REPORT.md`; use `--holdouts --output ../docs/M6_HOLDOUT_REPORT.md` for untouched inputs. Benchmark `uv run --locked python -m benchmarks.benchmark_optimizer --repeats 5 --output ../docs/M6_BENCHMARK.md`.
+
+**Commit:** `M6: LP optimizer` (exact hash supplied in checkpoint report/Git log).
+
+**User checkpoint:** Stop, report full results/limitations/timing and ask `Proceed to M7?`. M7 has not started.
 
 ## M7: API and persistence
 

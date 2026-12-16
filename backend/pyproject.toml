@@ -8,6 +8,7 @@ dependencies = [
     "httpx2>=2.18.1",
     "numpy>=2.2,<3",
     "pydantic>=2.10,<3",
+    "scipy>=1.15,<2",
     "tzdata>=2025.2",
     "uvicorn[standard]>=0.34,<1",
 ]
@@ -39,3 +40,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 python_version = "3.11"
 strict = true
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["scipy.optimize", "scipy.sparse"]
+ignore_missing_imports = true

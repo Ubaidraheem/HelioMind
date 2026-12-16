@@ -1,7 +1,7 @@
 """Isolated API test clients."""
 
 from collections.abc import Iterator
-from typing import NoReturn
+from typing import TYPE_CHECKING, NoReturn
 
 import httpx2
 import pytest
@@ -9,6 +9,9 @@ from fastapi.testclient import TestClient
 
 from app.engine.rules_report import RuleComparison, run_rule_comparisons
 from app.main import create_app
+
+if TYPE_CHECKING:
+    from app.engine.optimizer_report import OptimizerComparison
 
 
 @pytest.fixture(autouse=True)
@@ -30,3 +33,12 @@ def client() -> Iterator[TestClient]:
 @pytest.fixture(scope="session")
 def rule_comparisons() -> tuple[RuleComparison, ...]:
     return run_rule_comparisons()
+
+
+@pytest.fixture(scope="session")
+def optimizer_comparisons(
+    rule_comparisons: tuple[RuleComparison, ...],
+) -> tuple["OptimizerComparison", ...]:
+    from app.engine.optimizer_report import optimize_comparisons
+
+    return optimize_comparisons(rule_comparisons)

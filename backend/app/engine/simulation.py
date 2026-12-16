@@ -45,11 +45,12 @@ class SimulationInputs:
 class ZoneControl:
     setpoint_c: float | None
     actions: tuple[str, ...] = ()
+    availability_by_group: Mapping[str, float] | None = None
 
 
 class SimulationPolicy(Protocol):
     @property
-    def strategy(self) -> Literal["rules", "baseline_prestart"]: ...
+    def strategy(self) -> Literal["rules", "baseline_prestart", "optimizer"]: ...
 
     mode: Mode
 
@@ -187,6 +188,7 @@ def simulate_plan(
                 g for g in site.appliances if g.zone_id == zone.id and g.kind in AC_KINDS
             )
             target = zone.comfort.preferred_c if occupied_at(zone, stamp) else None
+            control = ZoneControl(target)
             extra_heat = fsum(a.sensible_heat_kw for a in appliances if a.zone_id == zone.id)
             if policy is not None:
                 control = policy.choose_target(index, zone, states[zone.id], extra_heat, energy)
@@ -202,6 +204,7 @@ def simulate_plan(
                 ac_groups=groups,
                 additional_internal_gain_kw=extra_heat,
                 allow_unoccupied_cooling=policy is not None,
+                availability_by_group=control.availability_by_group,
             )
             thermal = (
                 preview

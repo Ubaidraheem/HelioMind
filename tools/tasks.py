@@ -135,7 +135,14 @@ def main() -> int:
         elif task == "lint":
             run(
                 python_command(
-                    "ruff", "check", "--config", "pyproject.toml", "app", "tests", "../tools"
+                    "ruff",
+                    "check",
+                    "--config",
+                    "pyproject.toml",
+                    "app",
+                    "tests",
+                    "benchmarks",
+                    "../tools",
                 ),
                 BACKEND,
             )
@@ -148,11 +155,12 @@ def main() -> int:
                     "pyproject.toml",
                     "app",
                     "tests",
+                    "benchmarks",
                     "../tools",
                 ),
                 BACKEND,
             )
-            run(python_command("mypy", "app", "tests", "../tools"), BACKEND)
+            run(python_command("mypy", "app", "tests", "benchmarks", "../tools"), BACKEND)
             run([executable("npm"), "run", "typecheck"], FRONTEND)
             run([executable("npm"), "run", "lint"], FRONTEND)
         else:

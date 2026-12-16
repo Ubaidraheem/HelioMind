@@ -65,6 +65,10 @@ def route_energy(
     minimum_end_energy_kwh: float = 0.0,
     discharge_floor_kwh: float = 0.0,
     grid_charge_target_kwh: float = 0.0,
+    charge_limit_kw: float | None = None,
+    discharge_limit_kw: float | None = None,
+    solar_load_limit_kw: float | None = None,
+    export_limit_kw: float | None = None,
 ) -> EnergyFlows:
     demand = finite_number(load_kw, "load", minimum=0.0)
     solar = finite_number(solar_kw, "solar", minimum=0.0)
@@ -79,15 +83,29 @@ def route_energy(
         grid_available=grid_available,
         discharge_floor_kwh=protected if grid_available else None,
     )
+    charge_cap = (
+        limits.charge_kw
+        if charge_limit_kw is None
+        else min(limits.charge_kw, finite_number(charge_limit_kw, "charge command", minimum=0.0))
+    )
+    discharge_cap = (
+        limits.discharge_kw
+        if discharge_limit_kw is None
+        else min(
+            limits.discharge_kw, finite_number(discharge_limit_kw, "discharge command", minimum=0.0)
+        )
+    )
     direct = min(demand, solar, inverter)
+    if solar_load_limit_kw is not None:
+        direct = min(direct, finite_number(solar_load_limit_kw, "solar load command", minimum=0.0))
     surplus = max(0.0, solar - direct)
-    solar_charge = min(surplus, limits.charge_kw)
+    solar_charge = min(surplus, charge_cap)
     discharge = (
         0.0
         if solar_charge > 0
         else min(
             max(0.0, demand - direct),
-            limits.discharge_kw,
+            discharge_cap,
             max(0.0, inverter - direct),
         )
     )
@@ -99,7 +117,7 @@ def route_energy(
         if after_solar < target:
             discharge = 0.0
             grid_charge = min(
-                max(0.0, limits.charge_kw - solar_charge),
+                max(0.0, charge_cap - solar_charge),
                 inverter,
                 (target - after_solar) / (battery.charge_efficiency * STEP_HOURS),
             )
@@ -118,6 +136,8 @@ def route_energy(
         if grid_available and site.solar.net_metering_enabled
         else 0.0
     )
+    if export_limit_kw is not None:
+        export = min(export, finite_number(export_limit_kw, "export command", minimum=0.0))
     curtailed = max(0.0, remainder - export)
     end = battery_transition(
         battery, energy_kwh, solar_charge + grid_charge, discharge, grid_available=grid_available

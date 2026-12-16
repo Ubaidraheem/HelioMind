@@ -6,6 +6,7 @@ from pydantic import AwareDatetime, Field, StrictBool, model_validator
 
 from app.domain.base import DomainModel, Fraction, Identifier, Label, NonNegative, Percentage
 from app.domain.models import ApplianceKind, Flexibility, Scenario, TariffKind
+from app.domain.optimizer import OptimizerMetadata
 from app.domain.rules import RuleRunMetadata
 from app.domain.weather import WeatherSeries
 
@@ -224,3 +225,4 @@ class PlanResult(DomainModel):
     kpis: KPIReport
     rule_metadata: RuleRunMetadata | None = None
     reference_prestart_minutes: Annotated[int, Field(ge=0, le=1440, strict=True)] | None = None
+    optimizer_metadata: OptimizerMetadata | None = None

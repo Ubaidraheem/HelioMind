@@ -11,6 +11,7 @@ from app.domain.schedules import OccupancySchedule
 from app.engine.baseline import simulate_baseline
 from app.engine.fair_comparison import RuleComparison, compare_baseline
 from app.engine.metrics import simulated_savings_percent
+from app.engine.optimizer import simulate_optimizer
 from app.engine.prestart import comfort_is_matched, simulate_prestart_baseline
 from app.engine.rules import simulate_rules
 from tests.m4_fixtures import scenario_for, weather_for
@@ -30,6 +31,7 @@ def test_terminal_inventory_value_uses_recoverable_offpeak_energy_for_every_stra
         simulate_baseline(s, weather),
         simulate_prestart_baseline(s, weather),
         simulate_rules(s, weather),
+        simulate_optimizer(s, weather),
     )
     for plan in plans:
         k = plan.kpis
