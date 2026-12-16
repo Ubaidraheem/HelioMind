@@ -2,7 +2,6 @@
 
 import argparse
 from datetime import UTC, date, datetime
-from math import ceil
 from pathlib import Path
 
 from app.domain.models import Battery, Scenario, SolarArray
@@ -42,13 +41,14 @@ def run_preset_comparisons() -> tuple[tuple[str, PlanResult], ...]:
 
 def render_report(results: tuple[tuple[str, PlanResult], ...]) -> str:
     lines = [
-        "# M4 simulated baseline results",
+        "# M4b simulated baseline results after approved preset calibration",
         "",
         "Reproduce from `backend/`: `uv run --locked python -m app.engine.baseline_report`.",
         "",
         "Reference: Monday 2026-06-15, Asia/Karachi, seeded synthetic 48-hour weather (seed 42), "
-        "96 decision intervals, no outages, unchanged M1 presets/catalog. This is an offline "
-        "simulation example, not a calibrated building prediction or a savings claim. "
+        "96 decision intervals, no outages, user-approved M4b AC/envelope estimates. "
+        "All other preset/catalog inputs and the baseline operator are unchanged. This is an "
+        "offline archetype simulation, not a measured building calibration or savings claim. "
         "All costs are simulated PKR/day, including actual terminal-restoration charging and "
         "prorated demand cost (default demand tariff zero). Net metering is disabled by default.",
         "",
@@ -83,7 +83,9 @@ def render_report(results: tuple[tuple[str, PlanResult], ...]) -> str:
         "",
         "## Comfort and sizing check",
         "",
-        "Every preset is below the 95% comfort goal. No defaults have been retuned. "
+        "The baseline comfort target is roughly 85–95%; values outside it remain visible. "
+        "Only the approved AC capacities and envelope R values were changed. "
+        "No score-driven retuning, baseline pre-start or pre-cooling was added. "
         "The table below separates startup delay from sustained capacity: an occupied start "
         "above the ceiling reveals warm-up before AC starts; peak steady cooling at preferred "
         "temperature includes envelope, background, occupied, served-appliance and solar heat. "
@@ -91,8 +93,8 @@ def render_report(results: tuple[tuple[str, PlanResult], ...]) -> str:
         "",
         "| Preset / zone | Comfort % | Unmet °C·h | Warm occupancy starts / total | "
         "Installed cooling kW | "
-        "Peak steady preferred kW | Proposed cooling kW if current envelope is retained |",
-        "| --- | ---: | ---: | --- | ---: | ---: | ---: |",
+        "Peak steady preferred kW | Occupied violating intervals |",
+        "| --- | ---: | ---: | --- | ---: | ---: | --- |",
     ]
     for label, result in results:
         if label != "Solar + battery":
@@ -128,36 +130,80 @@ def render_report(results: tuple[tuple[str, PlanResult], ...]) -> str:
                 ),
                 default=0.0,
             )
-            proposed = max(capacity, ceil(steady * 1.15 * 2) / 2)
             lines.append(
                 f"| {site.name} / {zone.name} | {report.comfort_percent:.2f} | "
                 f"{report.unmet_degree_hours:.3f} | {hot_starts}/{len(starts)} | "
-                f"{capacity:.2f} | {steady:.2f} | {proposed:.2f} |"
+                f"{capacity:.2f} | {steady:.2f} | "
+                f"{report.violating_intervals}/{report.occupied_intervals} |"
             )
     lines += [
         "",
-        "## Proposals requiring approval",
+        "## Calibration target and interpretation",
         "",
-        "1. **Capacity:** if the current envelope/gain estimates are retained, consider the "
-        "per-zone cooling capacities above: round 115% of the occupied peak steady preferred "
-        "load up to 0.5 kW, never below existing capacity. The 15% headroom is a proposed "
-        "estimate for recovery; it does not guarantee a pull-down time or 95% comfort. "
-        "Keep COP unchanged initially and recompute rated electrical watts from capacity/COP. "
-        "Review inverter/battery sizing after rerunning the revised cooling loads.",
-        "2. **Envelope calibration:** retain existing R/C until measured. Their current R "
-        "values 1.2–2.5 °C/kW imply envelope conductance 400–833 W/K per zone. "
-        "They are very leaky for small rooms and may explain excessive simulated cooling "
-        "needs. Before purchasing equipment, propose a calibration experiment at R = 4.0 °C/kW "
-        "for the household/apartment/clinic/office zones, R = 3.0 for school classrooms, and "
-        "R = 2.0 for the hall, holding C and gains fixed. These are specific **unapproved "
-        "what-if values**, not new defaults or measurements. Fit R, C and solar gains against "
-        "indoor/outdoor measurements before selecting replacement defaults.",
-        "3. **Occupancy startup:** test a separate operator variant that starts cooling "
-        "60 minutes before occupied windows at the preferred setpoint (90 minutes for school "
-        "classrooms/hall), without lowering it. Early cooling adds accounted energy and can "
-        "reduce startup discomfort; it cannot fix sustained undersizing. This would change "
-        "the approved occupancy-only baseline policy, so it needs approval and must remain "
-        "a separately labelled variant. No pre-start or pre-cooling was used in these results.",
+        "[M4b assumptions](ASSUMPTIONS.md#m4b-approved-preset-calibration) record every old/new "
+        "value, floor-area and insulation/window plausibility assumptions, primary references, "
+        "and limits. The previous capacity proposals assumed the old envelope was retained. "
+        "Applying both approved changes increases capacity relative to steady sensible load; "
+        "a 100% dry-bulb score is therefore possible. It is not evidence of realistic humidity "
+        "control or calibrated clinical/classroom conditions. No artificial discomfort is added.",
+        "",
+        "Household/apartment remain below target because evening occupancy begins after a "
+        "long AC-off interval; warm walls represented by unchanged thermal capacitance require "
+        "hours to recover. School/clinic can exceed target because their early morning starts "
+        "are cooler and the approved equipment removes their sensible gains rapidly. Office "
+        "startup causes a small remaining violation; the intermittently occupied hall can "
+        "remain in range. Per-zone startup/capacity data above expose these mechanisms.",
+        "",
+        "Separate labelled experiment only: **EXPERIMENT_ONLY_PRESTART** would enable preferred-"
+        "setpoint cooling 60 minutes before occupancy (90 minutes for classrooms/hall). "
+        "It is not implemented or included in the baseline or these tables; it remains "
+        "separate from baseline and is not an M5/optimizer implementation.",
+        "",
+        "| Preset | Comfort % | Relative to 85–95% baseline target |",
+        "| --- | ---: | --- |",
+    ]
+    combined = tuple(r for label, r in results if label == "Solar + battery")
+    for result in combined:
+        comfort = result.kpis.comfort.comfort_percent
+        status = (
+            "N/A"
+            if comfort is None
+            else "below target"
+            if comfort < 85
+            else "above target"
+            if comfort > 95
+            else "within target"
+        )
+        lines.append(f"| {result.scenario.site.name} | {comfort:.2f} | {status} |")
+    lines += [
+        "",
+        "## Solar, grid and storage reconciliation (solar + battery)",
+        "",
+        "| Preset | Served load kWh | PV potential kWh | PV direct kWh | PV charge kWh | "
+        "PV curtailed kWh | Grid import kWh | Final stored kWh |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for result in combined:
+        k = result.kpis
+        lines.append(
+            f"| {result.scenario.site.name} | {k.served_load_kwh:.3f} | "
+            f"{k.solar_potential_kwh:.3f} | {k.solar_direct_kwh:.3f} | "
+            f"{k.solar_charge_kwh:.3f} | {k.solar_curtailed_kwh:.3f} | "
+            f"{k.grid_import_kwh:.3f} | {result.intervals[-1].battery_energy_end_kwh:.3f} |"
+        )
+    zero_bills = sum(result.kpis.electricity_cost == 0.0 for _, result in results)
+    lines += [
+        "",
+        f"Zero-cost configurations in this report: **{zero_bills}/{len(results)}**. "
+        "The earlier M4 school zero-cost day does not carry over: stronger cooling now serves "
+        "previously unmet thermal demand, raising load and grid purchases despite improved "
+        "insulation. Lower degree-hours can therefore accompany a higher bill.",
+        "",
+        "100% PV self-consumption means every potential PV kWh goes directly to loads or "
+        "into storage, with no curtailment/export. It does not mean 100% solar-powered loads, "
+        "zero grid imports or zero storage losses. School/clinic/office imports remain "
+        "visible above. PV charge is measured before battery losses; final storage is not "
+        "credited to the bill. Rounded displayed values can differ slightly when summed.",
         "",
         "## Interpretation and limits",
         "",

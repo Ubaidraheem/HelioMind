@@ -1,8 +1,8 @@
-# M4 simulated baseline results
+# M4b simulated baseline results after approved preset calibration
 
 Reproduce from `backend/`: `uv run --locked python -m app.engine.baseline_report`.
 
-Reference: Monday 2026-06-15, Asia/Karachi, seeded synthetic 48-hour weather (seed 42), 96 decision intervals, no outages, unchanged M1 presets/catalog. This is an offline simulation example, not a calibrated building prediction or a savings claim. All costs are simulated PKR/day, including actual terminal-restoration charging and prorated demand cost (default demand tariff zero). Net metering is disabled by default.
+Reference: Monday 2026-06-15, Asia/Karachi, seeded synthetic 48-hour weather (seed 42), 96 decision intervals, no outages, user-approved M4b AC/envelope estimates. All other preset/catalog inputs and the baseline operator are unchanged. This is an offline archetype simulation, not a measured building calibration or savings claim. All costs are simulated PKR/day, including actual terminal-restoration charging and prorated demand cost (default demand tariff zero). Net metering is disabled by default.
 
 PV/battery capacities and inverter ratings retain each preset's approved values when present. Absent assets have zero capacity/power; no-asset cases use no inverter. Identical shared appliance schedules and occupied preferred-setpoint control apply to all four configurations. Grid bypass supplies remaining load, so asset removal changes the bill, not comfort, on this grid-available reference day.
 
@@ -10,55 +10,81 @@ Self-consumption = 100 × (direct PV + PV charged into storage) / potential PV e
 
 | Preset | Configuration | Cost PKR | Comfort % | Unmet °C·h | PV self-use % | End SOC % | Feasible |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Household | Grid only | 992.87 | 57.89 | 48.057 | N/A | N/A | yes |
-| Household | Solar only | 799.16 | 57.89 | 48.057 | 17.71 | N/A | yes |
-| Household | Battery only | 1002.77 | 57.89 | 48.057 | N/A | 50.000000 | yes |
-| Household | Solar + battery | 349.40 | 57.89 | 48.057 | 52.39 | 50.000000 | yes |
-| Apartment | Grid only | 925.34 | 56.25 | 31.066 | N/A | N/A | yes |
-| Apartment | Solar only | 813.41 | 56.25 | 31.066 | 25.58 | N/A | yes |
-| Apartment | Battery only | 930.87 | 56.25 | 31.066 | N/A | 50.000000 | yes |
-| Apartment | Solar + battery | 597.38 | 56.25 | 31.066 | 68.93 | 50.000000 | yes |
-| School or Institute | Grid only | 2346.06 | 42.50 | 18.226 | N/A | N/A | yes |
-| School or Institute | Solar only | 392.51 | 42.50 | 18.226 | 74.40 | N/A | yes |
-| School or Institute | Battery only | 2329.36 | 42.50 | 18.226 | N/A | 50.000000 | yes |
-| School or Institute | Solar + battery | 0.00 | 42.50 | 18.226 | 100.00 | 75.754320 | yes |
-| Clinic | Grid only | 2757.99 | 5.92 | 89.190 | N/A | N/A | yes |
-| Clinic | Solar only | 1214.31 | 5.92 | 89.190 | 88.19 | N/A | yes |
-| Clinic | Battery only | 2745.85 | 5.92 | 89.190 | N/A | 50.000000 | yes |
-| Clinic | Solar + battery | 1016.08 | 5.92 | 89.190 | 100.00 | 50.000000 | yes |
-| Small Office or Shop | Grid only | 1817.96 | 0.00 | 61.128 | N/A | N/A | yes |
-| Small Office or Shop | Solar only | 705.46 | 0.00 | 61.128 | 84.74 | N/A | yes |
-| Small Office or Shop | Battery only | 1817.22 | 0.00 | 61.128 | N/A | 50.000000 | yes |
-| Small Office or Shop | Solar + battery | 524.42 | 0.00 | 61.128 | 100.00 | 50.000000 | yes |
-| Mosque or Community Hall | Grid only | 2221.09 | 14.29 | 12.818 | N/A | N/A | yes |
-| Mosque or Community Hall | Solar only | 1623.84 | 14.29 | 12.818 | 27.30 | N/A | yes |
-| Mosque or Community Hall | Battery only | 2237.69 | 14.29 | 12.818 | N/A | 50.000000 | yes |
-| Mosque or Community Hall | Solar + battery | 982.13 | 14.29 | 12.818 | 54.30 | 50.000000 | yes |
+| Household | Grid only | 1286.53 | 75.00 | 16.712 | N/A | N/A | yes |
+| Household | Solar only | 1097.87 | 75.00 | 16.712 | 17.24 | N/A | yes |
+| Household | Battery only | 1292.12 | 75.00 | 16.712 | N/A | 50.000000 | yes |
+| Household | Solar + battery | 662.23 | 75.00 | 16.712 | 51.93 | 50.000000 | yes |
+| Apartment | Grid only | 1121.89 | 81.25 | 7.358 | N/A | N/A | yes |
+| Apartment | Solar only | 1009.96 | 81.25 | 7.358 | 25.58 | N/A | yes |
+| Apartment | Battery only | 1127.43 | 81.25 | 7.358 | N/A | 50.000000 | yes |
+| Apartment | Solar + battery | 808.84 | 81.25 | 7.358 | 68.93 | 50.000000 | yes |
+| School or Institute | Grid only | 2715.79 | 100.00 | 0.000 | N/A | N/A | yes |
+| School or Institute | Solar only | 647.85 | 100.00 | 0.000 | 78.76 | N/A | yes |
+| School or Institute | Battery only | 2699.09 | 100.00 | 0.000 | N/A | 50.000000 | yes |
+| School or Institute | Solar + battery | 159.57 | 100.00 | 0.000 | 100.00 | 52.479746 | yes |
+| Clinic | Grid only | 3178.68 | 100.00 | 0.000 | N/A | N/A | yes |
+| Clinic | Solar only | 1546.05 | 100.00 | 0.000 | 93.27 | N/A | yes |
+| Clinic | Battery only | 3166.54 | 100.00 | 0.000 | N/A | 50.000000 | yes |
+| Clinic | Solar + battery | 1427.88 | 100.00 | 0.000 | 100.00 | 50.000000 | yes |
+| Small Office or Shop | Grid only | 2164.67 | 98.68 | 0.075 | N/A | N/A | yes |
+| Small Office or Shop | Solar only | 990.03 | 98.68 | 0.075 | 89.47 | N/A | yes |
+| Small Office or Shop | Battery only | 2163.93 | 98.68 | 0.075 | N/A | 50.000000 | yes |
+| Small Office or Shop | Solar + battery | 864.92 | 98.68 | 0.075 | 100.00 | 50.000000 | yes |
+| Mosque or Community Hall | Grid only | 2532.17 | 89.29 | 0.161 | N/A | N/A | yes |
+| Mosque or Community Hall | Solar only | 1896.07 | 89.29 | 0.161 | 29.07 | N/A | yes |
+| Mosque or Community Hall | Battery only | 2546.55 | 89.29 | 0.161 | N/A | 50.000000 | yes |
+| Mosque or Community Hall | Solar + battery | 1139.84 | 89.29 | 0.161 | 62.74 | 50.000000 | yes |
 
 ## Comfort and sizing check
 
-Every preset is below the 95% comfort goal. No defaults have been retuned. The table below separates startup delay from sustained capacity: an occupied start above the ceiling reveals warm-up before AC starts; peak steady cooling at preferred temperature includes envelope, background, occupied, served-appliance and solar heat. This is a sizing diagnostic, not the much larger first-step pull-down request.
+The baseline comfort target is roughly 85–95%; values outside it remain visible. Only the approved AC capacities and envelope R values were changed. No score-driven retuning, baseline pre-start or pre-cooling was added. The table below separates startup delay from sustained capacity: an occupied start above the ceiling reveals warm-up before AC starts; peak steady cooling at preferred temperature includes envelope, background, occupied, served-appliance and solar heat. This is a sizing diagnostic, not the much larger first-step pull-down request.
 
-| Preset / zone | Comfort % | Unmet °C·h | Warm occupancy starts / total | Installed cooling kW | Peak steady preferred kW | Proposed cooling kW if current envelope is retained |
-| --- | ---: | ---: | --- | ---: | ---: | ---: |
-| Household / Living room | 33.33 | 36.765 | 1/2 | 3.50 | 7.28 | 8.50 |
-| Household / Bedroom | 80.00 | 11.292 | 1/2 | 2.60 | 2.70 | 3.50 |
-| Apartment / Main room | 56.25 | 31.066 | 1/2 | 3.50 | 5.81 | 7.00 |
-| School or Institute / Classroom A | 70.83 | 0.800 | 0/1 | 7.00 | 12.49 | 14.50 |
-| School or Institute / Classroom B | 70.83 | 0.800 | 0/1 | 7.00 | 12.49 | 14.50 |
-| School or Institute / School office | 0.00 | 16.626 | 1/1 | 3.50 | 8.32 | 10.00 |
-| Clinic / Waiting room | 18.75 | 19.183 | 0/1 | 5.00 | 9.43 | 11.00 |
-| Clinic / Treatment room | 0.00 | 31.994 | 1/1 | 3.50 | 7.84 | 9.50 |
-| Clinic / Dispensary | 0.00 | 38.013 | 1/1 | 2.60 | 6.44 | 7.50 |
-| Small Office or Shop / Workspace | 0.00 | 18.605 | 1/1 | 5.00 | 9.02 | 10.50 |
-| Small Office or Shop / Shop front | 0.00 | 42.523 | 1/1 | 3.50 | 8.86 | 10.50 |
-| Mosque or Community Hall / Main hall | 14.29 | 12.818 | 2/3 | 14.00 | 17.31 | 20.00 |
+| Preset / zone | Comfort % | Unmet °C·h | Warm occupancy starts / total | Installed cooling kW | Peak steady preferred kW | Occupied violating intervals |
+| --- | ---: | ---: | --- | ---: | ---: | --- |
+| Household / Living room | 69.44 | 7.210 | 1/2 | 8.50 | 4.20 | 11/36 |
+| Household / Bedroom | 80.00 | 9.502 | 1/2 | 3.50 | 1.92 | 8/40 |
+| Apartment / Main room | 81.25 | 7.358 | 1/2 | 7.00 | 3.95 | 12/64 |
+| School or Institute / Classroom A | 100.00 | 0.000 | 0/1 | 14.50 | 8.41 | 0/24 |
+| School or Institute / Classroom B | 100.00 | 0.000 | 0/1 | 14.50 | 8.41 | 0/24 |
+| School or Institute / School office | 100.00 | 0.000 | 0/1 | 10.00 | 5.05 | 0/32 |
+| Clinic / Waiting room | 100.00 | 0.000 | 0/1 | 11.00 | 5.61 | 0/48 |
+| Clinic / Treatment room | 100.00 | 0.000 | 1/1 | 9.50 | 4.90 | 0/48 |
+| Clinic / Dispensary | 100.00 | 0.000 | 0/1 | 7.50 | 4.27 | 0/56 |
+| Small Office or Shop / Workspace | 100.00 | 0.000 | 1/1 | 10.50 | 5.95 | 0/36 |
+| Small Office or Shop / Shop front | 97.50 | 0.075 | 1/1 | 10.50 | 4.92 | 1/40 |
+| Mosque or Community Hall / Main hall | 89.29 | 0.161 | 2/3 | 20.00 | 13.23 | 3/28 |
 
-## Proposals requiring approval
+## Calibration target and interpretation
 
-1. **Capacity:** if the current envelope/gain estimates are retained, consider the per-zone cooling capacities above: round 115% of the occupied peak steady preferred load up to 0.5 kW, never below existing capacity. The 15% headroom is a proposed estimate for recovery; it does not guarantee a pull-down time or 95% comfort. Keep COP unchanged initially and recompute rated electrical watts from capacity/COP. Review inverter/battery sizing after rerunning the revised cooling loads.
-2. **Envelope calibration:** retain existing R/C until measured. Their current R values 1.2–2.5 °C/kW imply envelope conductance 400–833 W/K per zone. They are very leaky for small rooms and may explain excessive simulated cooling needs. Before purchasing equipment, propose a calibration experiment at R = 4.0 °C/kW for the household/apartment/clinic/office zones, R = 3.0 for school classrooms, and R = 2.0 for the hall, holding C and gains fixed. These are specific **unapproved what-if values**, not new defaults or measurements. Fit R, C and solar gains against indoor/outdoor measurements before selecting replacement defaults.
-3. **Occupancy startup:** test a separate operator variant that starts cooling 60 minutes before occupied windows at the preferred setpoint (90 minutes for school classrooms/hall), without lowering it. Early cooling adds accounted energy and can reduce startup discomfort; it cannot fix sustained undersizing. This would change the approved occupancy-only baseline policy, so it needs approval and must remain a separately labelled variant. No pre-start or pre-cooling was used in these results.
+[M4b assumptions](ASSUMPTIONS.md#m4b-approved-preset-calibration) record every old/new value, floor-area and insulation/window plausibility assumptions, primary references, and limits. The previous capacity proposals assumed the old envelope was retained. Applying both approved changes increases capacity relative to steady sensible load; a 100% dry-bulb score is therefore possible. It is not evidence of realistic humidity control or calibrated clinical/classroom conditions. No artificial discomfort is added.
+
+Household/apartment remain below target because evening occupancy begins after a long AC-off interval; warm walls represented by unchanged thermal capacitance require hours to recover. School/clinic can exceed target because their early morning starts are cooler and the approved equipment removes their sensible gains rapidly. Office startup causes a small remaining violation; the intermittently occupied hall can remain in range. Per-zone startup/capacity data above expose these mechanisms.
+
+Separate labelled experiment only: **EXPERIMENT_ONLY_PRESTART** would enable preferred-setpoint cooling 60 minutes before occupancy (90 minutes for classrooms/hall). It is not implemented or included in the baseline or these tables; it remains separate from baseline and is not an M5/optimizer implementation.
+
+| Preset | Comfort % | Relative to 85–95% baseline target |
+| --- | ---: | --- |
+| Household | 75.00 | below target |
+| Apartment | 81.25 | below target |
+| School or Institute | 100.00 | above target |
+| Clinic | 100.00 | above target |
+| Small Office or Shop | 98.68 | above target |
+| Mosque or Community Hall | 89.29 | within target |
+
+## Solar, grid and storage reconciliation (solar + battery)
+
+| Preset | Served load kWh | PV potential kWh | PV direct kWh | PV charge kWh | PV curtailed kWh | Grid import kWh | Final stored kWh |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Household | 25.357 | 24.312 | 4.192 | 8.433 | 11.686 | 13.891 | 5.000 |
+| Apartment | 21.936 | 9.725 | 2.487 | 4.216 | 3.021 | 15.812 | 2.500 |
+| School or Institute | 60.184 | 58.348 | 45.954 | 12.394 | 0.000 | 3.546 | 10.496 |
+| Clinic | 66.449 | 38.899 | 36.281 | 2.618 | 0.000 | 28.286 | 7.500 |
+| Small Office or Shop | 46.860 | 29.174 | 26.103 | 3.071 | 0.000 | 18.309 | 5.000 |
+| Mosque or Community Hall | 48.705 | 48.623 | 14.136 | 16.368 | 18.119 | 20.313 | 7.500 |
+
+Zero-cost configurations in this report: **0/24**. The earlier M4 school zero-cost day does not carry over: stronger cooling now serves previously unmet thermal demand, raising load and grid purchases despite improved insulation. Lower degree-hours can therefore accompany a higher bill.
+
+100% PV self-consumption means every potential PV kWh goes directly to loads or into storage, with no curtailment/export. It does not mean 100% solar-powered loads, zero grid imports or zero storage losses. School/clinic/office imports remain visible above. PV charge is measured before battery losses; final storage is not credited to the bill. Rounded displayed values can differ slightly when summed.
 
 ## Interpretation and limits
 

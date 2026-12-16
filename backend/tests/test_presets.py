@@ -49,7 +49,7 @@ def test_edits_revalidate_nested_models_without_mutating_presets() -> None:
     edited_zone = zone.with_updates(thermal=zone.thermal.with_updates(resistance_c_per_kw=3.0))
     edited_site = site.with_updates(zones=(edited_zone, *site.zones[1:]))
     assert edited_site.zones[0].thermal.resistance_c_per_kw == 3
-    assert get_preset("household").zones[0].thermal.resistance_c_per_kw == 2
+    assert get_preset("household").zones[0].thermal.resistance_c_per_kw == 4
     assert get_preset("household") is not site
     with pytest.raises(ValidationError):
         zone.thermal.with_updates(resistance_c_per_kw=0.0)

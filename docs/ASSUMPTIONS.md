@@ -1,6 +1,6 @@
 # HelioMind assumptions and specification amendments
 
-Status: Approved specification. The user approved the Phase 2 plan and every marked proposal, with the additional conditions recorded below. M0-M4 are complete; M5 and later modules require explicit proceed. M4 implementation conventions and proposed editable accounting estimates are documented below; unapproved preset/operator changes are identified separately and have not been applied.
+Status: Approved specification. The user approved the Phase 2 plan and every marked proposal, with the additional conditions recorded below. M0-M4 and the separately approved M4b AC/envelope calibration are complete. M5 and later modules require explicit proceed. The M4b section supersedes the original preset R/capacity values; the baseline pre-start proposal remains a separate labelled experiment and is not applied.
 
 Read this file with `BLUEPRINT.md` and `../AGENTS.md` before implementing a module. The blueprint remains unchanged. These eight decisions control where they explicitly amend it; all other blueprint requirements still apply. Ask before any further specification change.
 
@@ -60,25 +60,25 @@ Approved preset additions: clinic treatment-room lighting and designated medical
 
 - Use the blueprint RC equation with consistent kW/kWh units: `C * dT/dt = (T_out - T_in) / R + Q_internal + Q_solar_gain - Q_cooling`.
 - Every thermal default is editable and documented per preset. Initial indoor temperature equals the zone's preferred setpoint.
-- The following starting defaults are approved editable demo estimates, not measured/calibrated buildings.
+- The following current defaults include the user-approved M4b calibration. They remain editable demo estimates, not measured/calibrated buildings. The M4b ledger below records every previous value and justification.
 - `R`: degrees C/kW; `C`: kWh/degrees C; `Q_base`: background non-appliance heat kW; `Q_occ`: additional occupied heat kW. Do not double-count modeled appliance heat in these gains.
 - `A_eff` is effective solar-gain area in square metres, not floor area. Solar gain is `A_eff * irradiance_kW_per_m2`; document the simplified orientation/shading assumption.
 - Cooling capacity is thermal kW; electrical power is cooling output/COP. Default AC is inverter with 25% minimum continuous modulation; fixed-speed AC remains selectable with on/off duty cycling. Cooling stays within rated capacity.
 
 | Preset / zone | R | C | Q_base | Q_occ | A_eff | Cooling kW | COP | Min / preferred / max degrees C |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Household / living | 2.0 | 3.0 | 0.15 | 0.40 | 1.5 | 3.5 | 3.2 | 23 / 25 / 27 |
-| Household / bedroom | 2.5 | 2.5 | 0.08 | 0.20 | 0.8 | 2.6 | 3.2 | 23 / 25 / 27 |
-| Apartment / main room | 2.5 | 3.0 | 0.12 | 0.30 | 1.0 | 3.5 | 3.2 | 23 / 25 / 27 |
-| School / classroom A | 1.5 | 5.0 | 0.10 | 2.00 | 2.0 | 7.0 | 3.0 | 23 / 25 / 28 |
-| School / classroom B | 1.5 | 5.0 | 0.10 | 2.00 | 2.0 | 7.0 | 3.0 | 23 / 25 / 28 |
-| School / office | 2.0 | 3.0 | 0.10 | 0.40 | 1.0 | 3.5 | 3.2 | 23 / 25 / 27 |
-| Clinic / waiting | 1.8 | 4.0 | 0.15 | 0.80 | 1.5 | 5.0 | 3.2 | 23 / 25 / 27 |
-| Clinic / treatment | 2.2 | 3.5 | 0.15 | 0.40 | 0.8 | 3.5 | 3.2 | 22 / 24 / 26 |
-| Clinic / dispensary | 2.5 | 3.0 | 0.10 | 0.20 | 0.5 | 2.6 | 3.2 | 22 / 24 / 26 |
-| Small Office / workspace | 2.0 | 4.0 | 0.15 | 0.60 | 1.5 | 5.0 | 3.2 | 23 / 25 / 27 |
-| Small Office / shop front | 1.8 | 3.0 | 0.15 | 0.40 | 1.2 | 3.5 | 3.2 | 23 / 25 / 27 |
-| Community Hall / main hall | 1.2 | 8.0 | 0.20 | 3.00 | 3.0 | 14.0 | 3.0 | 23 / 25 / 28 |
+| Household / living | 4.0 | 3.0 | 0.15 | 0.40 | 1.5 | 8.5 | 3.2 | 23 / 25 / 27 |
+| Household / bedroom | 4.0 | 2.5 | 0.08 | 0.20 | 0.8 | 3.5 | 3.2 | 23 / 25 / 27 |
+| Apartment / main room | 4.0 | 3.0 | 0.12 | 0.30 | 1.0 | 7.0 | 3.2 | 23 / 25 / 27 |
+| School / classroom A | 3.0 | 5.0 | 0.10 | 2.00 | 2.0 | 14.5 | 3.0 | 23 / 25 / 28 |
+| School / classroom B | 3.0 | 5.0 | 0.10 | 2.00 | 2.0 | 14.5 | 3.0 | 23 / 25 / 28 |
+| School / office | 4.0 | 3.0 | 0.10 | 0.40 | 1.0 | 10.0 | 3.2 | 23 / 25 / 27 |
+| Clinic / waiting | 4.0 | 4.0 | 0.15 | 0.80 | 1.5 | 11.0 | 3.2 | 23 / 25 / 27 |
+| Clinic / treatment | 4.0 | 3.5 | 0.15 | 0.40 | 0.8 | 9.5 | 3.2 | 22 / 24 / 26 |
+| Clinic / dispensary | 4.0 | 3.0 | 0.10 | 0.20 | 0.5 | 7.5 | 3.2 | 22 / 24 / 26 |
+| Small Office / workspace | 4.0 | 4.0 | 0.15 | 0.60 | 1.5 | 10.5 | 3.2 | 23 / 25 / 27 |
+| Small Office / shop front | 4.0 | 3.0 | 0.15 | 0.40 | 1.2 | 10.5 | 3.2 | 23 / 25 / 27 |
+| Community Hall / main hall | 2.0 | 8.0 | 0.20 | 3.00 | 3.0 | 20.0 | 3.0 | 23 / 25 / 28 |
 
 Approved editable occupancy examples below use local start-inclusive/end-exclusive windows. Outside them, occupied heat is zero and occupied comfort scoring does not apply; background heat and thermal evolution continue.
 
@@ -540,7 +540,7 @@ Location and tariff use the shared table except explicit overrides below. Applia
 | `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
 | `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
 | `comfort.maximum_c` | `27.0` | Example ceiling measures discomfort; feasibility is not promised. |
-| `thermal.resistance_c_per_kw` | `2.0` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.resistance_c_per_kw` | `4.0` | Envelope-resistance estimate; calibrate from building data. |
 | `thermal.capacitance_kwh_per_c` | `3.0` | Thermal-mass estimate represents temperature inertia. |
 | `thermal.background_gain_kw` | `0.15` | Residual heat estimate excludes modeled appliance heat. |
 | `thermal.occupied_gain_kw` | `0.4` | Added occupant-heat estimate; calibrate to actual use. |
@@ -563,7 +563,7 @@ Initial indoor temperature is `25.0` degrees C, derived from the editable prefer
 | `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
 | `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
 | `comfort.maximum_c` | `27.0` | Example ceiling measures discomfort; feasibility is not promised. |
-| `thermal.resistance_c_per_kw` | `2.5` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.resistance_c_per_kw` | `4.0` | Envelope-resistance estimate; calibrate from building data. |
 | `thermal.capacitance_kwh_per_c` | `2.5` | Thermal-mass estimate represents temperature inertia. |
 | `thermal.background_gain_kw` | `0.08` | Residual heat estimate excludes modeled appliance heat. |
 | `thermal.occupied_gain_kw` | `0.2` | Added occupant-heat estimate; calibrate to actual use. |
@@ -601,6 +601,11 @@ Inherits `inverter_ac` catalog defaults.
 
 | Field | Editable estimate | One-line justification |
 | --- | --- | --- |
+| `rated_watts` | `2656.25` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `8.5` | Thermal capacity estimate; replace with installed cooling kW. |
+| `ac.cop` | `3.2` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
+| `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
+| `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
 | `id` | `"living-ac"` | Readable example reference key; update linked references together when editing. |
 | `zone_id` | `"living"` | Example equipment placement associates demand with its room or the whole site. |
 | `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
@@ -641,11 +646,6 @@ Inherits `inverter_ac` catalog defaults.
 
 | Field | Editable estimate | One-line justification |
 | --- | --- | --- |
-| `rated_watts` | `812.5` | Per-unit electrical estimate; replace with actual nameplate watts. |
-| `ac.cooling_capacity_kw` | `2.6` | Thermal capacity estimate; replace with installed cooling kW. |
-| `ac.cop` | `3.2` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
-| `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
-| `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
 | `id` | `"bedroom-ac"` | Readable example reference key; update linked references together when editing. |
 | `zone_id` | `"bedroom"` | Example equipment placement associates demand with its room or the whole site. |
 | `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
@@ -712,7 +712,7 @@ Location and tariff use the shared table except explicit overrides below. Applia
 | `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
 | `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
 | `comfort.maximum_c` | `27.0` | Example ceiling measures discomfort; feasibility is not promised. |
-| `thermal.resistance_c_per_kw` | `2.5` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.resistance_c_per_kw` | `4.0` | Envelope-resistance estimate; calibrate from building data. |
 | `thermal.capacitance_kwh_per_c` | `3.0` | Thermal-mass estimate represents temperature inertia. |
 | `thermal.background_gain_kw` | `0.12` | Residual heat estimate excludes modeled appliance heat. |
 | `thermal.occupied_gain_kw` | `0.3` | Added occupant-heat estimate; calibrate to actual use. |
@@ -752,6 +752,11 @@ Inherits `inverter_ac` catalog defaults.
 
 | Field | Editable estimate | One-line justification |
 | --- | --- | --- |
+| `rated_watts` | `2187.5` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `7.0` | Thermal capacity estimate; replace with installed cooling kW. |
+| `ac.cop` | `3.2` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
+| `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
+| `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
 | `id` | `"main-ac"` | Readable example reference key; update linked references together when editing. |
 | `zone_id` | `"main"` | Example equipment placement associates demand with its room or the whole site. |
 | `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
@@ -828,7 +833,7 @@ Location and tariff use the shared table except explicit overrides below. Applia
 | `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
 | `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
 | `comfort.maximum_c` | `28.0` | Example ceiling measures discomfort; feasibility is not promised. |
-| `thermal.resistance_c_per_kw` | `1.5` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.resistance_c_per_kw` | `3.0` | Envelope-resistance estimate; calibrate from building data. |
 | `thermal.capacitance_kwh_per_c` | `5.0` | Thermal-mass estimate represents temperature inertia. |
 | `thermal.background_gain_kw` | `0.1` | Residual heat estimate excludes modeled appliance heat. |
 | `thermal.occupied_gain_kw` | `2.0` | Added occupant-heat estimate; calibrate to actual use. |
@@ -848,7 +853,7 @@ Initial indoor temperature is `25.0` degrees C, derived from the editable prefer
 | `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
 | `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
 | `comfort.maximum_c` | `28.0` | Example ceiling measures discomfort; feasibility is not promised. |
-| `thermal.resistance_c_per_kw` | `1.5` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.resistance_c_per_kw` | `3.0` | Envelope-resistance estimate; calibrate from building data. |
 | `thermal.capacitance_kwh_per_c` | `5.0` | Thermal-mass estimate represents temperature inertia. |
 | `thermal.background_gain_kw` | `0.1` | Residual heat estimate excludes modeled appliance heat. |
 | `thermal.occupied_gain_kw` | `2.0` | Added occupant-heat estimate; calibrate to actual use. |
@@ -868,7 +873,7 @@ Initial indoor temperature is `25.0` degrees C, derived from the editable prefer
 | `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
 | `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
 | `comfort.maximum_c` | `27.0` | Example ceiling measures discomfort; feasibility is not promised. |
-| `thermal.resistance_c_per_kw` | `2.0` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.resistance_c_per_kw` | `4.0` | Envelope-resistance estimate; calibrate from building data. |
 | `thermal.capacitance_kwh_per_c` | `3.0` | Thermal-mass estimate represents temperature inertia. |
 | `thermal.background_gain_kw` | `0.1` | Residual heat estimate excludes modeled appliance heat. |
 | `thermal.occupied_gain_kw` | `0.4` | Added occupant-heat estimate; calibrate to actual use. |
@@ -905,8 +910,8 @@ Inherits `inverter_ac` catalog defaults.
 
 | Field | Editable estimate | One-line justification |
 | --- | --- | --- |
-| `rated_watts` | `2333.3333333333335` | Per-unit electrical estimate; replace with actual nameplate watts. |
-| `ac.cooling_capacity_kw` | `7.0` | Thermal capacity estimate; replace with installed cooling kW. |
+| `rated_watts` | `4833.333333333333` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `14.5` | Thermal capacity estimate; replace with installed cooling kW. |
 | `ac.cop` | `3.0` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
 | `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
 | `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
@@ -940,8 +945,8 @@ Inherits `inverter_ac` catalog defaults.
 
 | Field | Editable estimate | One-line justification |
 | --- | --- | --- |
-| `rated_watts` | `2333.3333333333335` | Per-unit electrical estimate; replace with actual nameplate watts. |
-| `ac.cooling_capacity_kw` | `7.0` | Thermal capacity estimate; replace with installed cooling kW. |
+| `rated_watts` | `4833.333333333333` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `14.5` | Thermal capacity estimate; replace with installed cooling kW. |
 | `ac.cop` | `3.0` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
 | `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
 | `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
@@ -975,6 +980,11 @@ Inherits `inverter_ac` catalog defaults.
 
 | Field | Editable estimate | One-line justification |
 | --- | --- | --- |
+| `rated_watts` | `3125.0` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `10.0` | Thermal capacity estimate; replace with installed cooling kW. |
+| `ac.cop` | `3.2` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
+| `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
+| `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
 | `id` | `"office-ac"` | Readable example reference key; update linked references together when editing. |
 | `zone_id` | `"office"` | Example equipment placement associates demand with its room or the whole site. |
 | `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
@@ -1064,7 +1074,7 @@ Location and tariff use the shared table except explicit overrides below. Applia
 | `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
 | `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
 | `comfort.maximum_c` | `27.0` | Example ceiling measures discomfort; feasibility is not promised. |
-| `thermal.resistance_c_per_kw` | `1.8` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.resistance_c_per_kw` | `4.0` | Envelope-resistance estimate; calibrate from building data. |
 | `thermal.capacitance_kwh_per_c` | `4.0` | Thermal-mass estimate represents temperature inertia. |
 | `thermal.background_gain_kw` | `0.15` | Residual heat estimate excludes modeled appliance heat. |
 | `thermal.occupied_gain_kw` | `0.8` | Added occupant-heat estimate; calibrate to actual use. |
@@ -1085,7 +1095,7 @@ Initial indoor temperature is `25.0` degrees C, derived from the editable prefer
 | `comfort.minimum_c` | `22.0` | Example lower bound allows limited pre-cooling. |
 | `comfort.preferred_c` | `24.0` | Example preference also sets initial indoor temperature. |
 | `comfort.maximum_c` | `26.0` | Example ceiling measures discomfort; feasibility is not promised. |
-| `thermal.resistance_c_per_kw` | `2.2` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.resistance_c_per_kw` | `4.0` | Envelope-resistance estimate; calibrate from building data. |
 | `thermal.capacitance_kwh_per_c` | `3.5` | Thermal-mass estimate represents temperature inertia. |
 | `thermal.background_gain_kw` | `0.15` | Residual heat estimate excludes modeled appliance heat. |
 | `thermal.occupied_gain_kw` | `0.4` | Added occupant-heat estimate; calibrate to actual use. |
@@ -1106,7 +1116,7 @@ Initial indoor temperature is `24.0` degrees C, derived from the editable prefer
 | `comfort.minimum_c` | `22.0` | Example lower bound allows limited pre-cooling. |
 | `comfort.preferred_c` | `24.0` | Example preference also sets initial indoor temperature. |
 | `comfort.maximum_c` | `26.0` | Example ceiling measures discomfort; feasibility is not promised. |
-| `thermal.resistance_c_per_kw` | `2.5` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.resistance_c_per_kw` | `4.0` | Envelope-resistance estimate; calibrate from building data. |
 | `thermal.capacitance_kwh_per_c` | `3.0` | Thermal-mass estimate represents temperature inertia. |
 | `thermal.background_gain_kw` | `0.1` | Residual heat estimate excludes modeled appliance heat. |
 | `thermal.occupied_gain_kw` | `0.2` | Added occupant-heat estimate; calibrate to actual use. |
@@ -1144,8 +1154,8 @@ Inherits `inverter_ac` catalog defaults.
 
 | Field | Editable estimate | One-line justification |
 | --- | --- | --- |
-| `rated_watts` | `1562.5` | Per-unit electrical estimate; replace with actual nameplate watts. |
-| `ac.cooling_capacity_kw` | `5.0` | Thermal capacity estimate; replace with installed cooling kW. |
+| `rated_watts` | `3437.5` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `11.0` | Thermal capacity estimate; replace with installed cooling kW. |
 | `ac.cop` | `3.2` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
 | `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
 | `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
@@ -1179,6 +1189,11 @@ Inherits `inverter_ac` catalog defaults.
 
 | Field | Editable estimate | One-line justification |
 | --- | --- | --- |
+| `rated_watts` | `2968.75` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `9.5` | Thermal capacity estimate; replace with installed cooling kW. |
+| `ac.cop` | `3.2` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
+| `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
+| `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
 | `id` | `"treatment-ac"` | Readable example reference key; update linked references together when editing. |
 | `zone_id` | `"treatment"` | Example equipment placement associates demand with its room or the whole site. |
 | `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
@@ -1209,8 +1224,8 @@ Inherits `inverter_ac` catalog defaults.
 
 | Field | Editable estimate | One-line justification |
 | --- | --- | --- |
-| `rated_watts` | `812.5` | Per-unit electrical estimate; replace with actual nameplate watts. |
-| `ac.cooling_capacity_kw` | `2.6` | Thermal capacity estimate; replace with installed cooling kW. |
+| `rated_watts` | `2343.75` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `7.5` | Thermal capacity estimate; replace with installed cooling kW. |
 | `ac.cop` | `3.2` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
 | `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
 | `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
@@ -1290,7 +1305,7 @@ Location and tariff use the shared table except explicit overrides below. Applia
 | `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
 | `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
 | `comfort.maximum_c` | `27.0` | Example ceiling measures discomfort; feasibility is not promised. |
-| `thermal.resistance_c_per_kw` | `2.0` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.resistance_c_per_kw` | `4.0` | Envelope-resistance estimate; calibrate from building data. |
 | `thermal.capacitance_kwh_per_c` | `4.0` | Thermal-mass estimate represents temperature inertia. |
 | `thermal.background_gain_kw` | `0.15` | Residual heat estimate excludes modeled appliance heat. |
 | `thermal.occupied_gain_kw` | `0.6` | Added occupant-heat estimate; calibrate to actual use. |
@@ -1310,7 +1325,7 @@ Initial indoor temperature is `25.0` degrees C, derived from the editable prefer
 | `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
 | `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
 | `comfort.maximum_c` | `27.0` | Example ceiling measures discomfort; feasibility is not promised. |
-| `thermal.resistance_c_per_kw` | `1.8` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.resistance_c_per_kw` | `4.0` | Envelope-resistance estimate; calibrate from building data. |
 | `thermal.capacitance_kwh_per_c` | `3.0` | Thermal-mass estimate represents temperature inertia. |
 | `thermal.background_gain_kw` | `0.15` | Residual heat estimate excludes modeled appliance heat. |
 | `thermal.occupied_gain_kw` | `0.4` | Added occupant-heat estimate; calibrate to actual use. |
@@ -1348,8 +1363,8 @@ Inherits `inverter_ac` catalog defaults.
 
 | Field | Editable estimate | One-line justification |
 | --- | --- | --- |
-| `rated_watts` | `1562.5` | Per-unit electrical estimate; replace with actual nameplate watts. |
-| `ac.cooling_capacity_kw` | `5.0` | Thermal capacity estimate; replace with installed cooling kW. |
+| `rated_watts` | `3281.25` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `10.5` | Thermal capacity estimate; replace with installed cooling kW. |
 | `ac.cop` | `3.2` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
 | `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
 | `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
@@ -1393,6 +1408,11 @@ Inherits `inverter_ac` catalog defaults.
 
 | Field | Editable estimate | One-line justification |
 | --- | --- | --- |
+| `rated_watts` | `3281.25` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `10.5` | Thermal capacity estimate; replace with installed cooling kW. |
+| `ac.cop` | `3.2` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
+| `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
+| `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
 | `id` | `"shop-ac"` | Readable example reference key; update linked references together when editing. |
 | `zone_id` | `"shop"` | Example equipment placement associates demand with its room or the whole site. |
 | `count` | `1` | Small illustrative inventory; replace with surveyed appliance counts. |
@@ -1469,7 +1489,7 @@ Location and tariff use the shared table except explicit overrides below. Applia
 | `comfort.minimum_c` | `23.0` | Example lower bound allows limited pre-cooling. |
 | `comfort.preferred_c` | `25.0` | Example preference also sets initial indoor temperature. |
 | `comfort.maximum_c` | `28.0` | Example ceiling measures discomfort; feasibility is not promised. |
-| `thermal.resistance_c_per_kw` | `1.2` | Envelope-resistance estimate; calibrate from building data. |
+| `thermal.resistance_c_per_kw` | `2.0` | Envelope-resistance estimate; calibrate from building data. |
 | `thermal.capacitance_kwh_per_c` | `8.0` | Thermal-mass estimate represents temperature inertia. |
 | `thermal.background_gain_kw` | `0.2` | Residual heat estimate excludes modeled appliance heat. |
 | `thermal.occupied_gain_kw` | `3.0` | Added occupant-heat estimate; calibrate to actual use. |
@@ -1515,8 +1535,8 @@ Inherits `inverter_ac` catalog defaults.
 
 | Field | Editable estimate | One-line justification |
 | --- | --- | --- |
-| `rated_watts` | `4666.666666666667` | Per-unit electrical estimate; replace with actual nameplate watts. |
-| `ac.cooling_capacity_kw` | `14.0` | Thermal capacity estimate; replace with installed cooling kW. |
+| `rated_watts` | `6666.666666666667` | Per-unit electrical estimate; replace with actual nameplate watts. |
+| `ac.cooling_capacity_kw` | `20.0` | Thermal capacity estimate; replace with installed cooling kW. |
 | `ac.cop` | `3.0` | Illustrative cooling-to-electric ratio; replace with a suitable equipment estimate. |
 | `ac.inverter` | `true` | Example AC technology determines modulation versus fixed-speed cycling. |
 | `ac.minimum_modulation_fraction` | `0.25` | Estimated minimum output; fixed-speed output is full when on. |
@@ -1707,7 +1727,7 @@ Reproduce with `uv run --locked python -m app.engine.thermal` from backend. Thes
 
 Independent tests compare trajectories and drift roots with closed-form equations, check integrated heat balance and COP/duty identities, and verify zero-cooling coasting after the actual preparation phase. A cold-outdoor case also reports lower-band discomfort instead of inventing heating. No physical failure was hidden by weakening a test or changing an approved preset default.
 
-### Unchanged-preset sizing diagnostic
+### Historical M3 unchanged-preset sizing diagnostic (before M4b)
 
 An additional offline diagnostic uses all six unchanged presets, their preferred setpoints, normal occupancy gating, June 15 2026 synthetic weather with seed 42, and zero additional appliance heat. These are thermal-control outputs, not Baseline/Rules/Optimizer comparisons or savings estimates:
 
@@ -1725,7 +1745,7 @@ The poor comfort is exposed, not normalized away. Some approved R/gain/cooling e
 
 ## M4 baseline, storage, loads and accounting
 
-M4 implements the approved naive baseline and shared accounting without modifying BLUEPRINT.md or M1 preset/catalog defaults. Reference outputs and per-zone diagnoses are reproducible in [M4_BASELINE_REPORT.md](M4_BASELINE_REPORT.md). The report's proposed capacity, envelope and pre-start changes require approval; they are not current defaults. Poor comfort remains visible and is not a physical feasibility failure by itself.
+The original M4 commit `440c434` implemented the approved naive baseline and shared accounting without changing the original presets. M4b subsequently approves the capacity/envelope proposals only, as recorded below. [M4_BASELINE_REPORT.md](M4_BASELINE_REPORT.md) now reproduces the current M4b inputs; original results remain in Git history. Pre-start remains excluded from baseline. Poor comfort remains visible and is not a physical feasibility failure by itself.
 
 ### Baseline operator and time
 
@@ -1836,3 +1856,78 @@ Self-use includes charging input, so later battery losses are included in self-c
 `MetricsSettings.grid_emission_factor_kg_per_kwh = 0.5` is a **proposed editable estimate** introduced for M4 accounting demonstrations, not a verified current Pakistan grid value; justification: a visible, replaceable illustrative factor makes import-based accounting testable without inventing live utility data. It is stored with results and can be set to any nonnegative value, including zero. The inherited monthly demand rate and prior peak defaults are each 0 (editable estimates); justification: no utility-specific charge/history was supplied, so no unsupported fee is invented. Actual month length includes leap years. Equipment prices and annualization remain M11 work.
 
 `simulated_savings_percent` returns null for a zero/nonpositive reference cost or either infeasible plan and rejects mismatched currencies for eligible comparisons. Negative simulated savings remain negative. A zero bill does not imply 100% comfort. Baseline results retain their simulated label, settings, complete weather/schedule inputs, per-zone comfort, and all infeasibility reasons. There is no hard-coded savings number or claim of measured performance.
+
+
+## M4b approved preset calibration
+
+Authorization: the user explicitly approved the proposed per-zone AC capacities and envelope resistance estimates as a separate `M4b: Preset calibration` commit. This section supersedes only those defaults and their dependent AC rated watts. The baseline must remain occupied-hours-only, with no pre-start or pre-cooling. Roughly 85-95% occupied comfort is a diagnostic target, not an instruction to manufacture violations or silently tune other parameters. The exact approved values are applied even where the target is missed.
+
+### Physical basis and limitations
+
+These are **editable archetype estimates**, not an empirical calibration or a purchase specification. No measured floor plans, construction survey, air-change measurements or humidity loads were supplied. The representative dimensions below make the plausibility assumptions explicit; they are documentation-only estimates, not new hidden simulator inputs. Floor area is not `effective_solar_area_m2`. Users edit the documented geometry assumptions and corresponding RC/capacity inputs after surveying a real site. Area-based checks below were not used to optimize a comfort percentage.
+
+For a hot-climate sizing screen, [Daikin's tropical-climate guide](https://www.daikin.co.id/en/insights/artikel/panduan-lengkap-menghitung-kebutuhan-pk-ac-untuk-rumah) uses 600-700 BTU/h per square metre, approximately 176-205 W/m2, with adjustments for height, solar exposure, people and electronics. This is a manufacturer's rough **total** capacity screen, not a Karachi standard or the sensible-only load computed here. The approved capacities below span 133-250 W/m2 of assumed floor area: many fit or bracket that screen, while the school office is at the high side and needs a real load calculation. We did not add any extra percentage to the approved capacities after checking the screen.
+
+[ASHRAE's educational-facilities guidance](https://handbook.ashrae.org/Handbooks/A15/SI/A15_CH07/a15_ch07_si.aspx) describes typical classrooms of 80-100 m2 with 20-30 students and emphasizes occupants, ventilation and humidity control in school design. The 90 m2 classroom estimate is consistent with that example range. The existing 2 kW occupied sensible gain corresponds to roughly 25 seated people at an illustrative 80 W each; this is a plausibility explanation, not a new occupant-count input. Existing appliances add heat separately. Fresh-air and latent loads need a detailed design and are not introduced in this sensible-only calibration.
+
+As a local envelope benchmark, [NEECA ECBC-2023, tables 4-1 and 4-2](https://neeca.gov.pk/SiteImage/Downloads/ecbc23%20%282%29.pdf#page=37) lists wall/roof U values 0.57/0.44 W/m2 K and glazing U=3.5 W/m2 K for the stated glazing category. Those are code benchmarks, not measurements of these presets. Our illustrative older masonry buildings assume weaker insulation and ordinary glazing; they do not claim code compliance. Whole-zone `R` in degrees C/kW is **not** a wall assembly's R-value in m2 K/W.
+
+For the plausibility checks assume masonry, generally 3 m ceilings (classrooms 3.3 m, hall 4 m), wall U around 1.8 W/m2 K, lightly insulated/exposed roof U around 1.5-2.0, and ordinary single glazing U around 5.7. All are editable scenario estimates, not values asserted by the sources above. The more exposed bedroom can have roof U about 3, wall U about 2.2 and higher leakage. Illustrative background air change is 0.4-1.5 ACH, with a leaky bedroom sensitivity up to 2.5 ACH. These are closed-room/background assumptions, not ventilation/clinical compliance rates. Occupied door opening and mechanical fresh air can increase loads beyond this model.
+
+The whole-zone conductance screen is `UA_W_per_K = sum(U_i * exposed_area_i) + 0.33 * ACH * volume_m3`; `R_C_per_kW = 1000 / UA_W_per_K`. The coefficient 0.33 Wh/(m3 K) approximates volumetric air heat capacity for this editable plausibility calculation. R=4, 3 and 2 imply total UA=250, 333.33 and 500 W/K respectively, instead of the prior 400-833 W/K. For example:
+
+- A 40 m2, 3 m high room with 39 m2 gross exposed wall, 6 m2 windows, wall U=1.8, roof U=2, glazing U=5.7 and 1.5 ACH gives UA=233 W/K before thermal bridges; rounding conservatively to 250 gives R=4.
+- A 90 m2 classroom with 62.7 m2 gross exposed wall, 12 m2 windows, wall U=1.8, roof U=1.5, glazing U=5.7, 297 m3 volume and 0.4 ACH gives UA about 334 W/K, consistent with R=3.
+- A 150 m2 hall with 100 m2 gross exposed wall, 12 m2 windows, wall U=1.8, roof U=1.5, glazing U=5.7, 600 m3 volume and 0.25 ACH gives UA about 501 W/K, consistent with R=2.
+
+These calculations illustrate the scale, rather than claiming one surveyed envelope for every room. Using the same rounded R=4 for several differently sized/exposed rooms is a coarse archetype simplification. Better envelopes require measured U/area/infiltration data. R and capacity were not iterated against the comfort score. Thermal C, sensible/solar gains, windows' effective gain areas, COP, minimum modulation, appliance counts/duties, occupancy, comfort limits, PV/battery/inverter sizes, tariffs and weather remain unchanged.
+
+### Every applied change: old value, new value, reason
+
+Every entry is an **editable estimate**. Capacities are thermal kW; watts are per AC group unit with count unchanged. Rated watts change only because `rated_W = cooling_kW / unchanged_COP * 1000`. The school office is included in the approved office-zone envelope category (R=4).
+
+| Preset / zone | R old -> new C/kW | Cooling old -> new kW | Rated electrical W old -> new | Physical justification |
+| --- | --- | --- | --- | --- |
+| Household / living | 2 -> 4 | 3.5 -> 8.5 | 1093.75 -> 2656.25 | 40 m2 sunny living/dining archetype: 213 W/m2 is a high hot-climate allowance; the R=4 masonry/roof/window budget reduces implausibly high whole-room leakage. |
+| Household / bedroom | 2.5 -> 4 | 2.6 -> 3.5 | 812.5 -> 1093.75 | 20 m2 bedroom: 175 W/m2 is a moderate tropical allowance; exposed roof/older glazing/leakage justify a conservative UA=250 W/K rather than assuming a highly insulated bedroom. |
+| Apartment / main | 2.5 -> 4 | 3.5 -> 7 | 1093.75 -> 2187.5 | 35 m2 combined living space: 200 W/m2 allows sunny glazing and ordinary insulation; R=4 reduces the earlier high envelope load without inventing a sealed modern apartment. |
+| School / classroom A | 1.5 -> 3 | 7 -> 14.5 | 2333.333333 -> 4833.333333 | 90 m2, roughly 25 seated occupants: 161 W/m2 is plausible installed capacity for a dense warm-climate room; roof/window/background-leakage budget gives UA about 334 W/K. |
+| School / classroom B | 1.5 -> 3 | 7 -> 14.5 | 2333.333333 -> 4833.333333 | Same 90 m2 classroom construction and density as A; identical values preserve the explicit symmetric archetype. |
+| School / office | 2 -> 4 | 3.5 -> 10 | 1093.75 -> 3125 | 40 m2 administrative room with computers/network and sunny exposure: 250 W/m2 is a conservative high installed rating, not an efficient steady-load recommendation; R=4 follows the office envelope category. |
+| Clinic / waiting | 1.8 -> 4 | 5 -> 11 | 1562.5 -> 3437.5 | 60 m2 waiting room: 183 W/m2 allows people and solar gains; ordinary masonry, shaded windows and improved roof/leakage estimate support R=4. |
+| Clinic / treatment | 2.2 -> 4 | 3.5 -> 9.5 | 1093.75 -> 2968.75 | 45 m2 treatment suite: 211 W/m2 provides installed headroom for the lower 24 C target and medical electrical heat; R=4 represents the same ordinary envelope, not clinical ventilation certification. |
+| Clinic / dispensary | 2.5 -> 4 | 2.6 -> 7.5 | 812.5 -> 2343.75 | 35 m2 dispensary: 214 W/m2 is a high allowance for a lower 24 C setpoint and long opening hours; ordinary shaded glazing/roof insulation support lower UA than the earlier 400 W/K. |
+| Small Office / workspace | 2 -> 4 | 5 -> 10.5 | 1562.5 -> 3281.25 | 55 m2 office: 191 W/m2 allows computers, people and sunny exposure; R=4 is a conservative moderate-insulation/background-leakage envelope estimate. |
+| Small Office / shop | 1.8 -> 4 | 3.5 -> 10.5 | 1093.75 -> 3281.25 | 50 m2 shop: 210 W/m2 allows frontage and door-opening headroom; R=4 is a closed-room average and does not model every door-opening event. |
+| Community Hall / hall | 1.2 -> 2 | 14 -> 20 | 4666.666667 -> 6666.666667 | 150 m2 hall: 133 W/m2 covers an intermittently occupied masonry hall with shaded windows; its larger roof/exposure warrants UA about 500 W/K rather than using a small-room R=4. |
+
+The larger class/hall AC entries represent aggregate zone equipment capacity in the simplified existing group, not a claim that every value is a domestic wall split product. No unit count was changed. A real installation would split the duty across suitable equipment, circuits and outdoor units. The existing single PV/battery hybrid inverter limits renewable/storage AC output; grid bypass serves remaining load, so installed AC electrical ratings may exceed inverter output. No hidden inverter upgrade was applied.
+
+### Representative geometry and solar assumptions (editable documentation estimates)
+
+| Zone | Floor area m2 (representative dimensions) | Ceiling m | Glazing m2 | Effective solar-gain area m2 (unchanged) | New installed W/m2 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Household living | 40 (8 x 5 m) | 3 | 6 | 1.5 | 212.5 |
+| Household bedroom | 20 (5 x 4 m) | 3 | 4 | 0.8 | 175.0 |
+| Apartment main | 35 (7 x 5 m) | 3 | 4 | 1.0 | 200.0 |
+| Classroom A | 90 (10 x 9 m) | 3.3 | 12 | 2.0 | 161.1 |
+| Classroom B | 90 (10 x 9 m) | 3.3 | 12 | 2.0 | 161.1 |
+| School office | 40 (8 x 5 m) | 3 | 4 | 1.0 | 250.0 |
+| Clinic waiting | 60 (10 x 6 m) | 3 | 6 | 1.5 | 183.3 |
+| Clinic treatment | 45 (9 x 5 m) | 3 | 4 | 0.8 | 211.1 |
+| Clinic dispensary | 35 (7 x 5 m) | 3 | 2 | 0.5 | 214.3 |
+| Workspace | 55 (11 x 5 m) | 3 | 6 | 1.5 | 190.9 |
+| Shop front | 50 (10 x 5 m) | 3 | 6 | 1.2 | 210.0 |
+| Main hall | 150 (15 x 10 m) | 4 | 12 | 3.0 | 133.3 |
+
+For solar plausibility only, `A_effective = glazing_area * solar_transmittance * shading_factor`. For example glazing transmittance 0.5 and shading 0.5 gives 1.5 m2 effective from 6 m2 glazing; classroom shading about 1/3 gives 2 m2 effective from 12 m2. Orientation and shading are still folded into the existing effective area, not a dynamic facade model. No solar-gain parameter changed. Thermal mass per assumed floor area remains approximately 53-125 Wh/(m2 K), representing an effective masonry/furniture mass, not indoor air alone. Large stored wall heat explains slow evening pull-down despite a larger compressor.
+
+### Target misses, unusual results and separate pre-start experiment
+
+The previous M4 capacity proposals were calculated from the **old**, leakier envelope, with 15% steady-load headroom. Applying those capacities **and** improved R jointly (as now approved) is not a re-sizing calculation for the new envelope. Nameplate capacity can be plausible under a conservative hot-climate/height/occupancy screen yet oversized for this model's new sensible steady load. We disclose that difference instead of claiming these values are optimal or adjusting them to force 85-95% comfort. Particularly for school/clinic, 100% interval-end dry-bulb comfort is not 100% human comfort: latent load, humidity, ventilation and short-cycle losses are absent from the existing M3 model. Those limitations are unchanged.
+
+On the fixed reference day, household is 75% and apartment 81.25%: no-cooling daytime gaps leave the household living/bedroom at 32.708/33.492 C and apartment at 32.054 C when evening occupancy starts. Unchanged thermal mass limits recovery. School and clinic reach 100%: morning-start temperatures are milder and larger equipment can recover before the first occupied endpoint exceeds the band. Small office is 98.684211%, with one shop interval ending at 27.300049 C versus a 27 C ceiling. Hall is 89.285714%, with three startup-affected occupied intervals. These are computed outcomes, not acceptance values inserted in the engine. The report computes and exposes below/within/above target labels from actual comfort scores.
+
+The full report's 24 costs are now positive. In particular, school solar+battery imports 3.545974 kWh and costs a simulated 159.568831 PKR, rather than the original zero bill. Serving previously unmet cooling increases electrical energy even though envelope heat transfer is lower. School, clinic and office still reach 100% PV self-consumption because all potential PV is used directly or charged, with zero curtailment; they also import grid energy. Self-consumption is not solar autonomy. For example school uses 58.348119 kWh PV (45.954187 direct plus 12.393932 charging input) while serving 60.184201 kWh loads, paying for grid imports/storage losses and ending with 10.495949 kWh stored versus 10 initial. No unaccounted refill, free energy or stored-energy revenue is introduced.
+
+**EXPERIMENT_ONLY_PRESTART** remains separately labelled, not implemented in baseline and not run in this report: preferred-setpoint cooling 60 minutes before occupancy (90 minutes for classrooms/hall). It is an optional comparison experiment only. No pre-start, lower pre-cooling target, new occupancy, changed comfort formula, altered capacity cap or artificially degraded control was added to produce a target score. M5 remains unstarted.

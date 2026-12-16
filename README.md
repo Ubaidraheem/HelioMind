@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M4 — baseline simulator and battery model.** The backend provides validated presets, offline weather, tariffs, solar, exact RC room dynamics, a shared deterministic appliance scheduler, hybrid-inverter/battery dispatch and computed baseline KPIs. It exposes poor comfort and physical infeasibility. The FastAPI health endpoint and React connection page remain available; simulation API routes, smart rules, optimization and dashboards belong to later approved modules. No measured savings are claimed.
+**Current release: M4b — approved preset calibration.** The backend provides validated presets, offline weather, tariffs, solar, exact RC room dynamics, a shared deterministic appliance scheduler, hybrid-inverter/battery dispatch and computed baseline KPIs. M4b applies the approved per-zone AC capacities and envelope resistance estimates with documented physical assumptions. It exposes target misses and physical infeasibility. The FastAPI health endpoint and React connection page remain available; simulation API routes, smart rules, optimization and dashboards belong to later approved modules. No measured savings are claimed.
 
 ## Prerequisites
 
@@ -159,7 +159,7 @@ print(thermal.comfort.model_dump())
 
 The RC solver uses an exact exponential step for constant quarter-hour forcing, and the drift helper solves the same equation analytically. Comfort uses unrounded end-of-interval temperature samples; reports include degree-hours and occupied violation percentage. Capacity limits can leave temperatures outside the comfort band; no temperatures are clipped to make a score pass. Cycling is represented as interval-average cooling and power, with explicit on-output/duty, rather than a sub-minute thermostat simulation. Identical COP means identical average electrical energy for the same delivered cooling; no extra inverter savings are invented.
 
-Background heat, occupancy heat, and solar gain come from the approved zone parameters. Additional appliance heat is an explicit per-zone input, default zero in the standalone thermal API; the M4 baseline supplies heat from actual served appliances using documented editable estimates. No inter-zone coupling, active heating or latent/dehumidification dynamics are claimed. Unchanged editable presets show poor comfort with occupancy-only cooling in the hot-day diagnostic; those outputs remain visible. Exact formulas, assumptions and computed sanity numbers are in [M3 assumptions](docs/ASSUMPTIONS.md#m3-thermal-comfort-and-drift-formulas).
+Background heat, occupancy heat, and solar gain come from the approved zone parameters. Additional appliance heat is an explicit per-zone input, default zero in the standalone thermal API; the M4 baseline supplies heat from actual served appliances using documented editable estimates. No inter-zone coupling, active heating or latent/dehumidification dynamics are claimed. The original poor-comfort diagnostic remains labelled as historical; current M4b presets use the approved capacity/envelope changes. Exact formulas, assumptions and computed sanity numbers are in [M3 assumptions](docs/ASSUMPTIONS.md#m3-thermal-comfort-and-drift-formulas).
 
 ## Baseline simulation and preset comparison
 
@@ -169,7 +169,9 @@ From `backend/`, generate all 24 comparisons fully offline:
 uv run --locked python -m app.engine.baseline_report
 ```
 
-[M4 baseline report](docs/M4_BASELINE_REPORT.md) contains cost, comfort, unmet degree-hours and PV self-consumption for every preset with grid only, solar only, battery only, and solar plus battery. All six presets miss the 95% comfort goal on this synthetic hot day. The report diagnoses startup and capacity limitations and proposes specific changes for approval; no approved presets or appliance defaults have been retuned.
+[Current M4b baseline report](docs/M4_BASELINE_REPORT.md) contains cost, comfort, unmet degree-hours and PV self-consumption for every preset with grid only, solar only, battery only, and solar plus battery. Against the roughly 85–95% baseline comfort target, household/apartment remain below, school/clinic/office are above, and the hall is within range. The exact approved capacities and envelope R values were applied without score-driven retuning. [M4b assumptions](docs/ASSUMPTIONS.md#m4b-approved-preset-calibration) document every old/new value, representative floor areas, insulation/windows and primary references. These remain editable archetype estimates, not measured building calibrations.
+
+Baseline cooling remains occupied-hours-only. **EXPERIMENT_ONLY_PRESTART** labels the separately proposed 60–90-minute early-cooling experiment; it is not implemented or included in baseline results. There are no zero-cost configurations in the current report. School/clinic/office reach 100% PV self-consumption with positive grid imports: every available PV kWh is used or stored, which does not imply solar autonomy or lossless storage. Increased service to previously unmet cooling demand can increase bills despite better insulation.
 
 ```python
 from app.domain.models import Scenario

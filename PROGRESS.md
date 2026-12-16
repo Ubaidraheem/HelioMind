@@ -10,7 +10,7 @@
 - [ ] Phase 3: M0-M4 completed; M5-M12 each require a separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M0-M4 are complete; stopped at the M4 checkpoint awaiting explicit proceed to M5. `docs/BLUEPRINT.md` is unchanged; `docs/ASSUMPTIONS.md` is the approved companion specification. Proposed preset/operator changes in the M4 report remain unapproved and unapplied.
+M0-M4 and the separate M4b preset-calibration checkpoint are complete. Stopped awaiting explicit proceed to M5; M5 is unstarted. `docs/BLUEPRINT.md` is unchanged; `docs/ASSUMPTIONS.md` is the approved companion specification. The user-approved AC/envelope values are applied; baseline pre-start remains excluded and is a separate labelled experiment only. Five presets miss the requested baseline 85-95% comfort band; the reasons remain explicit.
 
 ## Rules for every module
 
@@ -32,6 +32,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 - [x] M2 Environment engine: tariff, weather, solar
 - [x] M3 Thermal and comfort model
 - [x] M4 Baseline simulator and battery model
+- [x] M4b Preset calibration (separate checkpoint)
 - [ ] M5 Rule-based smart decision engine
 - [ ] M6 LP optimizer
 - [ ] M7 API and persistence
@@ -265,6 +266,40 @@ The unchanged reference presets all miss the 95% comfort target; physical/accoun
 - [x] Baseline yields 96 explained intervals or explicit infeasibility; it cannot win by net battery depletion.
 - [x] All physical constraints and reported metrics reconcile to interval data.
 - [x] Full tests/linters/build pass; commit `M4: Baseline simulator and battery model`; stop at this checkpoint.
+
+## M4b: Preset calibration
+
+**Status:** Complete, 2026-12-16. M5 remains explicitly unstarted. This is a separately requested checkpoint, not a change to the M0-M12 blueprint sequence. Only the hall is in the requested baseline target band; five exceptions are reported without further retuning.
+
+**Applied scope:** The exact approved per-zone cooling capacities (thermal kW): household 8.5/3.5; apartment 7; school 14.5/14.5/10; clinic 11/9.5/7.5; office 10.5/10.5; hall 20. Envelope R is 4 C/kW for residential/clinic/office zones including school office, 3 for classrooms and 2 for hall. Dependent AC rated watts follow unchanged COP. C, gains, occupancy, comfort limits, counts/duties, solar, battery, inverter, tariff and weather remain unchanged. No baseline engine/thermal physics or control behavior changed; pre-start is only the separate `EXPERIMENT_ONLY_PRESTART` label, not implemented in baseline.
+
+**Physical basis:** ASSUMPTIONS.md records all 12 zones' old/new R, cooling capacity and derived rated watts, with individual reasons. It documents editable representative floor areas, capacity W/m2, ordinary masonry/roof/glazing assumptions, UA calculations and primary Daikin/ASHRAE/NEECA references. The exact approved capacities were originally conditional on retaining the older leakier envelope. Combined application now creates excess sensible capacity in some zones; it is disclosed, not hidden or tuned away. These are plausible archetype estimates, not empirical calibration or code-compliant HVAC design.
+
+**Actual files changed:** `backend/app/domain/presets.py`, `backend/app/engine/baseline_report.py`, `backend/tests/test_baseline.py`, `backend/tests/test_presets.py`, `docs/ASSUMPTIONS.md`, `docs/M4_BASELINE_REPORT.md`, `README.md`, `PROGRESS.md`. The complete generated default reference was refreshed using `python -m app.domain.defaults`. The report is regenerated from simulation and checked for exact consistency. Original M4 results remain in commit `440c434`; its checkpoint records above are historical.
+
+**Verification evidence:** All full-project checks passed through the existing local GNU Make runner (`./.tools/make.exe`, equivalent to `python tools/tasks.py`).
+
+| Check | Result |
+| --- | --- |
+| `make test` | PASS: 274 backend tests, 6 frontend tests, no skipped tests; real HTTP remains blocked |
+| `make lint` | PASS: ruff/format, strict mypy (58 sources), TypeScript, ESLint and Prettier |
+| `make build` | PASS: TypeScript and Vite production build, 28 modules |
+| Physical/default/report regression | PASS: all 24 cases conserve interval energy and preserve SOC bounds/terminal requirement; default reference and report match actual inputs/output |
+| Independent scope comparison to M4 | PASS: only R, thermal cooling capacity and dependent electrical watts differ across all 12 zones; every other site input is identical |
+| Scope/whitespace review | PASS: `git diff --check`; baseline/thermal/battery/scheduler/metrics engine code, catalog and blueprint unchanged |
+
+No physics assertion was relaxed. The prior test that assumed all preset scores were below 95% now checks the exact score formula/asset equivalence; a new all-preset/all-asset regression verifies no baseline pre-start and explicitly exposes the real target misses. Hosted CI has not run.
+
+**Computed outcome:** June 15 2026 synthetic seed 42, no outages: household 75%/16.712120 degree-hours; apartment 81.25%/7.358082; school 100%/0; clinic 100%/0; office 98.684211%/0.075012; hall 89.285714%/0.161004. Only hall is inside the requested 85-95% band. Household/apartment retain evening warm-up due to long AC-off periods and unchanged thermal mass; school/clinic recover promptly from milder morning starts with the larger equipment; office has one shop violation. No defaults were further tuned to force the band. All 24 asset cases are physically feasible; there are no zero-cost cases. School solar+battery now imports 3.545974 kWh and costs simulated PKR 159.568831; 100% PV self-use in school/clinic/office means zero unused PV, not zero grid demand. Full per-preset cost/comfort/PV and storage reconciliation are in the report.
+
+**Reproduce:** `cd backend`; `uv run --locked python -m app.engine.baseline_report`. `--output ../docs/M4_BASELINE_REPORT.md` writes the current report. Root `python tools/tasks.py test`, `lint`, `build` run full checks.
+
+**Commit:** `M4b: Preset calibration`. **Checkpoint:** stop, report target misses and unusual PV/grid outcomes, and ask `Proceed to M5?`. No M5 work has started.
+
+- [x] Apply only approved AC/envelope changes; document every default change and its physical assumptions.
+- [x] Retain naive baseline and a separate labelled pre-start experiment.
+- [x] Recompute all 24 cases; explain out-of-range comfort, zero-cost and 100% self-use results.
+- [x] Full tests/linters/build pass; named M4b commit; stop at this checkpoint.
 
 ## M5: Rule-based smart decision engine
 

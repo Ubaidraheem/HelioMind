@@ -50,29 +50,57 @@ def test_every_preset_asset_combination_conserves_energy_soc_and_run_obligations
         assert sum(served) / 4 == pytest.approx(request.energy_per_run_kwh)
 
 
-def test_assets_do_not_disguise_poor_comfort_or_change_shared_schedule(
+def test_assets_do_not_change_measured_comfort_or_shared_schedule(
     comparisons: tuple[tuple[str, PlanResult], ...],
 ) -> None:
     for kind in SiteType:
         runs = [r for _, r in comparisons if r.scenario.site.site_type == kind]
         assert all(r.schedule == runs[0].schedule for r in runs)
         assert all(r.kpis.comfort == runs[0].kpis.comfort for r in runs)
-        assert runs[0].kpis.comfort.unmet_degree_hours > 0
         assert runs[0].kpis.comfort.comfort_percent is not None
-        assert runs[0].kpis.comfort.comfort_percent < 95
+        assert runs[0].kpis.comfort.comfort_percent == pytest.approx(
+            100
+            * (
+                1
+                - runs[0].kpis.comfort.violating_intervals / runs[0].kpis.comfort.occupied_intervals
+            )
+        )
         assert sum(
             z.comfort.unmet_degree_hours for z in runs[0].kpis.zone_comfort
         ) == pytest.approx(runs[0].kpis.comfort.unmet_degree_hours)
 
 
-def test_report_matches_computed_values_and_contains_unapproved_proposals(
+def test_report_matches_computed_values_and_keeps_prestart_separate(
     comparisons: tuple[tuple[str, PlanResult], ...],
 ) -> None:
     report = render_report(comparisons)
     assert Path("../docs/M4_BASELINE_REPORT.md").read_text(encoding="utf-8") == report
-    assert "No defaults have been retuned" in report
-    assert "unapproved" in report
+    assert "No score-driven retuning" in report
+    assert "EXPERIMENT_ONLY_PRESTART" in report
     assert report.count("| yes |") == 24
+
+
+def test_calibration_retains_honest_comfort_target_misses_and_no_baseline_prestart(
+    comparisons: tuple[tuple[str, PlanResult], ...],
+) -> None:
+    for label, r in comparisons:
+        for x in r.intervals:
+            for z in x.zones:
+                zone = next(zone for zone in r.scenario.site.zones if zone.id == z.zone_id)
+                assert z.setpoint_c == (zone.comfort.preferred_c if z.occupied else None)
+                if not z.occupied:
+                    assert z.cooling_kw == z.electrical_kw == 0
+        if label != "Solar + battery":
+            continue
+        comfort = r.kpis.comfort.comfort_percent
+        assert comfort is not None
+        if r.scenario.site.site_type in (SiteType.HOUSEHOLD, SiteType.APARTMENT):
+            assert comfort < 85
+            assert r.kpis.comfort.unmet_degree_hours > 0
+        elif r.scenario.site.site_type == SiteType.COMMUNITY_HALL:
+            assert 85 <= comfort <= 95
+        else:
+            assert comfort > 95  # Honest result of the exact approved capacities and envelopes.
 
 
 def test_no_precooling_and_actual_appliance_heat_is_added_once() -> None:
