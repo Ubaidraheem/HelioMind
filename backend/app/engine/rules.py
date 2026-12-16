@@ -1,7 +1,7 @@
 """Forecast rules with physical limits first and an independent baseline comfort guard."""
 
 from collections.abc import Mapping
-from math import fsum
+from math import fsum, log
 from typing import Literal
 
 from app.domain.models import ApplianceGroup, ApplianceKind, Scenario, TariffKind, Zone
@@ -111,12 +111,27 @@ class RulePolicy:
         )
         peak_target = min(maximum, max(reserve, b.capacity_kwh * self.parameters.peak_soc_target))
         hold = min(peak_target, reserve + peak_need) if peak and index < peak[0] else reserve
+        codes: list[str] = []
+        if self.parameters.solar_recharge_aware_reserve and peak and index < peak[0]:
+            recharge = fsum(
+                min(
+                    b.max_charge_kw,
+                    site.inverter_ac_limit_kw,
+                    max(0.0, float(self.solar[i]) - self.forecast.total_load_kw[i]),
+                )
+                * STEP_HOURS
+                * b.charge_efficiency
+                for i in range(index + 1, peak[0])
+            )
+            forecast_hold = max(reserve, hold - recharge)
+            if forecast_hold < hold - 1e-8:
+                codes.append("FORECAST_SOLAR_RECHARGE")
+            hold = forecast_hold
         outage, outage_floor = self._outage_target(index)
         hold = max(hold, outage, reserve)
         required = max(
             terminal_energy_floor(site, sum(self.inputs.grid_on[index + 1 : 96])), outage_floor
         )
-        codes: list[str] = []
         if peak and index < peak[0] and hold > reserve:
             codes.append("HOLD_FOR_PEAK")
         if outage > minimum or self.parameters.grid_reserve_fraction:
@@ -230,6 +245,22 @@ class RulePolicy:
         )
         b = self.inputs.scenario.site.battery
         solar_surplus = float(self.solar[index]) > self.forecast.total_load_kw[index]
+        next_use = next(
+            (i for i in range(index + 1, 96) if occupied_at(zone, self.inputs.timestamps[i])),
+            None,
+        )
+        solar_lead = min(
+            24.0,
+            -zone.thermal.resistance_c_per_kw
+            * zone.thermal.capacitance_kwh_per_c
+            * log(p.solar_cold_retention),
+        )
+        solar_window = (
+            p.solar_aware_precooling
+            and solar_surplus
+            and next_use is not None
+            and (next_use - index) * STEP_HOURS <= solar_lead
+        )
         full_target = energy_kwh >= b.capacity_kwh * p.peak_soc_target - 1e-8
         protected, _, _ = self._storage_targets(index)
         discharge = battery_limits(
@@ -241,11 +272,12 @@ class RulePolicy:
                 0.0,
                 min(
                     self.inputs.scenario.site.inverter_ac_limit_kw,
-                    float(self.solar[index]) + discharge,
+                    float(self.solar[index])
+                    + (0.0 if p.solar_aware_precooling and solar_surplus else discharge),
                 )
                 - self.forecast.total_load_kw[index],
             )
-        if (
+        if solar_window or (
             peak
             and 0 < peak[0] - index <= round(p.precool_hours / STEP_HOURS)
             and upcoming_occupancy
@@ -289,6 +321,8 @@ class RulePolicy:
                     target = high
                     self.precool_budget[index] = max(0.0, budget - extra)
                     codes.append("PRECOOL_ON_SOLAR" if solar_surplus else "PRECOOL_ON_BATTERY")
+                    if solar_window:
+                        codes.append("SOLAR_THERMAL_WINDOW")
         # Backward reachability uses the same RC coefficients and installed available capacity.
         free = rc_step(
             zone.thermal,
@@ -438,15 +472,47 @@ def simulate_rules(
             )
         return result, guard
 
-    result, guard = controlled(settings)
+    def solar_checked(
+        active: RuleParameters,
+    ) -> tuple[PlanResult, frozenset[str], float | None, float | None, bool]:
+        result, guard = controlled(active)
+        if not active.solar_aware_precooling or not scenario.site.solar.capacity_kw:
+            return result, guard, None, None, False
+        alternative, alternative_guard = controlled(
+            active.with_updates(solar_aware_precooling=False)
+        )
+        enabled = result.kpis.comparison_cost
+        disabled = alternative.kpis.comparison_cost
+        rejected = alternative.kpis.valid_for_comparison and (
+            not result.kpis.valid_for_comparison
+            or bool(worsened(result, alternative))
+            or enabled > disabled + 1e-8
+        )
+        if rejected:
+            result, guard = alternative, alternative_guard
+            first = result.intervals[0]
+            first = first.with_updates(
+                action_codes=(*first.action_codes, "SOLAR_PRECOOL_REJECTED"),
+                explanation=first.explanation
+                + f" Optional solar pre-cooling rejected: projected adjusted costs "
+                f"enabled/disabled {enabled:.6f}/{disabled:.6f}; comfort and safety also checked.",
+            )
+            result = result.with_updates(intervals=(first, *result.intervals[1:]))
+        return result, guard, enabled, disabled, rejected
+
+    result, guard, solar_enabled, solar_disabled, solar_rejected = solar_checked(settings)
     enabled_cost: float | None = None
     disabled_cost: float | None = None
     rejected = False
     effective = settings.allow_grid_arbitrage
     if settings.allow_grid_arbitrage:
-        alternative, alternative_guard = controlled(
-            settings.with_updates(allow_grid_arbitrage=False)
-        )
+        (
+            alternative,
+            alternative_guard,
+            alt_solar_enabled,
+            alt_solar_disabled,
+            alt_solar_rejected,
+        ) = solar_checked(settings.with_updates(allow_grid_arbitrage=False))
         enabled_cost = result.kpis.comparison_cost
         disabled_cost = alternative.kpis.comparison_cost
         # This check is only about an optional marginal arbitrage action, never a baseline fallback.
@@ -456,6 +522,11 @@ def simulate_rules(
             or enabled_cost > disabled_cost + 1e-8
         ):
             result, guard = alternative, alternative_guard
+            solar_enabled, solar_disabled, solar_rejected = (
+                alt_solar_enabled,
+                alt_solar_disabled,
+                alt_solar_rejected,
+            )
             rejected, effective = True, False
             first = result.intervals[0]
             first = first.with_updates(
@@ -467,7 +538,7 @@ def simulate_rules(
                 ),
             )
             result = result.with_updates(intervals=(first, *result.intervals[1:]))
-    return result.with_updates(
+    planned = result.with_updates(
         rule_metadata=RuleRunMetadata(
             parameters=settings,
             comfort_guard_zone_ids=tuple(sorted(guard)),
@@ -477,5 +548,51 @@ def simulate_rules(
             arbitrage_enabled_comparison_cost=enabled_cost,
             arbitrage_disabled_comparison_cost=disabled_cost,
             arbitrage_rejected=rejected,
+            effective_solar_aware_precooling=settings.solar_aware_precooling and not solar_rejected,
+            solar_enabled_comparison_cost=solar_enabled,
+            solar_disabled_comparison_cost=solar_disabled,
+            solar_precooling_rejected=solar_rejected,
+            effective_solar_recharge_aware_reserve=settings.solar_recharge_aware_reserve,
         )
     )
+    if not scenario.site.solar.capacity_kw or not (
+        settings.solar_aware_precooling or settings.solar_recharge_aware_reserve
+    ):
+        return planned
+    # A bounded marginal check of the two new optional actions, never a baseline selection.
+    # Both flags are disabled in the recursive call, so this check has exactly one level.
+    unchanged = simulate_rules(
+        scenario,
+        weather,
+        parameters=settings.with_updates(
+            solar_aware_precooling=False, solar_recharge_aware_reserve=False
+        ),
+        schedule=baseline.schedule,
+        load_settings=baseline.load_settings,
+        metrics_settings=baseline.metrics_settings,
+    )
+    policy_rejected = unchanged.kpis.valid_for_comparison and (
+        not planned.kpis.valid_for_comparison
+        or bool(worsened(planned, unchanged))
+        or planned.kpis.comparison_cost > unchanged.kpis.comparison_cost + 1e-8
+    )
+    selected = unchanged if policy_rejected else planned
+    metadata = selected.rule_metadata
+    assert metadata is not None
+    metadata = metadata.with_updates(
+        parameters=settings,
+        solar_policy_enabled_comparison_cost=planned.kpis.comparison_cost,
+        solar_policy_disabled_comparison_cost=unchanged.kpis.comparison_cost,
+        solar_policy_rejected=policy_rejected,
+    )
+    if policy_rejected:
+        first = selected.intervals[0]
+        first = first.with_updates(
+            action_codes=(*first.action_codes, "SOLAR_POLICY_REJECTED"),
+            explanation=first.explanation
+            + f" Optional solar policy rejected: projected adjusted costs enabled/disabled "
+            f"{planned.kpis.comparison_cost:.6f}/{unchanged.kpis.comparison_cost:.6f}; "
+            "comfort and safety also checked.",
+        )
+        selected = selected.with_updates(intervals=(first, *selected.intervals[1:]))
+    return selected.with_updates(rule_metadata=metadata)

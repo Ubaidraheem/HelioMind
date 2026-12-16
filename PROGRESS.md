@@ -10,7 +10,7 @@
 - [ ] Phase 3: M0-M5 implemented (M5 household cost target missed and reported); M6-M12 require separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M0-M5 and M4b are complete. M5b fairness fixes are complete at their separate checkpoint; M6 remains unstarted. M5b keeps original baseline controls/M4b inputs unchanged, adds symmetric surplus-SOC valuation and a labelled fixed-pre-start reference, and investigates arbitrage with controlled ablations.
+M0-M5 and M4b are complete. M5b is committed; M5c solar-aware pre-cooling is complete at its separate checkpoint. M6 remains unstarted. M5b keeps original baseline controls/M4b inputs unchanged, adds symmetric surplus-SOC valuation and a labelled fixed-pre-start reference, and investigates arbitrage with controlled ablations.
 
 ## Rules for every module
 
@@ -35,6 +35,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 - [x] M4b Preset calibration (separate checkpoint)
 - [x] M5 Rule-based smart decision engine (implemented; household cost acceptance missed and reported)
 - [x] M5b Fair cost comparison (separate checkpoint; 40 honest comfort-reference losses)
+- [x] M5c Solar-aware pre-cooling (36/36 solar targets; 86/86 previous wins protected)
 - [ ] M6 LP optimizer
 - [ ] M7 API and persistence
 - [ ] M8 Design system and app shell
@@ -370,6 +371,30 @@ Hosted CI has not run. Passing physical/tests checks does not imply the missed h
 - [x] Controlled arbitrage investigation and generic rejection of marginal losses.
 - [x] All 120 comparisons recomputed; every remaining C loss disclosed.
 - [ ] Full checks pass; named commit; stop.
+
+## M5c: Solar-aware pre-cooling
+
+**Status:** Complete, 2026-12-16. Only the explicitly authorized targeted correction; M6 remains unstarted. No M4b preset, baseline/reference controller, physical model, tariff, appliance job or inventory value changed.
+
+**Diagnosis and implementation:** Preserved computed M5b cost/household interval snapshots from `0e651e4`. The fixed peak-only start discarded midday PV even with full SOC; the full-SOC gate/peak hold then competed with late AC pull-down. Added a per-zone thermal half-life window for forecast solar surplus before useful occupancy, without waiting for full SOC. Peak holds account for replenishment from later solar while all reserve/outage/terminal floors remain. Shared optional power remains bounded across zones and setpoints stay in band. General coherent forecast rollouts reject harmful optional thermal actions and their combined storage interaction, while retaining M5b's arbitrage/comfort guards. No baseline-cost selection, preset lookup or snapshot input exists in the controller. New actions and all rejections carry explanations plus requested/effective metadata.
+
+**Actual files:** Updated `backend/app/domain/rules.py`, `backend/app/engine/{rules,explanations,rules_report}.py`; created `backend/app/engine/solar_report.py`, `backend/tests/test_solar_precooling.py`, historical JSON snapshots in `backend/tests/fixtures/m5b_*` and `docs/M5C_SOLAR_REPORT.md`; updated historical M5b ablation tests to explicitly disable new options, both current reports, README, ASSUMPTIONS and this record. No dependencies or frontend source changed.
+
+**Computed results:** All 36 required solar cases meet the 2% adjusted-cost ceiling at 100% comfort (33 strict wins, 3 ties; no solar target miss). All 86 previous winners versus either reference remain within 1%; none increases at displayed precision. All 120 Rules/C cases have 100% occupied comfort and zero unmet degree-hours. Per-mode wins/ties/losses versus O: Cost Saver 20/2/2, Balanced 20/2/2, Comfort First 11/0/13, Eco 20/2/2, Outage Ready 19/1/4; versus C: 22/2/0, 22/2/0, 11/0/13, 22/2/0, 20/1/3 respectively. All 16 remaining C losses are in exempt modes and retain accounting reasons. Household/Both Balanced 907.066296 -> 568.483593 versus C 701.658169 PKR; Hall/Both 715.572264 -> 206.695932 versus C 590.635841. The full reports contain exact recomputed/rounded values and all 96 household interval comparisons; historical JSON is regression evidence only.
+
+**Validation:** `python tools/tasks.py test`: 484 backend tests passed in 166.26 seconds and 6 frontend tests passed; no skips. The 46 new cases cover all 36 solar mode/site/asset acceptances, all previous winners and unchanged reference costs, real marginal guard rejections, thermal retention, preparation below peak SOC, daylight refill/reserve behavior, invalid retention inputs and exact evidence-report freshness. Existing full-suite tests still assert every interval's balance/SOC/ending SOC/critical service/reasons and both baseline/rule report freshness. A new reserve test initially supplied irradiance all night and thus had no evening deficit; its fixture was corrected to daylight-only irradiance without changing engine physics or an acceptance threshold. Historical M5b causal tests replay the original controls explicitly; their physical/cost assertions are retained.
+
+`python tools/tasks.py lint` passed: ruff/check/format (75 files), mypy (74 source files), TypeScript, ESLint and Prettier. `python tools/tasks.py build` passed (Vite production build, 28 modules). Both report generators completed offline. An independent audit verified 24 rows per mode, both savings columns within rounding, per-mode counts and 86 previous-winner deltas. `git diff --check` passed. Hosted CI was not observed; local equivalents passed.
+
+**Timing:** Three warm-process household/two-zone/96-step runs per mode, Windows/Python 3.11, including the forecast/guards/baseline: observed 0.818-1.763 seconds while tests were also running. This is limited local evidence, not a controlled or universal performance guarantee. More forecast rollouts increase test/report runtime and remain bounded.
+
+**Reproduce:** From root run `python tools/tasks.py test`, `python tools/tasks.py lint`, `python tools/tasks.py build`. From backend run `uv run --locked python -m app.engine.rules_report --output ../docs/M5_RULES_REPORT.md --solar-audit-output ../docs/M5C_SOLAR_REPORT.md --previous-costs tests/fixtures/m5b_costs.json --previous-trace tests/fixtures/m5b_household_trace.json`. Regenerate baseline diagnostics with `uv run --locked python -m app.engine.baseline_report --output ../docs/M4_BASELINE_REPORT.md`.
+
+**Known limits:** Acceptance covers the documented seeded reference scenarios; other weather/buildings can remain physically infeasible. Exempt modes deliberately buy cooler comfort/reserve and still lose in some cases. Inventory valuation is estimated stock value, not cash revenue. No LP/global optimality claim is made.
+
+**Commit:** `M5c: Solar-aware pre-cooling` (exact hash supplied in checkpoint report/Git log).
+
+**User checkpoint:** Stop and report interval evidence, Balanced/five-mode tables and counts; awaiting `Proceed to M6?`. M6 has not started.
 
 ## M6: LP optimizer
 

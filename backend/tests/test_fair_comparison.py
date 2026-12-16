@@ -164,10 +164,18 @@ def test_already_matching_original_reference_is_not_burdened_with_unneeded_prest
     assert row.savings_vs_comfort_percent == row.savings_vs_occupancy_percent
 
 
-def test_arbitrage_guard_rejects_forecast_loss_without_a_baseline_fallback() -> None:
+def test_m5b_arbitrage_loss_remains_reproducible_without_a_baseline_fallback() -> None:
+    from app.engine.modes import get_mode
+
     s = scenario_for(get_preset("clinic")).with_updates(mode=Mode.COST_SAVER)
     weather = weather_for(s)
-    guarded = simulate_rules(s, weather)
+    guarded = simulate_rules(
+        s,
+        weather,
+        parameters=get_mode(s.mode).with_updates(
+            solar_aware_precooling=False, solar_recharge_aware_reserve=False
+        ),
+    )
     assert guarded.rule_metadata is not None
     meta = guarded.rule_metadata
     assert meta.parameters.allow_grid_arbitrage
@@ -181,17 +189,24 @@ def test_arbitrage_guard_rejects_forecast_loss_without_a_baseline_fallback() -> 
     assert guarded.strategy == "rules"
 
 
-def test_household_eco_gap_is_not_caused_by_arbitrage() -> None:
+def test_m5b_household_eco_gap_is_not_caused_by_arbitrage() -> None:
     from app.engine.modes import get_mode
 
     site = get_preset("household")
     s = scenario_for(site).with_updates(mode=Mode.COST_SAVER)
     weather = weather_for(s)
-    cost = simulate_rules(s, weather)
-    noarb = simulate_rules(
-        s, weather, parameters=get_mode(s.mode).with_updates(allow_grid_arbitrage=False)
+    legacy = get_mode(s.mode).with_updates(
+        solar_aware_precooling=False, solar_recharge_aware_reserve=False
     )
-    eco = simulate_rules(s.with_updates(mode=Mode.ECO), weather)
+    cost = simulate_rules(s, weather, parameters=legacy)
+    noarb = simulate_rules(s, weather, parameters=legacy.with_updates(allow_grid_arbitrage=False))
+    eco = simulate_rules(
+        s.with_updates(mode=Mode.ECO),
+        weather,
+        parameters=get_mode(Mode.ECO).with_updates(
+            solar_aware_precooling=False, solar_recharge_aware_reserve=False
+        ),
+    )
     assert cost.kpis == noarb.kpis
     assert eco.kpis.comparison_cost < cost.kpis.comparison_cost
     assert cost.rule_metadata is not None

@@ -1,0 +1,5547 @@
+{
+  "source_commit": "0e651e4",
+  "intervals": [
+    {
+      "index": 0,
+      "time": "00:00",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.4505356592468207,
+      "old_grid_kw": 0.4505356592468207,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 48.19599617727961,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.061763901239996,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.3040356592468207,
+          "cooling_kw": 0.9729141095898263,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.23403565924682243,
+          "cooling_kw": 0.7489141095898318,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.3040356592468207,
+          "cooling_kw": 0.9729141095898263,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "time": "00:15",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.4457106090206981,
+      "old_grid_kw": 0.4457106090206981,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 46.41742260212466,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.120980995827885,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.29921060902069807,
+          "cooling_kw": 0.9574739488662339,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.22921060902070178,
+          "cooling_kw": 0.7334739488662457,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.29921060902069807,
+          "cooling_kw": 0.9574739488662339,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "time": "00:30",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.4408168370220346,
+      "old_grid_kw": 0.4408168370220346,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 44.664641470078614,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.177685657130436,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.2943168370220346,
+          "cooling_kw": 0.9418138784705108,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.2243168370220271,
+          "cooling_kw": 0.7178138784704867,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.2943168370220346,
+          "cooling_kw": 0.9418138784705108,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "time": "00:45",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.40327873060442787,
+      "old_grid_kw": 0.40327873060442787,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 43.109703530248254,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.223314582456105,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.25677873060442785,
+          "cooling_kw": 0.8216919379341692,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.1867787306044263,
+          "cooling_kw": 0.5976919379341642,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.25677873060442785,
+          "cooling_kw": 0.8216919379341692,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "time": "01:00",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.3580197218740203,
+      "old_grid_kw": 0.3580197218740203,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 41.79330151080045,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.25605852082368,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.2115197218740203,
+          "cooling_kw": 0.6768631099968649,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.14151972187401976,
+          "cooling_kw": 0.45286310999686324,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.2115197218740203,
+          "cooling_kw": 0.6768631099968649,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "time": "01:15",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.40690204300854715,
+      "old_grid_kw": 0.40690204300854715,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 40.21926703785116,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.301027790073213,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.26040204300854713,
+          "cooling_kw": 0.8332865376273509,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.19040204300854452,
+          "cooling_kw": 0.6092865376273425,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.26040204300854713,
+          "cooling_kw": 0.8332865376273509,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "time": "01:30",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.3933450741825646,
+      "old_grid_kw": 0.39334507418256454,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 38.716684064331886,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.34149209748431,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.24684507418256454,
+          "cooling_kw": 0.7899042373842066,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.17684507418256323,
+          "cooling_kw": 0.5659042373842024,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.24684507418256454,
+          "cooling_kw": 0.7899042373842066,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "time": "01:45",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.36347883496861805,
+      "old_grid_kw": 0.36347883496861805,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 37.371509992578446,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.37324017732593,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.21697883496861803,
+          "cooling_kw": 0.6943322718995777,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.14697883496861588,
+          "cooling_kw": 0.4703322718995709,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.21697883496861803,
+          "cooling_kw": 0.6943322718995777,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "time": "02:00",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.35926289089016494,
+      "old_grid_kw": 0.35926289089016494,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 36.04855589711801,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.403221059311544,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.21276289089016495,
+          "cooling_kw": 0.6808412508485279,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.1427628908901726,
+          "cooling_kw": 0.45684125084855237,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.21276289089016495,
+          "cooling_kw": 0.6808412508485279,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "time": "02:15",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.3614635660914245,
+      "old_grid_kw": 0.36146356609142444,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 34.714003224947206,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.43316457687363,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.21496356609142445,
+          "cooling_kw": 0.6878834114925583,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.14496356609142616,
+          "cooling_kw": 0.46388341149256374,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.21496356609142445,
+          "cooling_kw": 0.6878834114925583,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "time": "02:30",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.3200920398693039,
+      "old_grid_kw": 0.3200920398693039,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 33.597497641341846,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.45157244441139,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.17359203986930388,
+          "cooling_kw": 0.5554945275817724,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.10359203986931258,
+          "cooling_kw": 0.33149452758180026,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.17359203986930388,
+          "cooling_kw": 0.5554945275817724,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "time": "02:45",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.3461908784139489,
+      "old_grid_kw": 0.34619087841394885,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 32.3434391009264,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.476488476217586,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.19969087841394886,
+          "cooling_kw": 0.6390108109246364,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.1296908784139466,
+          "cooling_kw": 0.4150108109246292,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.19969087841394886,
+          "cooling_kw": 0.6390108109246364,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "time": "03:00",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.3284786356268785,
+      "old_grid_kw": 0.3284786356268785,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 31.182732276639335,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.496216389830042,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.18197863562687852,
+          "cooling_kw": 0.5823316340060113,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.11197863562687785,
+          "cooling_kw": 0.35833163400600915,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.18197863562687852,
+          "cooling_kw": 0.5823316340060113,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "time": "03:15",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.3063034825127502,
+      "old_grid_kw": 0.3063034825127502,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 30.13889877119164,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.509685354837927,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.1598034825127502,
+          "cooling_kw": 0.5113711440408006,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.08980348251274986,
+          "cooling_kw": 0.28737114404079955,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.1598034825127502,
+          "cooling_kw": 0.5113711440408006,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "time": "03:30",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.34734281835386926,
+      "old_grid_kw": 0.34734281835386926,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 28.878768974213102,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.533707231451253,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.20084281835386927,
+          "cooling_kw": 0.6426970187323817,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.13084281835385994,
+          "cooling_kw": 0.4186970187323519,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.20084281835386927,
+          "cooling_kw": 0.6426970187323817,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "time": "03:45",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.37811743524349706,
+      "old_grid_kw": 0.378117435243497,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 27.456442704750692,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.56535549939256,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.231617435243497,
+          "cooling_kw": 0.7411757927791904,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.1616174352434973,
+          "cooling_kw": 0.5171757927791915,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.231617435243497,
+          "cooling_kw": 0.7411757927791904,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "time": "04:00",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.32708410790385933,
+      "old_grid_kw": 0.3270841079038593,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 26.30308568690527,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.582883141703125,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.1805841079038593,
+          "cooling_kw": 0.5778691452923498,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.11058410790385938,
+          "cooling_kw": 0.35386914529235003,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.1805841079038593,
+          "cooling_kw": 0.5778691452923498,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "time": "04:15",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.37069797099086466,
+      "old_grid_kw": 0.3706979709908646,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 24.919863427537045,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.611559453086162,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.2241979709908646,
+          "cooling_kw": 0.7174335071707668,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.15419797099086616,
+          "cooling_kw": 0.4934335071707717,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.2241979709908646,
+          "cooling_kw": 0.7174335071707668,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "time": "04:30",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.3725022075089263,
+      "old_grid_kw": 0.3725022075089263,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 23.52713200677762,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.640120674074485,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.2260022075089263,
+          "cooling_kw": 0.7232070640285642,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.15600220750892688,
+          "cooling_kw": 0.49920706402856607,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.2260022075089263,
+          "cooling_kw": 0.7232070640285642,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "time": "04:45",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.38872596974788276,
+      "old_grid_kw": 0.38872596974788276,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 22.04889385119795,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.672374606913504,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.24222596974788277,
+          "cooling_kw": 0.7751231031932249,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.17222596974789048,
+          "cooling_kw": 0.5511231031932495,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.24222596974788277,
+          "cooling_kw": 0.7751231031932249,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "time": "05:00",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.3998892532314662,
+      "old_grid_kw": 0.3998892532314662,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 20.51182002566117,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.70690961471293,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.25338925323146616,
+          "cooling_kw": 0.8108456103406918,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.18338925323147465,
+          "cooling_kw": 0.5868456103407189,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.25338925323146616,
+          "cooling_kw": 0.8108456103406918,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "time": "05:15",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.4155692991612568,
+      "old_grid_kw": 0.4155692991612568,
+      "reference_grid_kw": 0.42041655434149217,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.74487067678316,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.26906929916125677,
+          "cooling_kw": 0.8610217573160217,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.19906929916125013,
+          "cooling_kw": 0.6370217573160004,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.26906929916125677,
+          "cooling_kw": 0.8610217573160217,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "time": "05:30",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.4235707099999811,
+      "old_grid_kw": 0.4235707099999811,
+      "reference_grid_kw": 0.6306414199999613,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.784160701522577,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.27707070999998107,
+          "cooling_kw": 0.8866262719999395,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.20707070999998017,
+          "cooling_kw": 0.6626262719999366,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.27707070999998107,
+          "cooling_kw": 0.8866262719999395,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "time": "05:45",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 0.48547223041522153,
+      "old_grid_kw": 0.48547223041522153,
+      "reference_grid_kw": 0.7544444608304417,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.838976962993918,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.3389722304152215,
+          "cooling_kw": 1.0847111373287088,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.2689722304152202,
+          "cooling_kw": 0.8607111373287049,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.3389722304152215,
+          "cooling_kw": 1.0847111373287088,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "time": "06:00",
+      "solar_kw": 0.10416305815571068,
+      "forecast_load_kw": 3.436218886682755,
+      "old_grid_kw": 3.3320558285270443,
+      "reference_grid_kw": 1.1705961324526937,
+      "old_solar_load_kw": 0.10416305815571068,
+      "reference_solar_load_kw": 0.10416305815571068,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.251252411962923,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.3434688866827549,
+          "cooling_kw": 1.0991004373848157,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.4947903039256495,
+          "cooling_kw": 1.5833289725620785,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.3434688866827549,
+          "cooling_kw": 1.0991004373848157,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "time": "06:15",
+      "solar_kw": 0.31638924343622127,
+      "forecast_load_kw": 2.2407446468002035,
+      "old_grid_kw": 1.9243554033639823,
+      "reference_grid_kw": 0.9919393278024493,
+      "old_solar_load_kw": 0.31638924343622127,
+      "reference_solar_load_kw": 0.31638924343622127,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.4497941295560806,
+          "cooling_kw": 4.639341214579458,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.35445051724412296,
+          "cooling_kw": 1.1342416551811936,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.5173780539945475,
+          "cooling_kw": 1.6556097727825523,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.35445051724412296,
+          "cooling_kw": 1.1342416551811936,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "time": "06:30",
+      "solar_kw": 0.4942587188335729,
+      "forecast_load_kw": 1.4642342665469703,
+      "old_grid_kw": 0.9699755477133973,
+      "reference_grid_kw": 0.9699755477133973,
+      "old_solar_load_kw": 0.4942587188335729,
+      "reference_solar_load_kw": 0.4942587188335729,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.6001945201165887,
+          "cooling_kw": 1.920622464373084,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.42753974643038156,
+          "cooling_kw": 1.368127188577221,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.6001945201165887,
+          "cooling_kw": 1.920622464373084,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.42753974643038156,
+          "cooling_kw": 1.368127188577221,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "time": "06:45",
+      "solar_kw": 0.6977287018570923,
+      "forecast_load_kw": 1.5445579984757718,
+      "old_grid_kw": 0.8468292966186795,
+      "reference_grid_kw": 0.8468292966186795,
+      "old_solar_load_kw": 0.6977287018570923,
+      "reference_solar_load_kw": 0.6977287018570923,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.6459200184292899,
+          "cooling_kw": 2.066944058973728,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.46213798004648177,
+          "cooling_kw": 1.4788415361487417,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.6459200184292899,
+          "cooling_kw": 2.066944058973728,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.46213798004648177,
+          "cooling_kw": 1.4788415361487417,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "time": "07:00",
+      "solar_kw": 0.8887954283661839,
+      "forecast_load_kw": 2.3101729062548575,
+      "old_grid_kw": 1.4213774778886736,
+      "reference_grid_kw": 1.4213774778886736,
+      "old_solar_load_kw": 0.8887954283661839,
+      "reference_solar_load_kw": 0.8887954283661839,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.6589519531218189,
+          "cooling_kw": 2.1086462499898206,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.4647209531330386,
+          "cooling_kw": 1.4871070500257235,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.6589519531218189,
+          "cooling_kw": 2.1086462499898206,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.4647209531330386,
+          "cooling_kw": 1.4871070500257235,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "time": "07:15",
+      "solar_kw": 1.1072087016657226,
+      "forecast_load_kw": 2.478121787138452,
+      "old_grid_kw": 1.3709130854727294,
+      "reference_grid_kw": 1.3709130854727294,
+      "old_solar_load_kw": 1.1072087016657226,
+      "reference_solar_load_kw": 1.1072087016657226,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.7488986315053988,
+          "cooling_kw": 2.3964756208172764,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.5427231556330532,
+          "cooling_kw": 1.7367140980257703,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.7488986315053988,
+          "cooling_kw": 2.3964756208172764,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.5427231556330532,
+          "cooling_kw": 1.7367140980257703,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "time": "07:30",
+      "solar_kw": 1.2780251084572285,
+      "forecast_load_kw": 1.8534929592333849,
+      "old_grid_kw": 0.5754678507761564,
+      "reference_grid_kw": 0.5754678507761564,
+      "old_solar_load_kw": 1.2780251084572285,
+      "reference_solar_load_kw": 1.2780251084572285,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.8162549786760662,
+          "cooling_kw": 2.612015931763412,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.6007379805573185,
+          "cooling_kw": 1.9223615377834193,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.8162549786760662,
+          "cooling_kw": 2.612015931763412,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.6007379805573185,
+          "cooling_kw": 1.9223615377834193,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "time": "07:45",
+      "solar_kw": 1.329929755385532,
+      "forecast_load_kw": 1.840176082829748,
+      "old_grid_kw": 0.5102463274442159,
+      "reference_grid_kw": 0.5102463274442159,
+      "old_solar_load_kw": 1.329929755385532,
+      "reference_solar_load_kw": 1.329929755385532,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 50.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.811015808163696,
+          "cooling_kw": 2.5952505861238273,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.592660274666052,
+          "cooling_kw": 1.8965128789313663,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.811015808163696,
+          "cooling_kw": 2.5952505861238273,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.592660274666052,
+          "cooling_kw": 1.8965128789313663,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "time": "08:00",
+      "solar_kw": 1.5281625728927593,
+      "forecast_load_kw": 1.2393374217031439,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 1.2393374217031439,
+      "reference_solar_load_kw": 1.2393374217031439,
+      "old_charge_kw": 0.2888251511896154,
+      "reference_charge_kw": 0.2888251511896154,
+      "old_soc": 50.685008992476256,
+      "reference_soc": 20.685008992476256,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "CHARGE_FROM_SURPLUS"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.896837421703144,
+          "cooling_kw": 2.8698797494500607,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.181961138642436,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.896837421703144,
+          "cooling_kw": 2.8698797494500607,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.181961138642436,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "time": "08:15",
+      "solar_kw": 2.0047642069364686,
+      "forecast_load_kw": 1.293862610588632,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 1.293862610588632,
+      "reference_solar_load_kw": 1.293862610588632,
+      "old_charge_kw": 0.7109015963478367,
+      "reference_charge_kw": 0.7109015963478367,
+      "old_soc": 52.371060170007866,
+      "reference_soc": 22.371060170007855,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "CHARGE_FROM_SURPLUS"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.951362610588632,
+          "cooling_kw": 3.0443603538836226,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.368424271265233,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.951362610588632,
+          "cooling_kw": 3.0443603538836226,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.368424271265233,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "time": "08:30",
+      "solar_kw": 2.16635011693829,
+      "forecast_load_kw": 1.342447581095167,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 1.342447581095167,
+      "reference_solar_load_kw": 1.342447581095167,
+      "old_charge_kw": 0.8239025358431231,
+      "reference_charge_kw": 0.8239025358431231,
+      "old_soc": 54.325116607447455,
+      "reference_soc": 24.32511660744745,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "CHARGE_FROM_SURPLUS"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.9999475810951671,
+          "cooling_kw": 3.199832259504535,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.562845373614667,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.9999475810951671,
+          "cooling_kw": 3.199832259504535,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.562845373614667,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "time": "08:45",
+      "solar_kw": 2.1796454305661133,
+      "forecast_load_kw": 1.4202142776848967,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 1.4202142776848967,
+      "reference_solar_load_kw": 1.4202142776848967,
+      "old_charge_kw": 0.7594311528812165,
+      "reference_charge_kw": 0.7594311528812165,
+      "old_soc": 56.1262657343416,
+      "reference_soc": 26.126265734341587,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "CHARGE_FROM_SURPLUS"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.0777142776848967,
+          "cooling_kw": 3.4486856885916697,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.776813270344235,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.0777142776848967,
+          "cooling_kw": 3.4486856885916697,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.776813270344235,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "time": "09:00",
+      "solar_kw": 2.313088770288112,
+      "forecast_load_kw": 0.5525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.5525,
+      "reference_solar_load_kw": 0.5525,
+      "old_charge_kw": 1.760588770288112,
+      "reference_charge_kw": 1.760588770288112,
+      "old_soc": 60.30186863711066,
+      "reference_soc": 30.301868637110648,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "CHARGE_FROM_SURPLUS"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.234340778870205,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.99136912756974,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.234340778870205,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.99136912756974,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 37,
+      "time": "09:15",
+      "solar_kw": 2.0333643899813825,
+      "forecast_load_kw": 0.5525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.5525,
+      "reference_solar_load_kw": 0.5525,
+      "old_charge_kw": 1.4808643899813825,
+      "reference_charge_kw": 1.4808643899813825,
+      "old_soc": 63.81404692074341,
+      "reference_soc": 33.814046920743394,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "CHARGE_FROM_SURPLUS"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.462657415248465,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 26.20403398622819,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.462657415248465,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 26.20403398622819,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "time": "09:30",
+      "solar_kw": 2.6196609069726104,
+      "forecast_load_kw": 0.5525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.5525,
+      "reference_solar_load_kw": 0.5525,
+      "old_charge_kw": 2.0671609069726102,
+      "reference_charge_kw": 2.0671609069726102,
+      "old_soc": 68.71674948781308,
+      "reference_soc": 38.71674948781306,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "CHARGE_FROM_SURPLUS"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.70814126524525,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 26.4275102364126,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.70814126524525,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 26.4275102364126,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 39,
+      "time": "09:45",
+      "solar_kw": 2.805298460352496,
+      "forecast_load_kw": 0.5525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.5525,
+      "reference_solar_load_kw": 0.5525,
+      "old_charge_kw": 2.252798460352496,
+      "reference_charge_kw": 2.252798460352496,
+      "old_soc": 74.05973017083889,
+      "reference_soc": 44.059730170838876,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "CHARGE_FROM_SURPLUS"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.971327000500835,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 26.66951969324567,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.971327000500835,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 26.66951969324567,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 40,
+      "time": "10:00",
+      "solar_kw": 2.9368297687282845,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 0.0525,
+      "old_charge_kw": 2.8843297687282843,
+      "reference_charge_kw": 2.8843297687282843,
+      "old_soc": 80.90051886499495,
+      "reference_soc": 50.900518864994936,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "CHARGE_FROM_SURPLUS"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 26.23374348366681,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 26.908857541844384,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 26.23374348366681,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 26.908857541844384,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 41,
+      "time": "10:15",
+      "solar_kw": 2.681113750896078,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 0.0525,
+      "old_charge_kw": 2.628613750896078,
+      "reference_charge_kw": 2.628613750896078,
+      "old_soc": 87.1348237712475,
+      "reference_soc": 57.13482377124749,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "CHARGE_FROM_SURPLUS"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 26.49071348349948,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 27.146662529780848,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 26.49071348349948,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 27.146662529780848,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 42,
+      "time": "10:30",
+      "solar_kw": 3.2007809795755993,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 0.0525,
+      "old_charge_kw": 3.0,
+      "reference_charge_kw": 3.0,
+      "old_soc": 94.24994850662635,
+      "reference_soc": 64.24994850662634,
+      "old_curtailed_kw": 0.14828097957559905,
+      "reference_curtailed_kw": 0.14828097957559905,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "CHARGE_FROM_SURPLUS",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 26.76454797977606,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 27.39615470190821,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 26.76454797977606,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 27.39615470190821,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 43,
+      "time": "10:45",
+      "solar_kw": 3.322705797557764,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 0.0525,
+      "old_charge_kw": 2.4244345843084414,
+      "reference_charge_kw": 3.0,
+      "old_soc": 100.0,
+      "reference_soc": 71.3650732420052,
+      "old_curtailed_kw": 0.8457712132493223,
+      "reference_curtailed_kw": 0.27020579755776364,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "CHARGE_FROM_SURPLUS",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 27.038034329571236,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 27.643723744388044,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 27.038034329571236,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 27.643723744388044,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 44,
+      "time": "11:00",
+      "solar_kw": 3.235955566689418,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 2.70875,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.527205566689418,
+      "old_soc": 100.0,
+      "reference_soc": 72.61545103139898,
+      "old_curtailed_kw": 3.183455566689418,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 27.323816343783708,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 27.908156204346735,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 26.622810509045873,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 27.908156204346735,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 45,
+      "time": "11:15",
+      "solar_kw": 3.5163915104778605,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 2.70875,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.8076415104778603,
+      "old_soc": 100.0,
+      "reference_soc": 74.53094106090555,
+      "old_curtailed_kw": 3.4638915104778603,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 27.61080744810376,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 28.169716895063683,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 26.223248989814458,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 28.169716895063683,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 46,
+      "time": "11:30",
+      "solar_kw": 3.262485461951707,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 2.70875,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.5537354619517068,
+      "old_soc": 100.0,
+      "reference_soc": 75.84424002163523,
+      "old_curtailed_kw": 3.2099854619517068,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 27.888354516788937,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 28.42498439156305,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.828398652447113,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 28.42498439156305,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 47,
+      "time": "11:45",
+      "solar_kw": 3.310911404312063,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 2.70875,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.6021614043120627,
+      "old_soc": 100.0,
+      "reference_soc": 77.27239118913897,
+      "old_curtailed_kw": 3.2584114043120627,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 28.166255343493553,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 28.6803886536355,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.447765440890542,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 28.6803886536355,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 48,
+      "time": "12:00",
+      "solar_kw": 2.941933576139318,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 2.70875,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.23318357613931795,
+      "old_soc": 100.0,
+      "reference_soc": 77.82543459929663,
+      "old_curtailed_kw": 2.889433576139318,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 28.443172906977264,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 28.941547954758754,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.079726501501142,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 28.941547954758754,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 49,
+      "time": "12:15",
+      "solar_kw": 3.412245775480547,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 1.7295003928950183,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 1.6827453825855285,
+      "old_soc": 100.0,
+      "reference_soc": 81.81641569762292,
+      "old_curtailed_kw": 3.3597457754805466,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 28.736673429490224,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 29.21482618866911,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.6770003928950183,
+          "cooling_kw": 5.366401257264059,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 29.21482618866911,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 50,
+      "time": "12:30",
+      "solar_kw": 3.121021220446547,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 1.3673742253028778,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 1.7536469951436693,
+      "old_soc": 100.0,
+      "reference_soc": 85.97555473504609,
+      "old_curtailed_kw": 3.068521220446547,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 29.00663730517049,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 29.46545154447593,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.3148742253028778,
+          "cooling_kw": 4.207597520969209,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 29.46545154447593,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 51,
+      "time": "12:45",
+      "solar_kw": 3.7001570817113647,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 1.4900645974944156,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 2.210092484216949,
+      "old_soc": 100.0,
+      "reference_soc": 91.21724930235507,
+      "old_curtailed_kw": 3.6476570817113645,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 29.303414095046833,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 29.738653919304795,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.4375645974944156,
+          "cooling_kw": 4.60020671198213,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 29.738653919304795,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 52,
+      "time": "13:00",
+      "solar_kw": 3.1161216314493654,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 1.438968303421697,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 1.6771533280276685,
+      "old_soc": 100.0,
+      "reference_soc": 95.19496767877929,
+      "old_curtailed_kw": 3.063621631449365,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 29.580587270073696,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 29.999056702572226,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.386468303421697,
+          "cooling_kw": 4.436698570949431,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 29.999056702572226,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 53,
+      "time": "13:15",
+      "solar_kw": 2.8278416764163197,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 1.3812020680424044,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 1.4466396083739153,
+      "old_soc": 100.0,
+      "reference_soc": 98.62597476568595,
+      "old_curtailed_kw": 2.7753416764163195,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 29.836800762630304,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 30.239756434481553,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.3287020680424044,
+          "cooling_kw": 4.251846617735694,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 30.239756434481553,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 54,
+      "time": "13:30",
+      "solar_kw": 2.152417744836983,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 1.3258910520658047,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.5793399070638579,
+      "old_soc": 100.0,
+      "reference_soc": 100.0,
+      "old_curtailed_kw": 2.099917744836983,
+      "reference_curtailed_kw": 0.24718678570732044,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 30.073134667885174,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 30.468706548954103,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.2733910520658047,
+          "cooling_kw": 4.0748513666105755,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 30.468706548954103,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 55,
+      "time": "13:45",
+      "solar_kw": 2.976800663662866,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 1.4409240963400944,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 100.0,
+      "reference_soc": 100.0,
+      "old_curtailed_kw": 2.9243006636628657,
+      "reference_curtailed_kw": 1.5358765673227714,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 30.334954033267582,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 30.714110256787087,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.3884240963400944,
+          "cooling_kw": 4.442957108288303,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 30.714110256787087,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 56,
+      "time": "14:00",
+      "solar_kw": 2.5102846802020724,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 1.3837811917944745,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 100.0,
+      "reference_soc": 100.0,
+      "old_curtailed_kw": 2.457784680202072,
+      "reference_curtailed_kw": 1.126503488407598,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 30.57629478028573,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 30.94345869920098,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.3312811917944745,
+          "cooling_kw": 4.260099813742318,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 30.94345869920098,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 57,
+      "time": "14:15",
+      "solar_kw": 2.533317894102767,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 1.3815884399463547,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 100.0,
+      "reference_soc": 100.0,
+      "old_curtailed_kw": 2.480817894102767,
+      "reference_curtailed_kw": 1.1517294541564125,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 30.812080922616598,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 31.166053441720095,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.3290884399463547,
+          "cooling_kw": 4.2530830078283355,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 31.166053441720095,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 58,
+      "time": "14:30",
+      "solar_kw": 2.494454401237384,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0525,
+      "reference_solar_load_kw": 1.4081561380816123,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 100.0,
+      "reference_soc": 100.0,
+      "old_curtailed_kw": 2.4419544012373837,
+      "reference_curtailed_kw": 1.0862982631557716,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "SOLAR_DIRECT",
+        "SOLAR_CURTAILMENT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 31.05001709919755,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 31.392220253298092,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.3556561380816123,
+          "cooling_kw": 4.3380996418611595,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 31.392220253298092,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 59,
+      "time": "14:45",
+      "solar_kw": 2.085159350326165,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 2.085159350326165,
+      "reference_solar_load_kw": 1.3620558913780036,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 98.35669434953878,
+      "reference_soc": 100.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.7231034589481613,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "BATTERY_LOAD_SUPPORT",
+        "COMFORT_OVERRIDE",
+        "SOLAR_DIRECT",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 30.569875488550046,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 31.60530765289448,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.3095558913780037,
+          "cooling_kw": 4.190578852409612,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 31.60530765289448,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 60,
+      "time": "15:00",
+      "solar_kw": 2.1131470843173226,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 2.1131470843173226,
+      "reference_solar_load_kw": 1.3728277792030268,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 93.90485852836909,
+      "reference_soc": 100.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.7403193051142958,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "BATTERY_LOAD_SUPPORT",
+        "PRECOOL_ON_SOLAR",
+        "SOLAR_DIRECT",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 23.50001335144043,
+          "indoor_temperature_c": 30.102476138788877,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 23.50001335144043,
+          "indoor_temperature_c": 31.470393233898445,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.3203277792030268,
+          "cooling_kw": 4.225048893449686,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 31.81605446550179,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 61,
+      "time": "15:15",
+      "solar_kw": 2.1445963702817044,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 2.1445963702817044,
+      "reference_solar_load_kw": 1.4005917576213074,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 92.41818317823484,
+      "reference_soc": 100.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.744004612660397,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "BATTERY_LOAD_SUPPORT",
+        "PRECOOL_ON_SOLAR",
+        "SOLAR_DIRECT",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 23.50001335144043,
+          "indoor_temperature_c": 29.652040682275636,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 31.692701892324198,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.3480917576213074,
+          "cooling_kw": 4.313893624388184,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 32.02982871771086,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 62,
+      "time": "15:30",
+      "solar_kw": 1.911308609796603,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 1.911308609796603,
+      "reference_solar_load_kw": 1.3539302096447885,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 90.31674060029,
+      "reference_soc": 100.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.5573784001518145,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "BATTERY_LOAD_SUPPORT",
+        "PRECOOL_ON_SOLAR",
+        "SOLAR_DIRECT",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 23.50001335144043,
+          "indoor_temperature_c": 29.19857786283898,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 31.898807062274162,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.3014302096447885,
+          "cooling_kw": 4.164576670863323,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 32.227610196684424,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 63,
+      "time": "15:45",
+      "solar_kw": 1.6970961386633103,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 1.985209254412839,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 1.6970961386633103,
+      "reference_solar_load_kw": 1.302022085199825,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 90.0,
+      "reference_soc": 100.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.39507405346348534,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "BATTERY_LOAD_SUPPORT",
+        "COMFORT_OVERRIDE",
+        "PRECOOL_ON_SOLAR",
+        "SOLAR_DIRECT",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 28.7407654841818,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 23.50001335144043,
+          "indoor_temperature_c": 31.741459806338064,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.249522085199825,
+          "cooling_kw": 3.99847067263944,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 32.407805994037716,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ]
+    },
+    {
+      "index": 64,
+      "time": "16:00",
+      "solar_kw": 1.4454384331833552,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 2.357061566816645,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 1.4454384331833552,
+      "reference_solar_load_kw": 1.4454384331833552,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 90.0,
+      "reference_soc": 97.63862614714459,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "COMFORT_OVERRIDE",
+        "PRECOOL_ON_SOLAR",
+        "SOLAR_DIRECT",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 28.278073791901118,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 23.50001335144043,
+          "indoor_temperature_c": 31.575200418455147,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.1952668070462016,
+          "cooling_kw": 3.8248537825478452,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 32.2250944601609,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 65,
+      "time": "16:15",
+      "solar_kw": 1.2128882564961583,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 2.589611743503842,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 1.2128882564961583,
+      "reference_solar_load_kw": 1.2128882564961583,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 90.0,
+      "reference_soc": 94.70953758893795,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "COMFORT_OVERRIDE",
+        "PRECOOL_ON_SOLAR",
+        "SOLAR_DIRECT",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 27.820404321925928,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 23.50001335144043,
+          "indoor_temperature_c": 31.41165544205883,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.1781492139687533,
+          "cooling_kw": 3.770077484700011,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 32.04550354270261,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 66,
+      "time": "16:30",
+      "solar_kw": 1.0647534360642923,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 1.643996563935708,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 1.0647534360642923,
+      "reference_solar_load_kw": 1.0647534360642923,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 90.0,
+      "reference_soc": 91.52894737398444,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "COMFORT_OVERRIDE",
+        "SOLAR_DIRECT",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 27.358263925907377,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": null,
+          "indoor_temperature_c": 31.583715972694506,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.1254525620120064,
+          "cooling_kw": 3.601448198438421,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 31.856253076369377,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 67,
+      "time": "16:45",
+      "solar_kw": 0.8742767440229534,
+      "forecast_load_kw": 0.0525,
+      "old_grid_kw": 2.532113217220681,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.8742767440229534,
+      "reference_solar_load_kw": 0.8742767440229534,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 90.0,
+      "reference_soc": 87.94814335286725,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "COMFORT_OVERRIDE",
+        "SOLAR_DIRECT",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 27.0,
+          "electrical_kw": 2.260139961243634,
+          "cooling_kw": 7.23244787597963,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 31.3969582547402,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.0868463313933565,
+          "cooling_kw": 3.477908260458741,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 31.66276639334979,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 68,
+      "time": "17:00",
+      "solar_kw": 0.7241270512387206,
+      "forecast_load_kw": 2.9987500000000002,
+      "old_grid_kw": 3.3683729487612797,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.7241270512387206,
+      "reference_solar_load_kw": 0.7241270512387206,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 90.0,
+      "reference_soc": 82.61432362349794,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "COMFORT_OVERRIDE",
+        "SOLAR_DIRECT",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 26.603984637544865,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 31.220392527581048,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.311919328064716,
+          "cooling_kw": 4.198141849807091,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 31.479637839864786,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 69,
+      "time": "17:15",
+      "solar_kw": 0.4692731105655968,
+      "forecast_load_kw": 2.9987500000000002,
+      "old_grid_kw": 3.6232268894344033,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.4692731105655968,
+      "reference_solar_load_kw": 0.4692731105655968,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 90.0,
+      "reference_soc": 76.78743428841884,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "COMFORT_OVERRIDE",
+        "SOLAR_DIRECT",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 26.19825521968619,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 31.03118052678424,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.2441721472768767,
+          "cooling_kw": 3.981350871286006,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 31.284025049501448,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 70,
+      "time": "17:30",
+      "solar_kw": 0.2776685132410068,
+      "forecast_load_kw": 2.9987500000000002,
+      "old_grid_kw": 3.8148314867589934,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.2776685132410068,
+      "reference_solar_load_kw": 0.2776685132410068,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 90.0,
+      "reference_soc": 70.57340572703968,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "COMFORT_OVERRIDE",
+        "SOLAR_DIRECT",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.789095530066902,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 30.835826413921243,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.1994765571567143,
+          "cooling_kw": 3.838324982901486,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 31.08242818312941,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 71,
+      "time": "17:45",
+      "solar_kw": 0.10652706159849373,
+      "forecast_load_kw": 2.9987500000000002,
+      "old_grid_kw": 3.9859729384015066,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.10652706159849373,
+      "reference_solar_load_kw": 0.10652706159849373,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 90.0,
+      "reference_soc": 64.01797068952185,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "HOLD_FOR_PEAK",
+        "COMFORT_OVERRIDE",
+        "SOLAR_DIRECT",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.377396727461058,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 30.635110652203444,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.1578897542178217,
+          "cooling_kw": 3.7052472134970293,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 30.87562380203589,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 72,
+      "time": "18:00",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 3.7487500000000002,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.3130099642413895,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 84.23872538788073,
+      "reference_soc": 56.112276539100904,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_BATTERY_DISCHARGE",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 25.66697668778021,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_OFF_NO_DEMAND"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 30.431353649226182,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.1267599642413895,
+          "cooling_kw": 3.6056318855724467,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 30.66592850823092,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 73,
+      "time": "18:15",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 3.7487500000000002,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.2893065218777524,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 78.47745077576147,
+      "reference_soc": 48.206582388679955,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_BATTERY_DISCHARGE",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 25.944330611048464,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_OFF_NO_DEMAND"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 30.225136351589242,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.1030565218777526,
+          "cooling_kw": 3.5297808700088082,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 30.453919536689213,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 74,
+      "time": "18:30",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 2.9987500000000002,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 72.42488757261292,
+      "reference_soc": 41.40372091887878,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_BATTERY_DISCHARGE",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 26.0,
+          "electrical_kw": 0.8605362484888585,
+          "cooling_kw": 2.753715995164347,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 30.037346511504552,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.1452544221406997,
+          "cooling_kw": 3.6648141508502396,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 30.260481019637965,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 75,
+      "time": "18:45",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 2.9987500000000002,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 66.03500856119192,
+      "reference_soc": 34.80796445562389,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_BATTERY_DISCHARGE",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 26.0,
+          "electrical_kw": 0.9885385978794503,
+          "cooling_kw": 3.163323513214241,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 29.829355915222607,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.0666635978794543,
+          "cooling_kw": 3.413323513214254,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 30.046981212720688,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 76,
+      "time": "19:00",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 2.9987500000000002,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 59.72628316934647,
+      "reference_soc": 28.293361611944555,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_BATTERY_DISCHARGE",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 26.0,
+          "electrical_kw": 0.9577429644923848,
+          "cooling_kw": 3.0647774863756316,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 29.616768184772525,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.0358679644923887,
+          "cooling_kw": 3.314777486375644,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 29.829020294530515,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 77,
+      "time": "19:15",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 2.9987500000000002,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 0.0,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 53.46203934420559,
+      "reference_soc": 21.823240334969825,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_BATTERY_DISCHARGE",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 26.0,
+          "electrical_kw": 0.9408633967308851,
+          "cooling_kw": 3.0107628695388327,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 29.404094761523123,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 1.0189883967308757,
+          "cooling_kw": 3.2607628695388025,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 29.61110634801902,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 78,
+      "time": "19:30",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 2.9987500000000002,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 1.6945098903592315,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 47.379250818388485,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_BATTERY_DISCHARGE",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 26.0,
+          "electrical_kw": 0.8720059520063996,
+          "cooling_kw": 2.790419046420479,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 29.17491103029576,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.9501309520063902,
+          "cooling_kw": 3.040419046420449,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 29.376811482509922,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 79,
+      "time": "19:45",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 2.9987500000000002,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 2.3534172769965505,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 41.38332920347196,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_BATTERY_DISCHARGE",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 26.0,
+          "electrical_kw": 0.8390422769965463,
+          "cooling_kw": 2.6849352863889484,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 28.940968252295036,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.9171672769965503,
+          "cooling_kw": 2.9349352863889613,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 29.13788376458251,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 80,
+      "time": "20:00",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 2.9987500000000002,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 2.3151479481838906,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 35.488256124867036,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_BATTERY_DISCHARGE",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 26.0,
+          "electrical_kw": 0.8007729481838863,
+          "cooling_kw": 2.5624734341884365,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 28.70070716644747,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.8788979481838904,
+          "cooling_kw": 2.8124734341884494,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 28.89276081741358,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 81,
+      "time": "20:15",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 2.9987500000000002,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 2.3221264879714063,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 29.574792979203227,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_BATTERY_DISCHARGE",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 26.0,
+          "electrical_kw": 0.8077514879714024,
+          "cooling_kw": 2.584804761508488,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 28.46858359768987,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.8858764879714065,
+          "cooling_kw": 2.834804761508501,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 28.655895427118352,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 82,
+      "time": "20:30",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 2.9987500000000002,
+      "old_grid_kw": 0.0,
+      "reference_grid_kw": 2.2775229596072446,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 23.778870451298282,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_BATTERY_DISCHARGE",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 26.0,
+          "electrical_kw": 0.763147959607254,
+          "cooling_kw": 2.442073470743213,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 28.228094987763978,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.8412729596072445,
+          "cooling_kw": 2.6920734707431824,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 28.41078207164574,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 83,
+      "time": "20:45",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 1.5769803117665744,
+      "old_grid_kw": 0.7496121904010793,
+      "reference_grid_kw": 2.2617177034583986,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 20.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_BATTERY_DISCHARGE",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 26.0,
+          "electrical_kw": 0.7473427034583944,
+          "cooling_kw": 2.3914966510668623,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 27.988549078264796,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.8254677034583985,
+          "cooling_kw": 2.641496651066875,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 28.166725601974232,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 84,
+      "time": "21:00",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 1.1309353870575103,
+      "old_grid_kw": 2.146560387057506,
+      "reference_grid_kw": 2.22468538705751,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 20.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 26.0,
+          "electrical_kw": 0.7103103870575063,
+          "cooling_kw": 2.27299323858402,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 27.743214139627828,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.7884353870575103,
+          "cooling_kw": 2.522993238584033,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 27.91699146929239,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 85,
+      "time": "21:15",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 1.1178028216415332,
+      "old_grid_kw": 2.133427821641529,
+      "reference_grid_kw": 2.211552821641533,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 20.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 26.0,
+          "electrical_kw": 0.6971778216415293,
+          "cooling_kw": 2.230969029252894,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 27.49978621650703,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.7753028216415333,
+          "cooling_kw": 2.4809690292529067,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 27.669272968614692,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 86,
+      "time": "21:30",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 1.114196121197803,
+      "old_grid_kw": 2.1298211211978124,
+      "reference_grid_kw": 2.207946121197803,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 20.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 26.0,
+          "electrical_kw": 0.6935711211978124,
+          "cooling_kw": 2.2194275878329996,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 27.261228713406933,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.771696121197803,
+          "cooling_kw": 2.4694275878329695,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 27.426530822695028,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 87,
+      "time": "21:45",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 1.06784609428473,
+      "old_grid_kw": 2.083471094284726,
+      "reference_grid_kw": 2.16159609428473,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 20.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "PEAK_SETPOINT_RELAX",
+        "COMFORT_OVERRIDE",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 26.0,
+          "indoor_temperature_c": 26.0,
+          "electrical_kw": 0.6472210942847263,
+          "cooling_kw": 2.0711075017111242,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 27.0,
+          "indoor_temperature_c": 27.01391307214742,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.7253460942847302,
+          "cooling_kw": 2.3211075017111367,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 27.17513385781529,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 88,
+      "time": "22:00",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 2.1764272350671865,
+      "old_grid_kw": 4.1865,
+      "reference_grid_kw": 2.1764272350671865,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 20.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.44890773936775,
+          "electrical_kw": 2.65625,
+          "cooling_kw": 8.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 26.776719237218728,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.6461772350671863,
+          "cooling_kw": 2.067767152214996,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 26.933959467505595,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 89,
+      "time": "22:15",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 2.1863972484355862,
+      "old_grid_kw": 3.852326699064076,
+      "reference_grid_kw": 2.1863972484355862,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 20.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 2.322076699064076,
+          "cooling_kw": 7.430645437005044,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 26.548532593432213,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.6561472484355863,
+          "cooling_kw": 2.099671194993876,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 26.70189054860061,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 90,
+      "time": "22:30",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 2.1897320679455516,
+      "old_grid_kw": 2.1897320679455516,
+      "reference_grid_kw": 2.1897320679455516,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.0,
+      "reference_charge_kw": 0.0,
+      "old_soc": 20.0,
+      "reference_soc": 20.0,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.6594820679455518,
+          "cooling_kw": 2.110342617425766,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 26.32703381138925,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.6594820679455518,
+          "cooling_kw": 2.110342617425766,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 26.47660534515338,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 91,
+      "time": "22:45",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 2.0871761281933887,
+      "old_grid_kw": 2.736286811030609,
+      "reference_grid_kw": 2.736286811030609,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 0.6491106828372205,
+      "reference_charge_kw": 0.6491106828372205,
+      "old_soc": 21.53950115848459,
+      "reference_soc": 21.53950115848459,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "GRID_CHARGE_CHEAP",
+        "TERMINAL_SOC_RESTORATION",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.5569261281933885,
+          "cooling_kw": 1.7821636102188434,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 26.07859277952697,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.0,
+          "electrical_kw": 0.5569261281933885,
+          "cooling_kw": 1.7821636102188434,
+          "reason_code": "AC_SETPOINT_CONTROL"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 26.22447137896441,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 92,
+      "time": "23:00",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 1.24025,
+      "old_grid_kw": 4.24025,
+      "reference_grid_kw": 4.24025,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 2.9999999999999996,
+      "reference_charge_kw": 2.9999999999999996,
+      "old_soc": 28.654625893863443,
+      "reference_soc": 28.654625893863443,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "GRID_CHARGE_CHEAP",
+        "TERMINAL_SOC_RESTORATION",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.085017874119515,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.830233251748474,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.085017874119515,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.972510095732616,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 93,
+      "time": "23:15",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 1.24025,
+      "old_grid_kw": 4.24025,
+      "reference_grid_kw": 4.24025,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 2.9999999999999996,
+      "reference_charge_kw": 2.9999999999999996,
+      "old_soc": 35.769750629242296,
+      "reference_soc": 35.769750629242296,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "GRID_CHARGE_CHEAP",
+        "TERMINAL_SOC_RESTORATION",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.178492457268597,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.600231853002285,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.178492457268597,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.73899586919213,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 94,
+      "time": "23:30",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 1.24025,
+      "old_grid_kw": 4.24025,
+      "reference_grid_kw": 4.24025,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 2.9999999999999996,
+      "reference_charge_kw": 2.9999999999999996,
+      "old_soc": 42.88487536462115,
+      "reference_soc": 42.88487536462115,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "GRID_CHARGE_CHEAP",
+        "TERMINAL_SOC_RESTORATION",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.252183991744825,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.35452666393088,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.252183991744825,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.489864584353697,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    },
+    {
+      "index": 95,
+      "time": "23:45",
+      "solar_kw": 0.0,
+      "forecast_load_kw": 1.24025,
+      "old_grid_kw": 4.24025,
+      "reference_grid_kw": 4.24025,
+      "old_solar_load_kw": 0.0,
+      "reference_solar_load_kw": 0.0,
+      "old_charge_kw": 2.9999999999999996,
+      "reference_charge_kw": 2.9999999999999996,
+      "old_soc": 50.0000001,
+      "reference_soc": 50.0000001,
+      "old_curtailed_kw": 0.0,
+      "reference_curtailed_kw": 0.0,
+      "old_actions": [
+        "RULE_OCCUPIED_CONTROL",
+        "GRID_CHARGE_CHEAP",
+        "TERMINAL_SOC_RESTORATION",
+        "AC_CAPACITY_LIMIT"
+      ],
+      "old_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.31713513872141,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.106240688000817,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ],
+      "reference_zones": [
+        {
+          "zone_id": "living",
+          "setpoint_c": null,
+          "indoor_temperature_c": 25.31713513872141,
+          "electrical_kw": 0.0,
+          "cooling_kw": 0.0,
+          "reason_code": "AC_DISABLED"
+        },
+        {
+          "zone_id": "bedroom",
+          "setpoint_c": 25.0,
+          "indoor_temperature_c": 25.23823710326249,
+          "electrical_kw": 1.09375,
+          "cooling_kw": 3.5,
+          "reason_code": "AC_CAPACITY_LIMIT"
+        }
+      ]
+    }
+  ]
+}

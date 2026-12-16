@@ -1,0 +1,967 @@
+{
+  "source_commit": "0e651e4",
+  "seed": 42,
+  "date": "2026-06-15",
+  "rows": [
+    {
+      "mode": "cost_saver",
+      "site_id": "household",
+      "configuration": "Grid only",
+      "original_cost": 1286.5305727391838,
+      "reference_cost": 1732.0212526795235,
+      "rules_cost": 1570.3653153277758
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "household",
+      "configuration": "Solar only",
+      "original_cost": 1097.8685638706133,
+      "reference_cost": 1115.6344114562205,
+      "rules_cost": 1223.3464566987468
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "household",
+      "configuration": "Battery only",
+      "original_cost": 1292.1201734919125,
+      "reference_cost": 1743.0892248590453,
+      "rules_cost": 1400.0175508747523
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "household",
+      "configuration": "Solar + battery",
+      "original_cost": 662.2298709538559,
+      "reference_cost": 701.6581691231044,
+      "rules_cost": 859.6845261483156
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "apartment",
+      "configuration": "Grid only",
+      "original_cost": 1121.8928723182848,
+      "reference_cost": 1182.9496689465175,
+      "rules_cost": 1025.2135214828377
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "apartment",
+      "configuration": "Solar only",
+      "original_cost": 1009.9642968076787,
+      "reference_cost": 818.3405667191413,
+      "rules_cost": 842.4971612624797
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "apartment",
+      "configuration": "Battery only",
+      "original_cost": 1127.426858592512,
+      "reference_cost": 1188.4836552207446,
+      "rules_cost": 941.3544901929583
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "apartment",
+      "configuration": "Solar + battery",
+      "original_cost": 808.8406255887721,
+      "reference_cost": 758.1729445151472,
+      "rules_cost": 672.7295868713595
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "school",
+      "configuration": "Grid only",
+      "original_cost": 2715.7890350989787,
+      "reference_cost": 2715.7890350989787,
+      "rules_cost": 2715.7890350989787
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "school",
+      "configuration": "Solar only",
+      "original_cost": 647.8506220893285,
+      "reference_cost": 647.8506220893285,
+      "rules_cost": 647.8506220893285
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "school",
+      "configuration": "Battery only",
+      "original_cost": 2699.0939812060583,
+      "reference_cost": 2699.0939812060583,
+      "rules_cost": 2651.840170730347
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "school",
+      "configuration": "Solar + battery",
+      "original_cost": 143.1013776059517,
+      "reference_cost": 143.1013776059517,
+      "rules_cost": 158.9113776059518
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "clinic",
+      "configuration": "Grid only",
+      "original_cost": 3178.6788947245964,
+      "reference_cost": 3178.6788947245964,
+      "rules_cost": 2719.663452407004
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "clinic",
+      "configuration": "Solar only",
+      "original_cost": 1546.046755599343,
+      "reference_cost": 1546.046755599343,
+      "rules_cost": 1087.0313132817512
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "clinic",
+      "configuration": "Battery only",
+      "original_cost": 3166.5401043971387,
+      "reference_cost": 3166.5401043971387,
+      "rules_cost": 2636.9060901535036
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "clinic",
+      "configuration": "Solar + battery",
+      "original_cost": 1427.8776885531747,
+      "reference_cost": 1427.8776885531747,
+      "rules_cost": 912.868889357759
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "small_office",
+      "configuration": "Grid only",
+      "original_cost": 2164.674511161118,
+      "reference_cost": 2204.445157532163,
+      "rules_cost": 2037.227363060894
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "small_office",
+      "configuration": "Solar only",
+      "original_cost": 990.0309795769524,
+      "reference_cost": 921.9509611301097,
+      "rules_cost": 864.3697028458791
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "small_office",
+      "configuration": "Battery only",
+      "original_cost": 2163.9319843991243,
+      "reference_cost": 2215.5131297116845,
+      "rules_cost": 1990.1480165411358
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "small_office",
+      "configuration": "Solar + battery",
+      "original_cost": 864.9182297921285,
+      "reference_cost": 905.7143086229001,
+      "rules_cost": 697.0445186822993
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "community_hall",
+      "configuration": "Grid only",
+      "original_cost": 2532.17383554719,
+      "reference_cost": 2613.6735706974077,
+      "rules_cost": 2144.2983889436264
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "community_hall",
+      "configuration": "Solar only",
+      "original_cost": 1896.0732956444792,
+      "reference_cost": 1247.8423243511609,
+      "rules_cost": 1348.6775014429436
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "community_hall",
+      "configuration": "Battery only",
+      "original_cost": 2546.548764212646,
+      "reference_cost": 2630.2755287822242,
+      "rules_cost": 1887.0701276807579
+    },
+    {
+      "mode": "cost_saver",
+      "site_id": "community_hall",
+      "configuration": "Solar + battery",
+      "original_cost": 1139.8440200458786,
+      "reference_cost": 590.6358405341241,
+      "rules_cost": 720.5513779198611
+    },
+    {
+      "mode": "balanced",
+      "site_id": "household",
+      "configuration": "Grid only",
+      "original_cost": 1286.5305727391838,
+      "reference_cost": 1732.0212526795235,
+      "rules_cost": 1616.997964385782
+    },
+    {
+      "mode": "balanced",
+      "site_id": "household",
+      "configuration": "Solar only",
+      "original_cost": 1097.8685638706133,
+      "reference_cost": 1115.6344114562205,
+      "rules_cost": 1270.7282267011017
+    },
+    {
+      "mode": "balanced",
+      "site_id": "household",
+      "configuration": "Battery only",
+      "original_cost": 1292.1201734919125,
+      "reference_cost": 1743.0892248590453,
+      "rules_cost": 1449.1337252585108
+    },
+    {
+      "mode": "balanced",
+      "site_id": "household",
+      "configuration": "Solar + battery",
+      "original_cost": 662.2298709538559,
+      "reference_cost": 701.6581691231044,
+      "rules_cost": 907.0662961506704
+    },
+    {
+      "mode": "balanced",
+      "site_id": "apartment",
+      "configuration": "Grid only",
+      "original_cost": 1121.8928723182848,
+      "reference_cost": 1182.9496689465175,
+      "rules_cost": 1073.798849678452
+    },
+    {
+      "mode": "balanced",
+      "site_id": "apartment",
+      "configuration": "Solar only",
+      "original_cost": 1009.9642968076787,
+      "reference_cost": 818.3405667191413,
+      "rules_cost": 891.0824894580941
+    },
+    {
+      "mode": "balanced",
+      "site_id": "apartment",
+      "configuration": "Battery only",
+      "original_cost": 1127.426858592512,
+      "reference_cost": 1188.4836552207446,
+      "rules_cost": 990.6900426372291
+    },
+    {
+      "mode": "balanced",
+      "site_id": "apartment",
+      "configuration": "Solar + battery",
+      "original_cost": 808.8406255887721,
+      "reference_cost": 758.1729445151472,
+      "rules_cost": 740.5117589999459
+    },
+    {
+      "mode": "balanced",
+      "site_id": "school",
+      "configuration": "Grid only",
+      "original_cost": 2715.7890350989787,
+      "reference_cost": 2715.7890350989787,
+      "rules_cost": 2715.7890350989787
+    },
+    {
+      "mode": "balanced",
+      "site_id": "school",
+      "configuration": "Solar only",
+      "original_cost": 647.8506220893285,
+      "reference_cost": 647.8506220893285,
+      "rules_cost": 647.8506220893285
+    },
+    {
+      "mode": "balanced",
+      "site_id": "school",
+      "configuration": "Battery only",
+      "original_cost": 2699.0939812060583,
+      "reference_cost": 2699.0939812060583,
+      "rules_cost": 2646.5769255167893
+    },
+    {
+      "mode": "balanced",
+      "site_id": "school",
+      "configuration": "Solar + battery",
+      "original_cost": 143.1013776059517,
+      "reference_cost": 143.1013776059517,
+      "rules_cost": 158.9113776059518
+    },
+    {
+      "mode": "balanced",
+      "site_id": "clinic",
+      "configuration": "Grid only",
+      "original_cost": 3178.6788947245964,
+      "reference_cost": 3178.6788947245964,
+      "rules_cost": 2929.216576086685
+    },
+    {
+      "mode": "balanced",
+      "site_id": "clinic",
+      "configuration": "Solar only",
+      "original_cost": 1546.046755599343,
+      "reference_cost": 1546.046755599343,
+      "rules_cost": 1296.5844369614322
+    },
+    {
+      "mode": "balanced",
+      "site_id": "clinic",
+      "configuration": "Battery only",
+      "original_cost": 3166.5401043971387,
+      "reference_cost": 3166.5401043971387,
+      "rules_cost": 2767.813739798778
+    },
+    {
+      "mode": "balanced",
+      "site_id": "clinic",
+      "configuration": "Solar + battery",
+      "original_cost": 1427.8776885531747,
+      "reference_cost": 1427.8776885531747,
+      "rules_cost": 1043.550497336367
+    },
+    {
+      "mode": "balanced",
+      "site_id": "small_office",
+      "configuration": "Grid only",
+      "original_cost": 2164.674511161118,
+      "reference_cost": 2204.445157532163,
+      "rules_cost": 2099.3751296520013
+    },
+    {
+      "mode": "balanced",
+      "site_id": "small_office",
+      "configuration": "Solar only",
+      "original_cost": 990.0309795769524,
+      "reference_cost": 921.9509611301097,
+      "rules_cost": 926.5174694369862
+    },
+    {
+      "mode": "balanced",
+      "site_id": "small_office",
+      "configuration": "Battery only",
+      "original_cost": 2163.9319843991243,
+      "reference_cost": 2215.5131297116845,
+      "rules_cost": 2031.7883742461638
+    },
+    {
+      "mode": "balanced",
+      "site_id": "small_office",
+      "configuration": "Solar + battery",
+      "original_cost": 864.9182297921285,
+      "reference_cost": 905.7143086229001,
+      "rules_cost": 732.9532067760832
+    },
+    {
+      "mode": "balanced",
+      "site_id": "community_hall",
+      "configuration": "Grid only",
+      "original_cost": 2532.17383554719,
+      "reference_cost": 2613.6735706974077,
+      "rules_cost": 2327.4466768918105
+    },
+    {
+      "mode": "balanced",
+      "site_id": "community_hall",
+      "configuration": "Solar only",
+      "original_cost": 1896.0732956444792,
+      "reference_cost": 1247.8423243511609,
+      "rules_cost": 1320.5899769239113
+    },
+    {
+      "mode": "balanced",
+      "site_id": "community_hall",
+      "configuration": "Battery only",
+      "original_cost": 2546.548764212646,
+      "reference_cost": 2630.2755287822242,
+      "rules_cost": 2075.7013598675703
+    },
+    {
+      "mode": "balanced",
+      "site_id": "community_hall",
+      "configuration": "Solar + battery",
+      "original_cost": 1139.8440200458786,
+      "reference_cost": 590.6358405341241,
+      "rules_cost": 715.5722643230876
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "household",
+      "configuration": "Grid only",
+      "original_cost": 1286.5305727391838,
+      "reference_cost": 1732.0212526795235,
+      "rules_cost": 1731.9361318940385
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "household",
+      "configuration": "Solar only",
+      "original_cost": 1097.8685638706133,
+      "reference_cost": 1115.6344114562205,
+      "rules_cost": 1379.682703017449
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "household",
+      "configuration": "Battery only",
+      "original_cost": 1292.1201734919125,
+      "reference_cost": 1743.0892248590453,
+      "rules_cost": 1543.6987600462305
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "household",
+      "configuration": "Solar + battery",
+      "original_cost": 662.2298709538559,
+      "reference_cost": 701.6581691231044,
+      "rules_cost": 1117.658852432379
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "apartment",
+      "configuration": "Grid only",
+      "original_cost": 1121.8928723182848,
+      "reference_cost": 1182.9496689465175,
+      "rules_cost": 1177.3996547180166
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "apartment",
+      "configuration": "Solar only",
+      "original_cost": 1009.9642968076787,
+      "reference_cost": 818.3405667191413,
+      "rules_cost": 1005.3177143032269
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "apartment",
+      "configuration": "Battery only",
+      "original_cost": 1127.426858592512,
+      "reference_cost": 1188.4836552207446,
+      "rules_cost": 1083.848940604702
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "apartment",
+      "configuration": "Solar + battery",
+      "original_cost": 808.8406255887721,
+      "reference_cost": 758.1729445151472,
+      "rules_cost": 874.8737608212812
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "school",
+      "configuration": "Grid only",
+      "original_cost": 2715.7890350989787,
+      "reference_cost": 2715.7890350989787,
+      "rules_cost": 2850.4569354678097
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "school",
+      "configuration": "Solar only",
+      "original_cost": 647.8506220893285,
+      "reference_cost": 647.8506220893285,
+      "rules_cost": 772.245084958159
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "school",
+      "configuration": "Battery only",
+      "original_cost": 2699.0939812060583,
+      "reference_cost": 2699.0939812060583,
+      "rules_cost": 2774.3340205652835
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "school",
+      "configuration": "Solar + battery",
+      "original_cost": 143.1013776059517,
+      "reference_cost": 143.1013776059517,
+      "rules_cost": 259.11155890559905
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "clinic",
+      "configuration": "Grid only",
+      "original_cost": 3178.6788947245964,
+      "reference_cost": 3178.6788947245964,
+      "rules_cost": 3319.8454411151292
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "clinic",
+      "configuration": "Solar only",
+      "original_cost": 1546.046755599343,
+      "reference_cost": 1546.046755599343,
+      "rules_cost": 1676.2147742788543
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "clinic",
+      "configuration": "Battery only",
+      "original_cost": 3166.5401043971387,
+      "reference_cost": 3166.5401043971387,
+      "rules_cost": 3066.080141582755
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "clinic",
+      "configuration": "Solar + battery",
+      "original_cost": 1427.8776885531747,
+      "reference_cost": 1427.8776885531747,
+      "rules_cost": 1337.4177347606728
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "small_office",
+      "configuration": "Grid only",
+      "original_cost": 2164.674511161118,
+      "reference_cost": 2204.445157532163,
+      "rules_cost": 2247.873225415224
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "small_office",
+      "configuration": "Solar only",
+      "original_cost": 990.0309795769524,
+      "reference_cost": 921.9509611301097,
+      "rules_cost": 1073.613880060201
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "small_office",
+      "configuration": "Battery only",
+      "original_cost": 2163.9319843991243,
+      "reference_cost": 2215.5131297116845,
+      "rules_cost": 2148.6696141488
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "small_office",
+      "configuration": "Solar + battery",
+      "original_cost": 864.9182297921285,
+      "reference_cost": 905.7143086229001,
+      "rules_cost": 886.4968296470972
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "community_hall",
+      "configuration": "Grid only",
+      "original_cost": 2532.17383554719,
+      "reference_cost": 2613.6735706974077,
+      "rules_cost": 2623.9931236378497
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "community_hall",
+      "configuration": "Solar only",
+      "original_cost": 1896.0732956444792,
+      "reference_cost": 1247.8423243511609,
+      "rules_cost": 1472.158157992755
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "community_hall",
+      "configuration": "Battery only",
+      "original_cost": 2546.548764212646,
+      "reference_cost": 2630.2755287822242,
+      "rules_cost": 2343.340981297906
+    },
+    {
+      "mode": "comfort_first",
+      "site_id": "community_hall",
+      "configuration": "Solar + battery",
+      "original_cost": 1139.8440200458786,
+      "reference_cost": 590.6358405341241,
+      "rules_cost": 1080.826297546918
+    },
+    {
+      "mode": "eco",
+      "site_id": "household",
+      "configuration": "Grid only",
+      "original_cost": 1286.5305727391838,
+      "reference_cost": 1732.0212526795235,
+      "rules_cost": 1588.0318559837074
+    },
+    {
+      "mode": "eco",
+      "site_id": "household",
+      "configuration": "Solar only",
+      "original_cost": 1097.8685638706133,
+      "reference_cost": 1115.6344114562205,
+      "rules_cost": 1217.1527432990267
+    },
+    {
+      "mode": "eco",
+      "site_id": "household",
+      "configuration": "Battery only",
+      "original_cost": 1292.1201734919125,
+      "reference_cost": 1743.0892248590453,
+      "rules_cost": 1514.924129949794
+    },
+    {
+      "mode": "eco",
+      "site_id": "household",
+      "configuration": "Solar + battery",
+      "original_cost": 662.2298709538559,
+      "reference_cost": 701.6581691231044,
+      "rules_cost": 834.5171467875851
+    },
+    {
+      "mode": "eco",
+      "site_id": "apartment",
+      "configuration": "Grid only",
+      "original_cost": 1121.8928723182848,
+      "reference_cost": 1182.9496689465175,
+      "rules_cost": 1049.7285355004626
+    },
+    {
+      "mode": "eco",
+      "site_id": "apartment",
+      "configuration": "Solar only",
+      "original_cost": 1009.9642968076787,
+      "reference_cost": 818.3405667191413,
+      "rules_cost": 867.0121752801047
+    },
+    {
+      "mode": "eco",
+      "site_id": "apartment",
+      "configuration": "Battery only",
+      "original_cost": 1127.426858592512,
+      "reference_cost": 1188.4836552207446,
+      "rules_cost": 1014.115007088169
+    },
+    {
+      "mode": "eco",
+      "site_id": "apartment",
+      "configuration": "Solar + battery",
+      "original_cost": 808.8406255887721,
+      "reference_cost": 758.1729445151472,
+      "rules_cost": 677.2376109346027
+    },
+    {
+      "mode": "eco",
+      "site_id": "school",
+      "configuration": "Grid only",
+      "original_cost": 2715.7890350989787,
+      "reference_cost": 2715.7890350989787,
+      "rules_cost": 2715.7890350989787
+    },
+    {
+      "mode": "eco",
+      "site_id": "school",
+      "configuration": "Solar only",
+      "original_cost": 647.8506220893285,
+      "reference_cost": 647.8506220893285,
+      "rules_cost": 647.8506220893285
+    },
+    {
+      "mode": "eco",
+      "site_id": "school",
+      "configuration": "Battery only",
+      "original_cost": 2699.0939812060583,
+      "reference_cost": 2699.0939812060583,
+      "rules_cost": 2653.4877312060585
+    },
+    {
+      "mode": "eco",
+      "site_id": "school",
+      "configuration": "Solar + battery",
+      "original_cost": 143.1013776059517,
+      "reference_cost": 143.1013776059517,
+      "rules_cost": 158.9113776059518
+    },
+    {
+      "mode": "eco",
+      "site_id": "clinic",
+      "configuration": "Grid only",
+      "original_cost": 3178.6788947245964,
+      "reference_cost": 3178.6788947245964,
+      "rules_cost": 2802.99159133194
+    },
+    {
+      "mode": "eco",
+      "site_id": "clinic",
+      "configuration": "Solar only",
+      "original_cost": 1546.046755599343,
+      "reference_cost": 1546.046755599343,
+      "rules_cost": 1170.359452206687
+    },
+    {
+      "mode": "eco",
+      "site_id": "clinic",
+      "configuration": "Battery only",
+      "original_cost": 3166.5401043971387,
+      "reference_cost": 3166.5401043971387,
+      "rules_cost": 2691.97338751327
+    },
+    {
+      "mode": "eco",
+      "site_id": "clinic",
+      "configuration": "Solar + battery",
+      "original_cost": 1427.8776885531747,
+      "reference_cost": 1427.8776885531747,
+      "rules_cost": 960.4084221992194
+    },
+    {
+      "mode": "eco",
+      "site_id": "small_office",
+      "configuration": "Grid only",
+      "original_cost": 2164.674511161118,
+      "reference_cost": 2204.445157532163,
+      "rules_cost": 2063.7910174511603
+    },
+    {
+      "mode": "eco",
+      "site_id": "small_office",
+      "configuration": "Solar only",
+      "original_cost": 990.0309795769524,
+      "reference_cost": 921.9509611301097,
+      "rules_cost": 890.9333572361455
+    },
+    {
+      "mode": "eco",
+      "site_id": "small_office",
+      "configuration": "Battery only",
+      "original_cost": 2163.9319843991243,
+      "reference_cost": 2215.5131297116845,
+      "rules_cost": 2004.1961396195738
+    },
+    {
+      "mode": "eco",
+      "site_id": "small_office",
+      "configuration": "Solar + battery",
+      "original_cost": 864.9182297921285,
+      "reference_cost": 905.7143086229001,
+      "rules_cost": 712.9373033602366
+    },
+    {
+      "mode": "eco",
+      "site_id": "community_hall",
+      "configuration": "Grid only",
+      "original_cost": 2532.17383554719,
+      "reference_cost": 2613.6735706974077,
+      "rules_cost": 2226.0914661948314
+    },
+    {
+      "mode": "eco",
+      "site_id": "community_hall",
+      "configuration": "Solar only",
+      "original_cost": 1896.0732956444792,
+      "reference_cost": 1247.8423243511609,
+      "rules_cost": 1004.9832611443228
+    },
+    {
+      "mode": "eco",
+      "site_id": "community_hall",
+      "configuration": "Battery only",
+      "original_cost": 2546.548764212646,
+      "reference_cost": 2630.2755287822242,
+      "rules_cost": 2114.7232623761615
+    },
+    {
+      "mode": "eco",
+      "site_id": "community_hall",
+      "configuration": "Solar + battery",
+      "original_cost": 1139.8440200458786,
+      "reference_cost": 590.6358405341241,
+      "rules_cost": 516.1804001351478
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "household",
+      "configuration": "Grid only",
+      "original_cost": 1286.5305727391838,
+      "reference_cost": 1732.0212526795235,
+      "rules_cost": 1640.8841516275797
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "household",
+      "configuration": "Solar only",
+      "original_cost": 1097.8685638706133,
+      "reference_cost": 1115.6344114562205,
+      "rules_cost": 1293.8652929985508
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "household",
+      "configuration": "Battery only",
+      "original_cost": 1292.1201734919125,
+      "reference_cost": 1743.0892248590453,
+      "rules_cost": 1557.7625459675342
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "household",
+      "configuration": "Solar + battery",
+      "original_cost": 662.2298709538559,
+      "reference_cost": 701.6581691231044,
+      "rules_cost": 1173.8504479698743
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "apartment",
+      "configuration": "Grid only",
+      "original_cost": 1121.8928723182848,
+      "reference_cost": 1182.9496689465175,
+      "rules_cost": 1098.2962887832919
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "apartment",
+      "configuration": "Solar only",
+      "original_cost": 1009.9642968076787,
+      "reference_cost": 818.3405667191413,
+      "rules_cost": 915.579928562934
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "apartment",
+      "configuration": "Battery only",
+      "original_cost": 1127.426858592512,
+      "reference_cost": 1188.4836552207446,
+      "rules_cost": 1057.675820373466
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "apartment",
+      "configuration": "Solar + battery",
+      "original_cost": 808.8406255887721,
+      "reference_cost": 758.1729445151472,
+      "rules_cost": 856.5128404687925
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "school",
+      "configuration": "Grid only",
+      "original_cost": 2715.7890350989787,
+      "reference_cost": 2715.7890350989787,
+      "rules_cost": 2715.7890350989787
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "school",
+      "configuration": "Solar only",
+      "original_cost": 647.8506220893285,
+      "reference_cost": 647.8506220893285,
+      "rules_cost": 647.8506220893285
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "school",
+      "configuration": "Battery only",
+      "original_cost": 2699.0939812060583,
+      "reference_cost": 2699.0939812060583,
+      "rules_cost": 2682.876697332032
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "school",
+      "configuration": "Solar + battery",
+      "original_cost": 143.1013776059517,
+      "reference_cost": 143.1013776059517,
+      "rules_cost": 279.1571204625669
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "clinic",
+      "configuration": "Grid only",
+      "original_cost": 3178.6788947245964,
+      "reference_cost": 3178.6788947245964,
+      "rules_cost": 3053.5929816834123
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "clinic",
+      "configuration": "Solar only",
+      "original_cost": 1546.046755599343,
+      "reference_cost": 1546.046755599343,
+      "rules_cost": 1420.9608425581591
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "clinic",
+      "configuration": "Battery only",
+      "original_cost": 3166.5401043971387,
+      "reference_cost": 3166.5401043971387,
+      "rules_cost": 2927.5539586100103
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "clinic",
+      "configuration": "Solar + battery",
+      "original_cost": 1427.8776885531747,
+      "reference_cost": 1427.8776885531747,
+      "rules_cost": 1239.5819604318103
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "small_office",
+      "configuration": "Grid only",
+      "original_cost": 2164.674511161118,
+      "reference_cost": 2204.445157532163,
+      "rules_cost": 2133.230543800185
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "small_office",
+      "configuration": "Solar only",
+      "original_cost": 990.0309795769524,
+      "reference_cost": 921.9509611301097,
+      "rules_cost": 960.37288358517
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "small_office",
+      "configuration": "Battery only",
+      "original_cost": 2163.9319843991243,
+      "reference_cost": 2215.5131297116845,
+      "rules_cost": 2060.498450762467
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "small_office",
+      "configuration": "Solar + battery",
+      "original_cost": 864.9182297921285,
+      "reference_cost": 905.7143086229001,
+      "rules_cost": 850.7475511788214
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "community_hall",
+      "configuration": "Grid only",
+      "original_cost": 2532.17383554719,
+      "reference_cost": 2613.6735706974077,
+      "rules_cost": 2426.576492981136
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "community_hall",
+      "configuration": "Solar only",
+      "original_cost": 1896.0732956444792,
+      "reference_cost": 1247.8423243511609,
+      "rules_cost": 1632.3361199623798
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "community_hall",
+      "configuration": "Battery only",
+      "original_cost": 2546.548764212646,
+      "reference_cost": 2630.2755287822242,
+      "rules_cost": 2300.187469907735
+    },
+    {
+      "mode": "outage_ready",
+      "site_id": "community_hall",
+      "configuration": "Solar + battery",
+      "original_cost": 1139.8440200458786,
+      "reference_cost": 590.6358405341241,
+      "rules_cost": 1450.6072378360311
+    }
+  ]
+}

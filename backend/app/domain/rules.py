@@ -27,6 +27,9 @@ class RuleParameters(DomainModel):
     grid_reserve_fraction: Fraction
     fan_peak_duty: Annotated[float, Field(ge=0.25, le=1, strict=True)]
     allow_grid_arbitrage: StrictBool = True
+    solar_aware_precooling: StrictBool = True
+    solar_recharge_aware_reserve: StrictBool = True
+    solar_cold_retention: Annotated[float, Field(gt=0, lt=1, strict=True)] = 0.5
     night_window: TimeWindow = Field(
         default_factory=lambda: TimeWindow(start_minute=1320, end_minute=360)
     )
@@ -43,3 +46,11 @@ class RuleRunMetadata(DomainModel):
     arbitrage_enabled_comparison_cost: float | None = None
     arbitrage_disabled_comparison_cost: float | None = None
     arbitrage_rejected: StrictBool = False
+    effective_solar_aware_precooling: StrictBool = False
+    solar_enabled_comparison_cost: float | None = None
+    solar_disabled_comparison_cost: float | None = None
+    solar_precooling_rejected: StrictBool = False
+    effective_solar_recharge_aware_reserve: StrictBool = False
+    solar_policy_enabled_comparison_cost: float | None = None
+    solar_policy_disabled_comparison_cost: float | None = None
+    solar_policy_rejected: StrictBool = False

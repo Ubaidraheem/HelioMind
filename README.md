@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M5b — fair cost comparison.** Original occupancy-only baseline O, separate fixed-pre-start reference C and five rule modes R share M4b inputs, physical models, appliance jobs and accounting. Gross bills remain visible; every strategy receives the same explicit value for surplus terminal SOC. Reports show savings against both O and comfort-matched C. Optional arbitrage has a generic marginal-profit/comfort check. Rules still lose to C in 40 of 120 reference cases, all reported honestly. The health API and React connection page remain available; simulation API routes, optimizer and dashboards belong to later modules. All figures are simulated.
+**Current release: M5c — solar-aware pre-cooling.** Five rule modes share the baseline's physical models, deterministic appliance jobs and fair inventory accounting. Solar preparation now uses each zone's thermal retention and upcoming occupancy; peak storage holds account for forecast recharge. General marginal checks reject optional thermal/storage changes that raise forecast cost or worsen comfort. All 36 required solar cases meet the 2% comfort-matched cost ceiling at 100% comfort; all 86 prior winning cases remain within 1%. The 16 remaining comfort-reference losses belong to Comfort First and Outage Ready and remain visible. All figures are simulated. M6 and simulation API/dashboard modules remain unstarted.
 
 ## Prerequisites
 
@@ -195,7 +195,7 @@ From `backend/`, reproduce all 120 preset/asset/mode comparisons offline:
 uv run --locked python -m app.engine.rules_report
 ```
 
-[M5b simulated comparison report](docs/M5_RULES_REPORT.md) shows O/C/R costs, both savings columns, comfort, unmet degree-hours, peak grid kWh and battery cycles in all 120 cases. Every strategy's gross bill, terminal credit and final inventory are audited separately. Balanced wins against O in 17 of 24 cases and against C in 15 of 24 cases, but still loses to C in seven solar configurations. Across all modes there are 40 C losses, each with cost-component deltas and reasons. No baseline substitution or preset tuning forces a win.
+[Current simulated comparison report](docs/M5_RULES_REPORT.md) shows O/C/R costs, both savings columns, comfort, unmet degree-hours, peak grid kWh and battery cycles in all 120 cases. Every strategy's gross bill, terminal credit and final inventory are audited separately. Balanced wins against O in 20 of 24 cases and against C in 22 of 24 cases, with two C ties and no C losses. Across all modes there are 16 C losses, all in the exempt Comfort First/Outage Ready modes, each with cost-component deltas and reasons. No baseline substitution or preset tuning forces a win.
 
 `comparison_cost = electricity_cost - terminal_energy_credit`. By default a surplus stored kWh is valued at the lowest dated off-peak import price times discharge efficiency (33.203915 PKR with the example inputs); a 1e-6 kWh threshold ignores only numeric residue. This is unrealized stock value, not cash export revenue. The same editable accounting settings apply to O, C and all modes. Nonpositive adjusted reference costs and invalid comparisons yield N/A savings.
 
@@ -216,9 +216,21 @@ print(result.rule_metadata.model_dump())
 
 Cost Saver, Balanced, Comfort First, Eco and Outage Ready differ in pre-cooling, relaxation, storage targets, fan cycling and declared future objective weights. The full 48-hour forecast makes following-day solar visible to night charging. Economic pre-cooling uses available solar/unprotected battery energy; forecast comfort preparation may import grid power. Peak relaxation remains in band. Critical-only outage operation, reserve access and terminal restoration share the baseline's physical constraints. Actual mode settings, comfort-guard zones and every interval's reasons are saved with results.
 
-The comfort guard reruns any worsened zone with baseline thermal control through the shared simulator; it never selects a plan because baseline costs less. M5b additionally checks the optional arbitrage branch against the same rule policy with arbitrage off, rejecting a forecast cost increase or comfort regression. Requested and effective flags plus both forecast costs are saved. Household Eco versus Cost Saver was not an arbitrage defect: toggling Cost Saver's flag leaves its household result unchanged; Eco's other controls capture more PV. The wider check did find and reject real clinic/office arbitrage losses.
+The comfort guard reruns any worsened zone with baseline thermal control through the shared simulator; it never selects a plan because baseline costs less. M5b additionally checks the optional arbitrage branch against the same rule policy with arbitrage off, rejecting a forecast cost increase or comfort regression. Requested and effective flags plus both forecast costs are saved. At the historical M5b checkpoint, household Eco versus Cost Saver was not an arbitrage defect: toggling Cost Saver's flag left its household result unchanged; Eco's other controls captured more PV. M5c changes those results: Cost Saver now costs 522.65 versus Eco 540.32 PKR for household solar+battery, both at 100% comfort. The wider check did find and reject real clinic/office arbitrage losses.
 
 No unmet temperature is clipped or hidden. The simulator remains temperature-only: humidity, perceived fan benefit, hourly marginal carbon and detailed HVAC design are not claimed. [M5 assumptions](docs/ASSUMPTIONS.md#m5-rule-engine-policy-and-fairness) retain original policy conventions; [M5b assumptions](docs/ASSUMPTIONS.md#m5b-fair-cost-comparison) supersede gross-bill-only savings and document the credit, fixed pre-start, marginal guard and all remaining losses. M4b stands without further tuning; the original baseline still has no early cooling. M6 remains unstarted.
+
+## Solar-aware rule evidence
+
+The solar opportunity lead is `min(24, -R*C*ln(retention))` hours before useful occupied intervals inside today's plan, with editable retention 0.5. It does not wait for full SOC or a fixed evening window. A shared forecast PV budget supplies optional cooling; later forecast recharge can reduce the optional peak hold while all hard reserve/outage/terminal limits remain. Existing mode depths and all M4b defaults are unchanged. Complete marginal rollouts check thermal actions and their storage interaction; the controller never uses baseline costs or historical snapshot values to select a plan.
+
+[The interval and acceptance report](docs/M5C_SOLAR_REPORT.md) includes all 96 Household/Both before/after/reference intervals, every solar acceptance case, every previous winner and optional-rule decisions. [ASSUMPTIONS.md](docs/ASSUMPTIONS.md#m5c-solar-aware-pre-cooling) documents formulas, editable controls and boundaries. Reproduce both reports from `backend`:
+
+```sh
+uv run --locked python -m app.engine.rules_report --output ../docs/M5_RULES_REPORT.md --solar-audit-output ../docs/M5C_SOLAR_REPORT.md --previous-costs tests/fixtures/m5b_costs.json --previous-trace tests/fixtures/m5b_household_trace.json
+```
+
+Historical snapshot JSON is test/report evidence from `0e651e4`; simulation controllers never read it. Solar acceptance and regression ceilings are tested independently of report rendering. Original occupancy-only O and separately labelled naive C remain unchanged.
 
 ## Simulation specification for later modules
 

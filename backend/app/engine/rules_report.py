@@ -61,7 +61,7 @@ def _loss_reason(row: RuleComparison) -> str:
 
 def render_rule_report(results: tuple[RuleComparison, ...]) -> str:
     lines = [
-        "# M5b fair cost comparison: all figures simulated",
+        "# M5c solar-aware rules and fair cost comparison: all figures simulated",
         "",
         "Reproduce from `backend/`: `uv run --locked python -m app.engine.rules_report`. "
         "Reference: Monday 2026-06-15, Asia/Karachi, synthetic seed 42, 48-hour weather / "
@@ -151,10 +151,22 @@ def render_rule_report(results: tuple[RuleComparison, ...]) -> str:
             for r in rows
         )
         matches = sum(r.comfort_matched for r in rows)
+        ties_o = sum(
+            abs(r.rules.kpis.comparison_cost - r.baseline.kpis.comparison_cost) <= 1e-8
+            for r in rows
+        )
+        ties_c = sum(
+            r.comfort_matched
+            and abs(r.rules.kpis.comparison_cost - r.comfort_baseline.kpis.comparison_cost) <= 1e-8
+            for r in rows
+        )
         lines += [
             "",
             f"Cost wins vs O: {wins_o}/{len(rows)}; vs C: {wins_c}/{len(rows)}. "
             f"Comfort-matched comparisons: {matches}/{len(rows)}.",
+            f"Wins / ties / losses vs O: {wins_o} / {ties_o} / "
+            f"{len(rows) - wins_o - ties_o}; vs C: {wins_c} / {ties_c} / "
+            f"{matches - wins_c - ties_c}. Classification uses absolute 1e-8 currency tolerance.",
         ]
     lines += [
         "",
@@ -267,12 +279,36 @@ def render_rule_report(results: tuple[RuleComparison, ...]) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--solar-audit-output", type=Path)
+    parser.add_argument("--previous-costs", type=Path)
+    parser.add_argument("--previous-trace", type=Path)
     args = parser.parse_args()
-    report = render_rule_report(run_rule_comparisons())
+    if args.solar_audit_output is not None and (
+        args.previous_costs is None or args.previous_trace is None
+    ):
+        parser.error("solar audit requires --previous-costs and --previous-trace snapshots")
+    results = run_rule_comparisons()
+    report = render_rule_report(results)
     if args.output is None:
         print(report)
     else:
         args.output.write_text(report, encoding="utf-8", newline="\n")
+    if args.solar_audit_output is not None:
+        from app.engine.solar_report import (
+            load_previous_costs,
+            load_previous_trace,
+            render_solar_report,
+        )
+
+        args.solar_audit_output.write_text(
+            render_solar_report(
+                results,
+                load_previous_costs(args.previous_costs),
+                load_previous_trace(args.previous_trace),
+            ),
+            encoding="utf-8",
+            newline="\n",
+        )
 
 
 if __name__ == "__main__":

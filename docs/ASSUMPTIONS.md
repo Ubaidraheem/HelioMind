@@ -1,6 +1,6 @@
 # HelioMind assumptions and specification amendments
 
-Status: Approved specification. The user approved the Phase 2 plan and every marked proposal, with the additional conditions recorded below. M0-M5 and M4b are complete; M5b fair-cost comparison is complete at its separate checkpoint. M4b and occupancy-only baseline controls remain unchanged. M5b supersedes gross-bill-only savings, adds a labelled comfort reference and a generic marginal-arbitrage check. M6 and later modules require explicit proceed. The M4b section supersedes the original preset R/capacity values. Baseline pre-start remains a separate labelled experiment and is not applied to the original occupancy-only controller; M5 rules may prepare/pre-cool rooms independently.
+Status: Approved specification. The user approved the Phase 2 plan and every marked proposal, with the additional conditions recorded below. M0-M5 and M4b are complete; M5b and the explicitly authorized M5c solar-aware correction are complete at their separate checkpoints. M4b and occupancy-only baseline controls remain unchanged. M5b supersedes gross-bill-only savings, adds a labelled comfort reference and a generic marginal-arbitrage check. M6 and later modules require explicit proceed. The M4b section supersedes the original preset R/capacity values. Baseline pre-start remains a separate labelled experiment and is not applied to the original occupancy-only controller; M5 rules may prepare/pre-cool rooms independently.
 
 Read this file with `BLUEPRINT.md` and `../AGENTS.md` before implementing a module. The blueprint remains unchanged. These eight decisions control where they explicitly amend it; all other blueprint requirements still apply. Ask before any further specification change.
 
@@ -2100,3 +2100,61 @@ For household solar+battery, O/C adjusted costs are 662.23/701.66 PKR. R is 859.
 M4b inputs and O dispatch are untouched. There is no free SOC refill, export-income assumption, job rescheduling, skipped test or M6 implementation. All figures are simulated and depend on the explicitly labelled controller and inventory-value estimate.
 
 M5b verification (2026-12-16): all 438 backend tests and 6 frontend tests pass, with real HTTP blocked. Ruff/format, mypy, TypeScript, ESLint/Prettier and the production build pass. Both offline reports are regenerated and checked against simulation output. The original baseline, M4b inputs and blueprint are unchanged; M6 remains unstarted.
+
+
+## M5c solar-aware pre-cooling
+
+The user explicitly authorized this separate correction before M6: diagnose missed solar by interval, introduce general solar-aware control, preserve full reference comfort, meet a 2% inventory-adjusted cost ceiling against C for Cost Saver/Balanced/Eco solar cases, and protect every previous winner within 1%. This section supersedes M5's peak-only/full-SOC restriction for optional solar cooling and its peak hold without forecast replenishment. No preset, appliance, thermal parameter, occupancy, tariff, baseline/reference controller, scheduler, physical equation or inventory valuation is changed. M5b historical outcomes remain in commit `0e651e4`; the current reports are regenerated.
+
+### Editable control estimates and exact solar window
+
+New `RuleParameters` defaults apply to all five modes and are stored with each result:
+
+| Field | Default | One-line justification; all are editable estimates |
+| --- | --- | --- |
+| `solar_aware_precooling` | `True` | Capture useful forecast PV outside a fixed evening window instead of curtailing it. |
+| `solar_recharge_aware_reserve` | `True` | Later forecast PV can replenish optional peak inventory before it is needed. |
+| `solar_cold_retention` | `0.5` | A thermal half-life gives a physical preparation window shared across buildings, rather than fitting hours to a preset. Valid strictly between 0 and 1. |
+
+For zone z, `tau_z = R_z*C_z` hours. The solar lead is `h_z = min(24, -tau_z*ln(solar_cold_retention))`. The 24-hour cap is the already approved plan horizon, not a tuned lead. Let j be the next occupied interval in `[t+1,95]`. A solar opportunity exists when enabled, grid is on, `PV[t] > preferred_load_forecast[t]`, j exists, and `(j-t)*0.25 <= h_z`. It can operate during occupancy to store cold for a later occupied sample; it never prepares an unscored tomorrow. There is no opportunity without forecast PV surplus or useful future occupancy. Existing baseline comfort-guard zones and outage service retain their higher priority.
+
+A solar opportunity bypasses the old 2-4-hour peak-only window and full-SOC gate. The old mode-specific `precool_hours`, depth, setpoint relaxation, preference, fan duty, storage targets and objective weights are unchanged. Desired temperature remains `max(comfort.minimum, preferred - precool_delta_c)`. The existing fixed peak/battery opportunity remains available under its prior gates, including its occupied-peak requirement. The physical comfort guard can still request necessary grid cooling and cannot conceal capacity limitations.
+
+The shared optional-power budget at interval t is `max(0, min(inverter_limit, PV[t] + eligible_discharge[t]) - preferred_load_forecast[t])`. When solar-aware cooling is enabled and a forecast solar surplus exists, `eligible_discharge=0`; otherwise it is the existing available discharge above the protected floor. Every zone consumes its incremental AC power from this same interval budget. The existing 18-step bisection chooses a partial target inside the comfort band, and the shared RC/AC simulator advances actual temperature. No per-zone copy of the full PV budget is created. The budget is a forecast estimate, not a guarantee of zero total grid import: other comfort requests, actual thermal states and normal loads are subsequently reconciled through the same physical dispatch, cost and marginal checks.
+
+### Recharge-aware optional peak hold
+
+Using the existing 48-hour preferred-load/solar forecast, for the next peak block starting at p within today:
+
+```text
+F_t = sum(i=t+1..p-1) min(battery.max_charge_kw, inverter_AC_limit,
+                         max(0, PV_i - preferred_forecast_load_i)) * eta_charge * 0.25
+H_old = min(peak_SOC_target_kWh, reserve_kWh + forecast_peak_deficit_kWh)
+H_new = max(reserve_kWh, H_old - F_t)
+protected_floor = max(H_new, configured/mode_reserve, outage_target,
+                      terminal_reachability_floor)
+```
+
+Only the optional peak hold is reduced. Configured battery reserve, mode preparedness reserve, known-outage protection, inverter/power/efficiency limits and physical ending SOC remain unchanged. Charging is still real and billed; forecast replenishment does not add energy. F can overestimate future headroom after optional thermal control, which is why the combined-policy check below is necessary.
+
+### General marginal checks and explanations
+
+First compare a solar-cooling rollout against the same rules with only `solar_aware_precooling=False`, keeping the recharge setting, mode, jobs, forecasts, starting state, accounting and comfort guard identical. Keep the disabled branch if feasible and the enabled branch is infeasible, has worse per-zone occupied violation counts or degree-hours (existing 1e-9 C*h roundoff), or costs more by over 1e-8 currency units. Ties retain the requested setting. Then apply M5b's existing optional-arbitrage check to those coherent rule results.
+
+Finally compare this combined solar/recharge policy against the same mode's rule controller with both new flags disabled. The latter retains its own M5b arbitrage and baseline-comfort guard; it is neither O nor C. Apply the same feasibility/comfort/cost test. This general compatibility check prevents harmful interactions, such as extra thermal storage consuming PV that was expected to refill the battery. Both flags are false in the nested call, so the check terminates after exactly one nested level. At most six policy rollouts precede any per-zone comfort reruns. No preset identifier, previous-result fixture, reference cost, savings target or desired acceptance count selects an engine result. Only a complete simulated trajectory is retained; no interval stitching or overwritten KPI occurs. Invalid scenarios remain diagnostic and ineligible for savings.
+
+Requested parameters and effective solar/recharge/arbitrage flags, enabled/disabled projected comparison costs and rejection flags are saved in `RuleRunMetadata`. `SOLAR_THERMAL_WINDOW`, `FORECAST_SOLAR_RECHARGE`, `SOLAR_PRECOOL_REJECTED` and `SOLAR_POLICY_REJECTED` have plain-language explanations; any rejection also explains its projected costs at the first interval. All original interval/action reasons remain. The checks use the same gross bill less inventory credit as both references; extra stored energy does not create uncounted savings.
+
+### Evidence and acceptance definitions
+
+The historical JSON snapshots under `backend/tests/fixtures/m5b_*` were computed from all 120 M5b simulations before changing policy, with source commit/date/seed. They are regression/report evidence only, never controller inputs. The household trace includes all 96 intervals; it is not reconstructed from selected favorable examples. The M5b causal ablation tests explicitly disable both new options, preserving their historical arbitrage investigation without assuming that Eco must remain cheaper after a policy change.
+
+[M5C_SOLAR_REPORT.md](M5C_SOLAR_REPORT.md) compares every old/new/reference household interval and all 36 required solar cases, and audits every prior winner. A previous winner means adjusted rule cost lower than either labelled reference by over 1e-8 currency units. The regression ceiling is `new_rule_cost <= previous_rule_cost*1.01 + 1e-8`. Solar acceptance is `rule_cost <= C_cost*1.02 + 1e-8`, strict per-zone comfort matching and 100% occupied band comfort. Wins/ties/losses use adjusted cost with absolute 1e-8 currency tolerance, separately against O and C. Percentage savings use the unchanged M5b formulas; no 2% loss is relabelled a win.
+
+For Household/Both, at 11:00 M5b curtails 3.183 kW with full battery and no thermostat request. C has already started the living room; M5c is holding it at 23.5 C while charging from remaining solar. At 14:00 M5b curtails 2.458 kW and its living room reaches 30.58 C; M5c is at 23.5 C with zero curtailment. At 16:00 M5b imports 2.357 kW while M5c imports zero. The old deeper setpoint did not overcome a late start, a full-SOC gate, or the protected peak hold. New depth is unchanged; timing and coordination are corrected.
+
+The reported conservative PV-to-unoccupied-AC allocation supplies non-AC and occupied AC first: `min(unoccupied_AC_kw, max(0, PV_to_load_kw - non_AC_kw - occupied_AC_kw))*0.25`, summed over intervals. This is an explicit shared-bus attribution convention, not a separate appliance meter. For this household before/after/C it is 3.519041/11.925130/9.504996 kWh; non-AC service is identical during these PV hours. All actual imports, curtailment, storage, grid charging and inventory credits remain separately visible.
+
+Current simulated results: all 36/36 required solar cases meet the 2% ceiling at 100% comfort; all 86/86 previous wins meet the 1% regression ceiling. Balanced has no losses against C (22 wins, 2 ties), with Household/Both adjusted cost 568.48 versus C 701.66 PKR, and Hall/Both 206.70 versus C 590.64. Cost Saver and Eco also have 22 wins/2 ties/0 losses against C. Comfort First has 11/0/13; Outage Ready 20/1/3. All 120 rule/reference C cases remain 100% comfort with zero unmet degree-hours; all 16 remaining C losses belong to the exempt modes and remain in the full report. No preset-specific fitting or change to O/C creates these results. These reference-day findings are simulated, not guarantees for other weather/buildings; performance remains a measured goal, not a guarantee. M6 remains unstarted.
+
+M5c verification (2026-12-16): 484 backend and 6 frontend tests pass with real HTTP blocked; all linters/type checks and production build pass, and all three current reports are fresh. A local three-run-per-mode warm observation on the household/two-zone/96-step reference was 0.818-1.763 seconds including forecasts, guards and baseline while tests also ran. This limited Windows/Python 3.11 observation is not a controlled benchmark or a performance guarantee. The new bounded forecast checks increase report/test runtime. Hosted CI was not observed; local equivalents passed. M6 remains unstarted.

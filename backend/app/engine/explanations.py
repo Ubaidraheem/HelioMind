@@ -6,6 +6,14 @@ from app.domain.models import Mode
 from app.engine.dispatch import EnergyFlows
 
 ACTION_TEXT = {
+    "SOLAR_POLICY_REJECTED": "The combined solar-window/recharge policy failed the marginal "
+    "cost/comfort check; retain the same rule controller with those optional actions disabled.",
+    "FORECAST_SOLAR_RECHARGE": "Forecast solar can refill storage before peak, so the battery "
+    "can serve current loads above its safety, outage and terminal floors.",
+    "SOLAR_PRECOOL_REJECTED": "The solar pre-cooling forecast increased adjusted cost or "
+    "worsened comfort; retain the same rules without this optional thermal action.",
+    "SOLAR_THERMAL_WINDOW": "Forecast occupancy is within the zone's thermal-retention window; "
+    "available solar can store cold without waiting for the battery target or peak window.",
     "ARBITRAGE_REJECTED": "The optional arbitrage forecast failed the marginal cost/comfort check.",
     "NAIVE_PRESTART_REFERENCE": "This reference uses fixed pre-start at the preferred setpoint.",
     "RULE_OCCUPIED_CONTROL": "Occupied rooms request their mode's setpoint.",
