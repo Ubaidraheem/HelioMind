@@ -7,10 +7,10 @@
 - [x] User confirmed Phase 1 and supplied eight specification decisions.
 - [x] Phase 2: record decisions in `docs/ASSUMPTIONS.md` and prepare the M0-M12 checklist below.
 - [x] User approves the plan and explicitly proposed conventions, with deterministic shared scheduling, naive costed baseline SOC restoration, exact formulas, and continuous progress updates.
-- [ ] Phase 3: M0-M3 completed; M4-M12 each require a separate explicit proceed.
+- [ ] Phase 3: M0-M4 completed; M5-M12 each require a separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M0-M3 are complete; awaiting `Proceed to M4?`. M4 and later modules require separate approval. `docs/BLUEPRINT.md` is unchanged; `docs/ASSUMPTIONS.md` is the approved companion specification.
+M0-M4 are complete; stopped at the M4 checkpoint awaiting explicit proceed to M5. `docs/BLUEPRINT.md` is unchanged; `docs/ASSUMPTIONS.md` is the approved companion specification. Proposed preset/operator changes in the M4 report remain unapproved and unapplied.
 
 ## Rules for every module
 
@@ -31,7 +31,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 - [x] M1 Domain models and catalogs
 - [x] M2 Environment engine: tariff, weather, solar
 - [x] M3 Thermal and comfort model
-- [ ] M4 Baseline simulator and battery model
+- [x] M4 Baseline simulator and battery model
 - [ ] M5 Rule-based smart decision engine
 - [ ] M6 LP optimizer
 - [ ] M7 API and persistence
@@ -231,6 +231,29 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 ## M4: Baseline simulator and battery model
 
+**Status:** Complete, 2026-12-16. Battery/SOC physics, the shared deterministic uninterrupted-run schedule, interval energy routing, realistic tariff-unaware baseline and computed metrics are implemented. The offline report covers all six presets across grid-only, solar-only, battery-only and combined configurations. Poor comfort and proposed sizing/calibration changes are exposed without modifying defaults. No M5 work is authorized.
+
+**Actual files changed:** Created `backend/app/domain/results.py`; `backend/app/engine/{battery,loads,dispatch,baseline,metrics,validation,baseline_report}.py`; `backend/tests/{__init__,m4_fixtures,test_battery,test_loads,test_dispatch,test_baseline,test_metrics,test_validation}.py`; `docs/M4_BASELINE_REPORT.md`. Updated `backend/app/engine/thermal/comfort.py` to re-export the shared comfort contract and `thermal/simulation.py` to expose the same RC/control logic one step at a time, with original M3 regressions intact. Updated README, assumptions and this progress record. No dependencies, frontend code, presets, catalog defaults, BLUEPRINT.md or AGENTS.md changed.
+
+**Verification evidence:** All commands used the existing ignored local GNU Make (`./.tools/make.exe`), delegating to `python tools/tasks.py`.
+
+| Check | Result |
+| --- | --- |
+| `make test` | PASS: 273 backend tests (203 existing + 70 M4), 6 frontend tests; no skipped tests; actual HTTP blocked |
+| `make lint` | PASS: ruff, ruff format (59 files), strict mypy (58 sources), TypeScript, ESLint, Prettier |
+| `make build` | PASS: TypeScript and Vite production build (28 modules) |
+| All-preset offline comparison | PASS: 24 feasible 96-interval plans, identical appliance obligations, interval energy residual < 1e-12 kW and terminal SOC >= initial |
+| Reference/document consistency | PASS: full report equals fresh simulation output; generated M1 default reference remains identical |
+| Scope/whitespace review | PASS: `git diff --check`; blueprint, rules, presets and catalog unchanged |
+
+The unchanged reference presets all miss the 95% comfort target; physical/accounting checks passing does not imply comfort acceptance. Adverse tests deliberately produce honest critical/run/terminal infeasibility. Hosted CI was not run because no GitHub remote exists.
+
+**Reproduce:** From `backend/`, `uv run --locked python -m app.engine.baseline_report` computes the complete 24-row cost/comfort/degree-hours/PV-self-use report offline. `--output ../docs/M4_BASELINE_REPORT.md` writes UTF-8 Markdown. The checked-in report is verified against fresh simulation output by pytest.
+
+**Known issues and decisions:** All six unchanged presets miss 95% comfort on the June 15 synthetic reference, ranging from 0% (office) to 57.89% (household). The report exposes each zone's startup temperatures, installed capacity and peak steady cooling requirement, plus specific unapproved capacity/envelope/pre-start proposals. No defaults or baseline operator behavior were retuned. Physical shortfalls and terminal/run infeasibility remain diagnostic output ineligible for savings comparison. Accounting introduces documented editable sensible-heat fractions and an explicitly proposed 0.5 kg/kWh emissions estimate. Single-inverter and costed terminal-restoration conventions follow the approved plan. The thermal helper extraction preserves the existing RC model and all M3 checks; no blueprint deviation was made. Hosted CI remains unavailable without a GitHub remote.
+
+**Commit:** `M4: Baseline simulator and battery model`. **Checkpoint:** stop; ask `Proceed to M5?`. Any preset/operator proposal requires its own explicit approval before changing defaults.
+
 **Files:** Create `backend/app/domain/results.py`; `backend/app/engine/battery.py`, `loads.py`, `dispatch.py`, `baseline.py`, `metrics.py`, `validation.py`. Create `backend/tests/test_battery.py`, `test_loads.py`, `test_dispatch.py`, `test_baseline.py`, `test_metrics.py`, deterministic scenario fixtures. Update assumptions with inverter boundaries, demand/emissions estimates, terminal treatment; update progress.
 
 **Key functions/components:** Common PlanInterval/PlanResult/KPIReport and feasibility diagnostics. Pure split-efficiency SOC transitions, reserve/outage policy, power limits, hybrid-inverter accounting. Proposed deterministic whole-run scheduler, respecting deadlines/known outages and energy; common load obligations and shedding order. Baseline fixed setpoints, surplus charging, load-following discharge, and approved costed terminal guard. Per-step power/energy accounting, curtailment, cost, comfort, and honest critical/terminal infeasibility. Metrics for import/export/demand cost, grid/peak energy, self-consumption, cycles, carbon, comfort and simulated savings with defined zero-denominator behavior.
@@ -239,9 +262,9 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 **Done when**
 
-- [ ] Baseline yields 96 explained intervals or explicit infeasibility; it cannot win by net battery depletion.
-- [ ] All physical constraints and reported metrics reconcile to interval data.
-- [ ] Full tests/linters pass; commit `M4: Baseline simulator and battery model`; stop.
+- [x] Baseline yields 96 explained intervals or explicit infeasibility; it cannot win by net battery depletion.
+- [x] All physical constraints and reported metrics reconcile to interval data.
+- [x] Full tests/linters/build pass; commit `M4: Baseline simulator and battery model`; stop at this checkpoint.
 
 ## M5: Rule-based smart decision engine
 

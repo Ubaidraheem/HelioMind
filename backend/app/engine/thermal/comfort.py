@@ -2,30 +2,14 @@
 
 from collections.abc import Sequence
 from math import fsum
-from typing import Annotated, Literal
 
 import numpy as np
 from numpy.typing import NDArray
-from pydantic import Field
 
-from app.domain.base import DomainModel, Fraction, NonNegative, Percentage
 from app.domain.models import ComfortBand
+from app.domain.results import ComfortReport as ComfortReport
 from app.domain.weather import FloatArray
 from app.engine.environment.timebase import STEP_HOURS
-
-
-class ComfortReport(DomainModel):
-    status: Literal["measured", "not_applicable"]
-    occupied_intervals: Annotated[int, Field(ge=0, strict=True)]
-    violating_intervals: Annotated[int, Field(ge=0, strict=True)]
-    occupied_hours: NonNegative
-    lower_degree_hours: NonNegative
-    upper_degree_hours: NonNegative
-    unmet_degree_hours: NonNegative
-    violation_percent: Percentage | None
-    comfort_fraction: Fraction | None
-    comfort_percent: Percentage | None
-    temperature_sample: Literal["interval_end"] = "interval_end"
 
 
 def _report(occupied: int, violating: int, lower: float, upper: float) -> ComfortReport:

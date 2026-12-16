@@ -1,6 +1,6 @@
 # HelioMind assumptions and specification amendments
 
-Status: Approved specification. The user approved the Phase 2 plan and every marked proposal, with the additional conditions recorded below. M0-M3 are complete; M4 requires explicit proceed. Battery/dispatch/optimization requirements remain specifications until their modules are approved.
+Status: Approved specification. The user approved the Phase 2 plan and every marked proposal, with the additional conditions recorded below. M0-M4 are complete; M5 and later modules require explicit proceed. M4 implementation conventions and proposed editable accounting estimates are documented below; unapproved preset/operator changes are identified separately and have not been applied.
 
 Read this file with `BLUEPRINT.md` and `../AGENTS.md` before implementing a module. The blueprint remains unchanged. These eight decisions control where they explicitly amend it; all other blueprint requirements still apply. Ask before any further specification change.
 
@@ -1721,3 +1721,118 @@ An additional offline diagnostic uses all six unchanged presets, their preferred
 | Community Hall | 14.285714 | 10.878114 |
 
 The poor comfort is exposed, not normalized away. Some approved R/gain/cooling estimates imply undersized AC during hot occupied periods; empty rooms also absorb heat before occupancy-only cooling begins. The supplied example inputs are not a calibrated building design, and these results do not establish that any real site performs this way. The solver follows the stated RC physics and capacities; its analytical and conservation checks pass. No thermal or appliance default has been changed to manufacture the blueprint's comfort target. Calibration/sizing of the reference strategies must be reviewed before claiming that target in later modules.
+
+
+## M4 baseline, storage, loads and accounting
+
+M4 implements the approved naive baseline and shared accounting without modifying BLUEPRINT.md or M1 preset/catalog defaults. Reference outputs and per-zone diagnoses are reproducible in [M4_BASELINE_REPORT.md](M4_BASELINE_REPORT.md). The report's proposed capacity, envelope and pre-start changes require approval; they are not current defaults. Poor comfort remains visible and is not a physical feasibility failure by itself.
+
+### Baseline operator and time
+
+The baseline uses 192 aligned quarter-hour weather intervals beginning at local midnight on the scenario date and returns the first 96. The remaining forecast is retained for later strategies; baseline dispatch ignores future solar and all tariff prices. AC requests the preferred setpoint only in occupied intervals, starts from the preferred initial temperature, and has no pre-start or pre-cooling. Empty zones continue to evolve thermally with AC off. Installed capacity/duty limits can leave comfort unmet. There is no active heating. All dates, duty profiles, occupancy and outage windows use the site's local timezone, default Asia/Karachi; midnight-crossing windows retain M1/M2 start-inclusive/end-exclusive semantics. The horizon is 24 elapsed hours (not a variable-length DST calendar day).
+
+Within each interval, compute requested non-AC loads; apply outage service; compute sensible heat from actual served loads; dispatch AC with the shared M3 single-step RC/control function; route PV/battery/grid power; then compute cost. Grid bypass can serve residual grid-connected loads without passing through the hybrid inverter. There is no site grid import limit in the approved inputs. Every interval records a primary reason, concurrent action codes, an explanation, tariff, flows, actual served appliances and zone states. Capacities, temperatures or comfort metrics are never substituted with hard-coded results.
+
+During outages, shed shiftable, thermal, then normal loads; the baseline's critical-only outage policy disables all three classes even if surplus energy exists. Critical demand includes occupied lighting and fixed pump/fridge/medical/network profiles where installed. It is never intentionally placed in the shedding list. If physical critical demand exceeds PV plus allowed storage supply, distribute available power proportionally across critical requests only for balanced diagnostic output; record each interval's critical kW shortfall, unserved kWh, and CRITICAL_SUPPLY_INFEASIBLE. Such a trace is not a feasible service plan and cannot enter savings comparisons. Thermal evolution uses the heat from actual service, including during shortages.
+
+### Shared deterministic appliance scheduler
+
+Appliance start times are scheduled by deterministic rules, **not optimized by the LP**. The exact same `build_shared_schedule` and immutable schedule contract apply to Baseline, Rules and Optimizer. The latter two strategies belong to later modules.
+
+Group order is ascending group ID. Within each shiftable group sort runs by `(deadline_minute, earliest_start_minute, run_id)`, then use depth-first backtracking over ascending candidate start indices. Select the first complete placement. Whole runs cannot overlap within a group; distinct groups can run concurrently because no shared appliance-circuit limit is specified. Candidate placement must fit the local earliest/deadline boundaries, the 96-step horizon, and uninterrupted known grid-available slots. Consequently a known outage moves a job before it starts, rather than interrupting a started job. Energy per run describes the whole group, as in M1. Use the explicit power profile if supplied; otherwise `P_run = E_run / (duration_minutes/60)` for every interval of the run. No fractional/truncated jobs. Impossible groups return RUN_SCHEDULE_INFEASIBLE with all their unscheduled requested energy; other groups can still produce diagnostic schedules. No claim of a completed run is made for an infeasible group.
+
+The scheduler uses no prices, PV/battery capacity, mode, weather or objective weights. Its SHA-256 identity includes sorted appliance inputs, timezone, dated timebase and grid-availability vector; identical obligations therefore produce identical starts across asset variants/strategies. Baseline validates a supplied schedule against fresh canonical output, rejecting tampered or stale starts. Fixed loads use `rated_watts/1000 * count * applicable_duty_fraction * occupancy_gate`; the gate is one unless follows_occupancy is true, in which case it is the assigned zone's occupancy. Critical pump times are fixed, not jobs. Ambiguous local run boundary times use Python's fold=0 occurrence consistently; nonexistent boundaries yield an infeasible run. General scheduler search is combinatorial; the performance goal refers to the small approved reference scenario, not arbitrary job counts.
+
+### Editable appliance heat estimates introduced in M4
+
+All values below are **editable estimates**, stored in `LoadSettings.heat_fractions` and copied into PlanResult. They are sensible heat entering the assigned modeled zone per kW of actual served appliance electrical input; they are not measured heat fractions. Zone-less equipment contributes electrical load but no heat to any modeled zone. Existing Q_base is non-appliance background and Q_occ is occupant heat, avoiding duplicate appliance gains. `Q_appliance[z,t] = sum served_kW[a,t] * fraction[kind[a]]` over appliances assigned to that zone.
+
+| Kind | Default heat fraction | One-line justification (editable estimate) |
+| --- | ---: | --- |
+| Ceiling fan | 1.0 | Motor energy becomes room heat; air movement's perceived comfort benefit is outside the temperature-only metric. |
+| LED light | 1.0 | In-room lighting electrical energy ultimately dissipates as sensible heat. |
+| Inverter AC | 0.0 | Electrical input is rejected outside; delivered cooling is already subtracted separately in the RC equation. |
+| Fixed-speed AC | 0.0 | The same outdoor-rejection boundary prevents double-counting cooling-system input as indoor heat. |
+| Water pump | 0.0 | Default pumping is outside the modeled conditioned rooms; edit if a motor is indoors. |
+| Refrigerator | 1.0 | A refrigerator assigned inside a modeled zone adds its net electrical input as room heat. |
+| Water heater | 0.0 | Default energy is stored in water outside the modeled conditioned-room heat balance. |
+| Washing machine | 0.1 | Illustrative small motor/casing heat fraction; remaining energy leaves with water or other unmodeled paths. |
+| Computer | 1.0 | Assigned in-room electronics dissipate their served power as heat. |
+| EV charger | 0.0 | Default charging/storage is outside the conditioned-room boundary. |
+| Server | 1.0 | Assigned in-room server/network equipment dissipates served power as heat. |
+| Medical equipment | 1.0 | Illustrative in-room circuit heat; actual equipment requires measured calibration. |
+
+These are model completion estimates, not changes to the approved appliance wattages, duty cycles, occupancy or thermal defaults. Heat fractions require one entry per kind and stay between zero and one. Appliance heat can worsen comfort relative to the standalone M3 diagnostic, which explicitly passed zero additional heat. No default was retuned to offset this accounted load.
+
+### Battery equations, terminal guard and single inverter boundary
+
+Use AC-equivalent powers throughout. Potential PV already includes the editable M1 derate. `eta_c = eta_d = sqrt(round_trip_efficiency)` and `dt = 0.25 h`:
+
+```text
+E0 = capacity_kWh * initial_SOC_percent / 100
+E_min/max = capacity_kWh * minimum/maximum_SOC_percent / 100
+E_reserve = capacity_kWh * reserve_SOC_percent / 100
+floor_normal = max(E_min, E_reserve); floor_outage = E_min
+P_charge_limit = min(max_charge_kW, max(0, E_max-E)/(eta_c*dt))
+P_discharge_limit = min(max_discharge_kW, max(0, E-floor)*eta_d/dt)
+E_next = E + eta_c*(PV_to_battery + grid_to_battery)*dt - battery_discharge*dt/eta_d
+```
+
+Default initial SOC 50%, reserve 20%, physical bounds 0..100%, round-trip efficiency 90% and wear price zero retain M1 values and remain editable estimates. Reserve is a discharge threshold, not a mandatory starting/ending SOC when the user explicitly chooses an initial SOC below reserve. Capacity zero means no storage, zero flows/throughput and N/A SOC/cycles. Charge and discharge cannot occur simultaneously. There is no unmodeled self-discharge, standby demand, rate-dependent efficiency or degradation adjustment.
+
+One hybrid inverter has a single bidirectional AC port. Require `PV_to_load + PV_export + battery_discharge <= inverter_AC_limit` and `grid_to_battery <= inverter_AC_limit`. Internal DC-coupled `PV_to_battery` bypasses the AC output port but respects battery charge/energy limits. This AC-equivalent simplification uses the same split storage efficiency for PV and grid charging; it does not add an unapproved second inverter. Grid bypass supplies site load directly. Prevent simultaneous AC-port import/output, simultaneous site grid import/export, and export during outages or with net metering disabled. No battery-to-grid export is modeled. Excess PV is curtailed explicitly.
+
+Normal routing is PV direct first, then surplus storage charging, then battery discharge against remaining load, then grid residual. The terminal guard is the approved exception to naive load-following: it uses only known remaining grid availability and physical charging power, never price or future PV. Let `n_future_grid` count grid-available intervals strictly after the current interval and `c = min(max_charge_kW, inverter_AC_limit)*eta_c*dt`. At each grid-available interval set `F = min(E_max, max(E_min, E0 - n_future_grid*c) + 1e-8 kWh)` for an installed battery. The `1e-8 kWh` margin is a fixed accounting roundoff safeguard, not a free SOC increment: every joule of it comes from recorded PV/grid charging and is billed when imported. Cap the discharge floor at least at F, and if stored energy after surplus PV charging is below F, suspend discharge and charge the deficit from the current grid up to physical limits. End-of-day grid charging therefore occurs as late as physically necessary, at whatever tariff applies. With no battery F=0.
+
+To avoid virtual opposing flows through the single AC port during restoration, divert `min(PV_to_load, grid_to_battery)` from PV-to-load to PV-to-battery and replace that load supply with grid power. Total import, total storage charge, SOC change and cost remain identical; this is explicit PV allocation, not artificial refill. The restoration reason remains present even when this diversion makes the final grid-to-battery leg zero. During outages reserve remains usable; a terminal outage can leave SOC unrestorable. Report TERMINAL_SOC_INFEASIBLE at interval 95 with the kWh deficit rather than inventing a feasible end state.
+
+### Energy conservation and numerical policy
+
+Every interval must satisfy both identities in kW:
+
+```text
+PV_potential + grid_import + battery_discharge
+  = served_load + PV_to_battery + grid_to_battery + PV_export + PV_curtailed
+grid_import = grid_to_load + grid_to_battery
+served_load = PV_to_load + grid_to_load + battery_discharge
+PV_potential = PV_to_load + PV_to_battery + PV_export + PV_curtailed
+```
+
+Also check appliance sums, shared run/fixed-load requests, installed power/COP, actual sensible heat, RC continuity/dynamics, SOC continuity/dynamics, bounds, reserve and power/inverter limits. Critical-shortage diagnostics still conserve physical energy. Comfort is soft and stays unrounded with the exact M3 endpoint formulas above; it uses **no numerical comfort tolerance**.
+
+Battery command checks allow absolute floating-point residuals up to `1e-9 kW`/`1e-9 kWh`. Only a physical-bound overshoot within that energy tolerance is normalized to the bound; no material SOC is clipped. The independent output audit uses absolute tolerance `1e-8` in each checked identity's own units (kW, kWh, degrees C, percentage points, seconds or currency), relative tolerance zero. A shortage exceeding `1e-8 kW`, or terminal deficit exceeding `1e-8 kWh`, is infeasible. Tests additionally assert interval balance to `1e-12 kW` on reference runs. The accounted terminal margin above makes the reference ending SOC actually >= initial before rounding. These physical roundoff tolerances do not replace the approved optimizer objective/cost comparison tolerance in section 1.
+
+### Exact KPI formulas and editable emissions estimate
+
+All sums below span the 96 output intervals. Compute from unrounded flow values, not display-rounded tables. `I[t]=grid_import_kW`, `X[t]=PV_export_kW`, `p[t]=tariff_price`, `e=export_price`, `B=nominal_battery_capacity_kWh`.
+
+```text
+import_kWh       = dt * sum I[t]
+export_kWh       = dt * sum X[t]
+import_cost      = dt * sum I[t]*p[t]
+export_credit    = export_kWh * e
+max_grid_kW      = max I[t]
+demand_cost      = monthly_demand_rate * max(prior_month_to_date_peak, max_grid_kW)
+                   / calendar_days_in_scenario_start_month
+electricity_cost = import_cost - export_credit + demand_cost
+peak_grid_kWh    = dt * sum I[t] where tariff_kind[t] == peak
+PV_potential_kWh = dt * sum PV_potential[t]
+PV_direct_kWh    = dt * sum PV_to_load[t]
+PV_charge_kWh    = dt * sum PV_to_battery[t]
+PV_curtailed_kWh = dt * sum PV_curtailed[t]
+PV_self_use_pct  = 100 * (PV_direct_kWh + PV_charge_kWh) / PV_potential_kWh
+internal_battery_throughput_kWh
+                 = dt * sum (eta_c*charge[t] + discharge[t]/eta_d)
+equivalent_cycles = internal_battery_throughput_kWh / (2*B)
+battery_wear_cost = wear_price_per_kWh * dt * sum (charge[t] + discharge[t])
+grid_carbon_kg   = import_kWh * editable_grid_emission_factor_kg_per_kWh
+critical_unserved_kWh = dt * sum critical_shortfall_kW[t]
+simulated_savings_pct = 100 * (reference_electricity_cost - candidate_electricity_cost)
+                       / reference_electricity_cost
+```
+
+Self-use includes charging input, so later battery losses are included in self-consumption rather than treated as useful appliance energy; curtailed PV stays in potential's denominator. No PV means null self-use, not 0%/100%. A numerical maximum of 100% only normalizes summation roundoff. Cycles are null without storage. Wear is reported separately and excluded from the electricity bill; the later weighted objective adds it. Emissions are grid imports only, without an assumed avoided-carbon credit for exports. No carbon claim accounts for embodied emissions or time-varying grid mix.
+
+`MetricsSettings.grid_emission_factor_kg_per_kwh = 0.5` is a **proposed editable estimate** introduced for M4 accounting demonstrations, not a verified current Pakistan grid value; justification: a visible, replaceable illustrative factor makes import-based accounting testable without inventing live utility data. It is stored with results and can be set to any nonnegative value, including zero. The inherited monthly demand rate and prior peak defaults are each 0 (editable estimates); justification: no utility-specific charge/history was supplied, so no unsupported fee is invented. Actual month length includes leap years. Equipment prices and annualization remain M11 work.
+
+`simulated_savings_percent` returns null for a zero/nonpositive reference cost or either infeasible plan and rejects mismatched currencies for eligible comparisons. Negative simulated savings remain negative. A zero bill does not imply 100% comfort. Baseline results retain their simulated label, settings, complete weather/schedule inputs, per-zone comfort, and all infeasibility reasons. There is no hard-coded savings number or claim of measured performance.

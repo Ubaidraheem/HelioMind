@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M3 — thermal and comfort model.** The backend provides site inputs/presets, offline-capable weather, tariffs, solar, exact RC room dynamics, AC setpoint control, comfort metrics and drift predictions. The FastAPI health endpoint and React connection page remain available. Battery/energy orchestration, optimization, and their dashboards arrive in later approved modules. No savings are claimed by this release.
+**Current release: M4 — baseline simulator and battery model.** The backend provides validated presets, offline weather, tariffs, solar, exact RC room dynamics, a shared deterministic appliance scheduler, hybrid-inverter/battery dispatch and computed baseline KPIs. It exposes poor comfort and physical infeasibility. The FastAPI health endpoint and React connection page remain available; simulation API routes, smart rules, optimization and dashboards belong to later approved modules. No measured savings are claimed.
 
 ## Prerequisites
 
@@ -48,7 +48,7 @@ make build
 
 Without Make, replace each command with `python tools/tasks.py test`, `python tools/tasks.py lint`, or `python tools/tasks.py build`.
 
-- Tests: pytest domain/environment regressions, exact RC and heat balance, AC power/modulation/cycling, occupied comfort, drift and physical sanity scenarios; Vitest connection/retry checks. The default real HTTP transport is blocked in pytest, so no test can contact the real Open-Meteo API. Temporary test files stay in `backend/.pytest_cache/tmp`, avoiding shared Windows temp-directory permission conflicts.
+- Tests: pytest domain/environment regressions, exact RC and heat balance, AC power/modulation/cycling, occupied comfort/drift, battery/inverter conservation, complete appliance runs, outage infeasibility, accounting and every preset across four asset configurations; Vitest connection/retry checks. The default real HTTP transport is blocked in pytest, so no test can contact the real Open-Meteo API. Temporary test files stay in `backend/.pytest_cache/tmp`, avoiding shared Windows temp-directory permission conflicts.
 - Lint: ruff checks/formatting, strict mypy, strict TypeScript, ESLint (including React hooks), and Prettier. Component tests use accessible roles and names.
 - Build: TypeScript project checks and Vite production bundle.
 - GitHub Actions: equivalent install/test/lint/build tasks on Ubuntu and Windows for pushes and pull requests. Hosted CI requires a GitHub remote; local success is not represented as a hosted green run.
@@ -91,7 +91,7 @@ site = get_preset("household")
 edited = site.with_updates(solar=site.solar.with_updates(capacity_kw=6.0))
 ```
 
-`Site.model_validate_json(...)` accepts saved JSON and rechecks nested physical limits and references. All input models reject unknown fields and nonfinite numbers. The IANA `tzdata` dependency makes timezone checks consistent on Windows and Linux. Appliance start selection and load/thermal simulation are later modules; these presets do not contain computed savings or decision plans.
+`Site.model_validate_json(...)` accepts saved JSON and rechecks nested physical limits and references. All input models reject unknown fields and nonfinite numbers. The IANA `tzdata` dependency makes timezone checks consistent on Windows and Linux. M4 computes appliance starts and baseline plans from these editable inputs.
 
 When approved default inputs change, regenerate the reference from `backend/` and review the documentation diff:
 
@@ -159,7 +159,31 @@ print(thermal.comfort.model_dump())
 
 The RC solver uses an exact exponential step for constant quarter-hour forcing, and the drift helper solves the same equation analytically. Comfort uses unrounded end-of-interval temperature samples; reports include degree-hours and occupied violation percentage. Capacity limits can leave temperatures outside the comfort band; no temperatures are clipped to make a score pass. Cycling is represented as interval-average cooling and power, with explicit on-output/duty, rather than a sub-minute thermostat simulation. Identical COP means identical average electrical energy for the same delivered cooling; no extra inverter savings are invented.
 
-Background heat, occupancy heat, and solar gain come from the approved zone parameters. Additional appliance heat is an explicit per-zone input, default zero; the electrical load engine in M4 will supply its accounted sensible heat instead of counting appliances twice. No inter-zone coupling, active heating or latent/dehumidification dynamics are claimed. Some unchanged editable presets show poor comfort with occupancy-only cooling in the hot-day diagnostic; those outputs remain visible. Exact formulas, assumptions and computed sanity numbers are in [M3 assumptions](docs/ASSUMPTIONS.md#m3-thermal-comfort-and-drift-formulas).
+Background heat, occupancy heat, and solar gain come from the approved zone parameters. Additional appliance heat is an explicit per-zone input, default zero in the standalone thermal API; the M4 baseline supplies heat from actual served appliances using documented editable estimates. No inter-zone coupling, active heating or latent/dehumidification dynamics are claimed. Unchanged editable presets show poor comfort with occupancy-only cooling in the hot-day diagnostic; those outputs remain visible. Exact formulas, assumptions and computed sanity numbers are in [M3 assumptions](docs/ASSUMPTIONS.md#m3-thermal-comfort-and-drift-formulas).
+
+## Baseline simulation and preset comparison
+
+From `backend/`, generate all 24 comparisons fully offline:
+
+```sh
+uv run --locked python -m app.engine.baseline_report
+```
+
+[M4 baseline report](docs/M4_BASELINE_REPORT.md) contains cost, comfort, unmet degree-hours and PV self-consumption for every preset with grid only, solar only, battery only, and solar plus battery. All six presets miss the 95% comfort goal on this synthetic hot day. The report diagnoses startup and capacity limitations and proposes specific changes for approval; no approved presets or appliance defaults have been retuned.
+
+```python
+from app.domain.models import Scenario
+from app.engine.baseline import simulate_baseline
+
+scenario = Scenario(id="example", name="Example", site=site, start_date=request.start_date)
+result = simulate_baseline(scenario, weather)
+print(result.kpis.model_dump())
+print(result.issues)  # Explicit critical/terminal/run infeasibility; never disguised as valid savings.
+```
+
+Supply 192 aligned weather intervals. The baseline returns 96 explained intervals and per-zone comfort. AC operates only during occupied hours at the preferred setpoint; PV serves load, surplus charges storage, and the battery covers deficits without tariff awareness. Costed grid charging preserves terminal SOC inside the same day. During outages only critical loads operate; reserve is usable, physical bounds remain hard, and insufficient critical supply makes the result ineligible for comparison.
+
+Appliance start times are scheduled by deterministic rules, **not optimized by the LP**. `build_shared_schedule` is the common scheduler for Baseline, Rules and Optimizer; optional supplied schedules must exactly match its deterministic output. Rules and Optimizer are not implemented in M4. [M4 assumptions](docs/ASSUMPTIONS.md#m4-baseline-storage-loads-and-accounting) define scheduling, battery/inverter boundaries, numerical tolerances and every metric. Results retain the editable load-heat and emissions estimates used to compute them. All reported savings are **simulated**; zero/nonpositive reference bills and infeasible runs yield no savings percentage.
 
 ## Simulation specification for later modules
 
@@ -172,7 +196,7 @@ These are binding design requirements for the later engine modules. See [ASSUMPT
 - Savings are always labelled **simulated**, computed from outputs, and compared under identical assumptions. Equipment prices, emission factors, and annualization are editable estimates.
 - Optimizer acceptance compares weighted objectives under the same weights. Cost Saver also checks electricity cost against rules within the documented tolerance.
 
-The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests, linters, a progress update, a named commit, and an explicit proceed gate. M4 requires a separate user proceed.
+The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests, linters, a progress update, a named commit, and an explicit proceed gate. M5 requires a separate user proceed.
 
 ## Credits
 

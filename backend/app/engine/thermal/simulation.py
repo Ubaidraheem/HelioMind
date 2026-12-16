@@ -92,7 +92,7 @@ def occupied_at(zone: Zone, stamp: datetime) -> bool:
     return any(start <= minute < end for window in periods for start, end in window.segments())
 
 
-def _availability(profile: DutyProfile, stamp: datetime) -> float:
+def profile_fraction_at(profile: DutyProfile, stamp: datetime) -> float:
     periods = profile.weekend if stamp.weekday() >= 5 else profile.weekday
     minute = stamp.hour * 60 + stamp.minute
     for period in periods:
@@ -118,6 +118,141 @@ def _unit_result(group: ApplianceGroup, dispatch: ACDispatch) -> UnitCoolingInte
         duty_fraction=dispatch.duty_fraction,
         reason_code=dispatch.reason_code,
         explanation=dispatch.explanation,
+    )
+
+
+def simulate_zone_step(
+    zone: Zone,
+    *,
+    starts_at: datetime,
+    indoor_temperature_c: float,
+    outdoor_temperature_c: float,
+    irradiance_w_m2: float,
+    setpoint_c: float | None,
+    ac_groups: Sequence[ApplianceGroup] = (),
+    additional_internal_gain_kw: float = 0.0,
+    availability_by_group: Mapping[str, float] | None = None,
+    allow_unoccupied_cooling: bool = False,
+) -> ThermalInterval:
+    """Advance one already-localized interval from an explicit continuation state."""
+    if starts_at.utcoffset() is None:
+        raise ValueError("interval start must be timezone-aware")
+    state = temperature(indoor_temperature_c, "indoor_temperature_c")
+    stamp = starts_at
+    additional_internal_gain_kw = finite_number(
+        additional_internal_gain_kw, "additional gain", minimum=0.0
+    )
+    irradiance_w_m2 = finite_number(irradiance_w_m2, "irradiance", minimum=0.0)
+    if setpoint_c is not None:
+        temperature(setpoint_c, "setpoint")
+        if not zone.comfort.minimum_c <= setpoint_c <= zone.comfort.maximum_c:
+            raise ValueError("setpoints must stay inside the configured comfort band")
+    groups = tuple(sorted(ac_groups, key=lambda group: group.id))
+    if len({group.id for group in groups}) != len(groups):
+        raise ValueError("AC group IDs must be unique")
+    if any(group.kind not in AC_KINDS or group.zone_id != zone.id for group in groups):
+        raise ValueError("cooling groups must be AC units assigned to this zone")
+    custom = availability_by_group if availability_by_group is not None else {}
+    if set(custom) - {group.id for group in groups}:
+        raise ValueError("availability references an unknown cooling group")
+    availability = {
+        key: finite_number(value, "availability", minimum=0.0) for key, value in custom.items()
+    }
+    if any(value > 1 for value in availability.values()):
+        raise ValueError("availability must not exceed one")
+    occupied = occupied_at(zone, stamp)
+    internal = zone.thermal.background_gain_kw + additional_internal_gain_kw
+    if occupied:
+        internal += zone.thermal.occupied_gain_kw
+    solar = zone.thermal.effective_solar_area_m2 * irradiance_w_m2 / 1000
+    target = setpoint_c
+    requested = (
+        0.0
+        if target is None
+        else cooling_required_kw(
+            zone.thermal,
+            state,
+            outdoor_temperature_c,
+            target,
+            internal_gain_kw=internal,
+            solar_gain_kw=solar,
+        )
+    )
+    remaining = requested
+    equipment: list[UnitCoolingInterval] = []
+    available_total = 0.0
+    occupancy_blocked = False
+    for group in groups:
+        if group.ac is None:
+            raise ValueError("AC parameters are required")
+        available = profile_fraction_at(group.duty_profile, stamp)
+        if group.id in availability:
+            available = min(available, availability[group.id])
+        if group.follows_occupancy and (not occupied) and (not allow_unoccupied_cooling):
+            occupancy_blocked = True
+            available = 0.0
+        available_total += group.ac.cooling_capacity_kw * group.count * available
+        dispatch = dispatch_ac(group.ac, remaining, count=group.count, available_fraction=available)
+        equipment.append(_unit_result(group, dispatch))
+        remaining = max(0.0, remaining - dispatch.cooling_kw)
+    delivered = requested if remaining == 0 else fsum(unit.cooling_kw for unit in equipment)
+    electrical = fsum(unit.electrical_kw for unit in equipment)
+    step = rc_step(
+        zone.thermal,
+        state,
+        outdoor_temperature_c,
+        internal_gain_kw=internal,
+        solar_gain_kw=solar,
+        cooling_kw=delivered,
+        reference_temperature_c=target if requested > 0 else None,
+    )
+    if not groups or all(group.count == 0 for group in groups):
+        reason, explanation = ("NO_AC_INSTALLED", "No installed AC serves this zone.")
+    elif target is None:
+        reason, explanation = ("AC_DISABLED", "The supplied schedule disables cooling.")
+    elif available_total == 0 and occupancy_blocked:
+        reason, explanation = (
+            "UNOCCUPIED_NO_COOLING",
+            "Occupancy gating disables cooling in this empty zone.",
+        )
+    elif requested == 0:
+        reason, explanation = (
+            "AC_OFF_NO_DEMAND",
+            "The room needs no cooling to meet this setpoint.",
+        )
+    elif available_total == 0:
+        reason, explanation = (
+            "AC_UNAVAILABLE",
+            "No cooling availability remains in this interval.",
+        )
+    elif remaining > 0:
+        reason, explanation = (
+            "AC_CAPACITY_LIMIT",
+            "Available cooling cannot reach the requested setpoint.",
+        )
+    else:
+        reason, explanation = ("AC_SETPOINT_CONTROL", "Cooling meets the supplied setpoint.")
+    explanation += (
+        f" Indoor temperature moves from {state:.3f} to {step.end_temperature_c:.3f} degrees C; "
+        f"requested/delivered cooling is {requested:.3f}/{delivered:.3f} kW, "
+        f"with {electrical:.3f} kW electrical power."
+    )
+    return ThermalInterval(
+        starts_at=stamp,
+        ends_at=datetime.fromtimestamp(stamp.timestamp() + STEP_SECONDS, tz=stamp.tzinfo),
+        occupied=occupied,
+        setpoint_c=target,
+        start_temperature_c=state,
+        end_temperature_c=step.end_temperature_c,
+        mean_temperature_c=step.mean_temperature_c,
+        internal_gain_kw=internal,
+        solar_gain_kw=solar,
+        requested_cooling_kw=requested,
+        delivered_cooling_kw=delivered,
+        electrical_kw=electrical,
+        equipment=tuple(equipment),
+        reason_code=reason,
+        explanation=explanation,
     )
 
 
@@ -163,107 +298,19 @@ def simulate_zone(
     state = zone.initial_temperature_c
     intervals: list[ThermalInterval] = []
     for index, stamp in enumerate(local_stamps):
-        occupied = occupied_at(zone, stamp)
-        internal = zone.thermal.background_gain_kw + gains[index]
-        if occupied:
-            internal += zone.thermal.occupied_gain_kw
-        solar = zone.thermal.effective_solar_area_m2 * weather.irradiance_w_m2[index] / 1000
-        target = targets[index]
-        requested = (
-            0.0
-            if target is None
-            else cooling_required_kw(
-                zone.thermal,
-                state,
-                weather.temperature_c[index],
-                target,
-                internal_gain_kw=internal,
-                solar_gain_kw=solar,
-            )
+        step = simulate_zone_step(
+            zone,
+            starts_at=stamp,
+            indoor_temperature_c=state,
+            outdoor_temperature_c=weather.temperature_c[index],
+            irradiance_w_m2=weather.irradiance_w_m2[index],
+            setpoint_c=targets[index],
+            ac_groups=groups,
+            additional_internal_gain_kw=gains[index],
+            availability_by_group={key: values[index] for key, values in availability.items()},
+            allow_unoccupied_cooling=allow_unoccupied_cooling,
         )
-        remaining = requested
-        equipment: list[UnitCoolingInterval] = []
-        available_total = 0.0
-        occupancy_blocked = False
-        for group in groups:
-            if group.ac is None:
-                raise ValueError("AC parameters are required")
-            available = _availability(group.duty_profile, stamp)
-            if group.id in availability:
-                available = min(available, availability[group.id][index])
-            if group.follows_occupancy and not occupied and not allow_unoccupied_cooling:
-                occupancy_blocked = True
-                available = 0.0
-            available_total += group.ac.cooling_capacity_kw * group.count * available
-            dispatch = dispatch_ac(
-                group.ac, remaining, count=group.count, available_fraction=available
-            )
-            equipment.append(_unit_result(group, dispatch))
-            remaining = max(0.0, remaining - dispatch.cooling_kw)
-        # The last serving unit receives the exact remaining request. Preserve
-        # that closure instead of manufacturing a residual by re-summing floats.
-        delivered = requested if remaining == 0 else fsum(unit.cooling_kw for unit in equipment)
-        electrical = fsum(unit.electrical_kw for unit in equipment)
-        step = rc_step(
-            zone.thermal,
-            state,
-            weather.temperature_c[index],
-            internal_gain_kw=internal,
-            solar_gain_kw=solar,
-            cooling_kw=delivered,
-            reference_temperature_c=target if requested > 0 else None,
-        )
-        if not groups or all(group.count == 0 for group in groups):
-            reason, explanation = "NO_AC_INSTALLED", "No installed AC serves this zone."
-        elif target is None:
-            reason, explanation = "AC_DISABLED", "The supplied schedule disables cooling."
-        elif available_total == 0 and occupancy_blocked:
-            reason, explanation = (
-                "UNOCCUPIED_NO_COOLING",
-                "Occupancy gating disables cooling in this empty zone.",
-            )
-        elif requested == 0:
-            reason, explanation = (
-                "AC_OFF_NO_DEMAND",
-                "The room needs no cooling to meet this setpoint.",
-            )
-        elif available_total == 0:
-            reason, explanation = (
-                "AC_UNAVAILABLE",
-                "No cooling availability remains in this interval.",
-            )
-        elif remaining > 0:
-            reason, explanation = (
-                "AC_CAPACITY_LIMIT",
-                "Available cooling cannot reach the requested setpoint.",
-            )
-        else:
-            reason, explanation = "AC_SETPOINT_CONTROL", "Cooling meets the supplied setpoint."
-        explanation += (
-            f" Indoor temperature moves from {state:.3f} "
-            f"to {step.end_temperature_c:.3f} degrees C; "
-            f"requested/delivered cooling is {requested:.3f}/{delivered:.3f} kW, "
-            f"with {electrical:.3f} kW electrical power."
-        )
-        intervals.append(
-            ThermalInterval(
-                starts_at=stamp,
-                ends_at=datetime.fromtimestamp(stamp.timestamp() + STEP_SECONDS, tz=stamp.tzinfo),
-                occupied=occupied,
-                setpoint_c=target,
-                start_temperature_c=state,
-                end_temperature_c=step.end_temperature_c,
-                mean_temperature_c=step.mean_temperature_c,
-                internal_gain_kw=internal,
-                solar_gain_kw=solar,
-                requested_cooling_kw=requested,
-                delivered_cooling_kw=delivered,
-                electrical_kw=electrical,
-                equipment=tuple(equipment),
-                reason_code=reason,
-                explanation=explanation,
-            )
-        )
+        intervals.append(step)
         state = step.end_temperature_c
     comfort = score_comfort(
         tuple(item.end_temperature_c for item in intervals),
