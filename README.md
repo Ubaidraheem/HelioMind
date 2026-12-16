@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M2 — environment engine.** The backend provides validated site inputs, six presets, dated tariffs, cached weather with a fully offline seeded fallback, and solar generation. The FastAPI health endpoint and React connection page remain available. Battery/thermal dispatch, optimization, and their dashboards arrive in later approved modules. No savings are claimed by this release.
+**Current release: M3 — thermal and comfort model.** The backend provides site inputs/presets, offline-capable weather, tariffs, solar, exact RC room dynamics, AC setpoint control, comfort metrics and drift predictions. The FastAPI health endpoint and React connection page remain available. Battery/energy orchestration, optimization, and their dashboards arrive in later approved modules. No savings are claimed by this release.
 
 ## Prerequisites
 
@@ -48,7 +48,7 @@ make build
 
 Without Make, replace each command with `python tools/tasks.py test`, `python tools/tasks.py lint`, or `python tools/tasks.py build`.
 
-- Tests: pytest input validation, catalog/preset/default consistency, time/tariff/solar invariants, offline weather, mocked forecasts, cache recovery, and health checks; Vitest connection/retry checks. The default real HTTP transport is blocked in pytest, so no test can contact the real Open-Meteo API. Temporary test files stay in `backend/.pytest_cache/tmp`, avoiding shared Windows temp-directory permission conflicts.
+- Tests: pytest domain/environment regressions, exact RC and heat balance, AC power/modulation/cycling, occupied comfort, drift and physical sanity scenarios; Vitest connection/retry checks. The default real HTTP transport is blocked in pytest, so no test can contact the real Open-Meteo API. Temporary test files stay in `backend/.pytest_cache/tmp`, avoiding shared Windows temp-directory permission conflicts.
 - Lint: ruff checks/formatting, strict mypy, strict TypeScript, ESLint (including React hooks), and Prettier. Component tests use accessible roles and names.
 - Build: TypeScript project checks and Vite production bundle.
 - GitHub Actions: equivalent install/test/lint/build tasks on Ubuntu and Windows for pushes and pull requests. Hosted CI requires a GitHub remote; local success is not represented as a hosted green run.
@@ -61,6 +61,7 @@ The production bundle is written to `frontend/dist`. `make build` verifies bundl
 backend/app/          FastAPI entry point and health router
 backend/app/domain/   Validated input models, schedules, appliance catalog, presets
 backend/app/engine/environment/  Tariff, weather, cache, timebase, and solar functions
+backend/app/engine/thermal/      Exact RC, AC control, comfort, drift, and sanity scenarios
 backend/tests/        pytest API, domain, catalog, preset, and documentation tests
 frontend/src/         React 18 connection page and typed API client
 frontend/src/design/  Single source of color tokens
@@ -135,6 +136,31 @@ With `offline=False`, the provider uses a fresh in-memory forecast cache, tries 
 
 Solar conversion uses the weather's cloud-adjusted irradiance once, the array kW, and its derate factor. Tariffs use actual local weekday/weekend dates, start-inclusive/end-exclusive windows, and support midnight crossings. See [M2 assumptions](docs/ASSUMPTIONS.md#m2-environment-conventions-and-editable-estimates) for formulas, units, hourly radiation semantics, DST conventions, defaults, and limitations. Weather HTTP routes are part of M7; M2 exposes Python functions and the offline command.
 
+## Thermal and comfort checks
+
+From `backend/`, reproduce all three controlled sanity scenarios offline:
+
+```sh
+uv run --locked python -m app.engine.thermal
+```
+
+The command computes AC-off hot-day warming at two thermal capacitances, an actual pre-cooling phase followed by AC-off coasting, and an undersized-AC run with exposed discomfort. Its assertions fail if the expected physical relationships break. Results are simulation outputs, not hard-coded claims.
+
+`simulate_zone` and `simulate_site` accept complete setpoint schedules (one value per weather interval); `None` entries disable cooling. New scenarios always start at the zone's preferred temperature. AC follows occupancy by default; explicit `allow_unoccupied_cooling=True` permits intentional pre-cooling without changing which intervals count as occupied. Availability caps further limit AC duty. Each thermal interval contains start/end/mean temperature, actual cooling/electrical power, equipment duty, a reason code and an explanation.
+
+```python
+from app.engine.thermal.simulation import simulate_site
+
+day = weather.day(0)
+targets = {zone.id: (zone.comfort.preferred_c,) * 96 for zone in site.zones}
+thermal = simulate_site(site, day, targets)
+print(thermal.comfort.model_dump())
+```
+
+The RC solver uses an exact exponential step for constant quarter-hour forcing, and the drift helper solves the same equation analytically. Comfort uses unrounded end-of-interval temperature samples; reports include degree-hours and occupied violation percentage. Capacity limits can leave temperatures outside the comfort band; no temperatures are clipped to make a score pass. Cycling is represented as interval-average cooling and power, with explicit on-output/duty, rather than a sub-minute thermostat simulation. Identical COP means identical average electrical energy for the same delivered cooling; no extra inverter savings are invented.
+
+Background heat, occupancy heat, and solar gain come from the approved zone parameters. Additional appliance heat is an explicit per-zone input, default zero; the electrical load engine in M4 will supply its accounted sensible heat instead of counting appliances twice. No inter-zone coupling, active heating or latent/dehumidification dynamics are claimed. Some unchanged editable presets show poor comfort with occupancy-only cooling in the hot-day diagnostic; those outputs remain visible. Exact formulas, assumptions and computed sanity numbers are in [M3 assumptions](docs/ASSUMPTIONS.md#m3-thermal-comfort-and-drift-formulas).
+
 ## Simulation specification for later modules
 
 These are binding design requirements for the later engine modules. See [ASSUMPTIONS.md](docs/ASSUMPTIONS.md) for the exact formulas, defaults, and precedence over explicitly amended blueprint checks.
@@ -146,7 +172,7 @@ These are binding design requirements for the later engine modules. See [ASSUMPT
 - Savings are always labelled **simulated**, computed from outputs, and compared under identical assumptions. Equipment prices, emission factors, and annualization are editable estimates.
 - Optimizer acceptance compares weighted objectives under the same weights. Cost Saver also checks electricity cost against rules within the documented tolerance.
 
-The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests, linters, a progress update, a named commit, and an explicit proceed gate. M3 requires a separate user proceed.
+The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests, linters, a progress update, a named commit, and an explicit proceed gate. M4 requires a separate user proceed.
 
 ## Credits
 

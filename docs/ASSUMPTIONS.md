@@ -1,6 +1,6 @@
 # HelioMind assumptions and specification amendments
 
-Status: Approved specification. The user approved the Phase 2 plan and every marked proposal, with the additional conditions recorded below. M0-M2 are complete; M3 requires explicit proceed. Thermal/dispatch/optimization requirements remain specifications until their modules are approved.
+Status: Approved specification. The user approved the Phase 2 plan and every marked proposal, with the additional conditions recorded below. M0-M3 are complete; M4 requires explicit proceed. Battery/dispatch/optimization requirements remain specifications until their modules are approved.
 
 Read this file with `BLUEPRINT.md` and `../AGENTS.md` before implementing a module. The blueprint remains unchanged. These eight decisions control where they explicitly amend it; all other blueprint requirements still apply. Ask before any further specification change.
 
@@ -24,7 +24,7 @@ Approved numerical policy: for reference value `R`, `tolerance(R) = 1e-6 * max(1
 - The blueprint's critical-only outage operation still applies; reserve access is specified below.
 - If available supply cannot serve critical demand within safety limits, report physical infeasibility, time, and demand/supply shortfall. Never fabricate service or silently violate a hard constraint. Resilience may report the first failure time.
 
-Approved metric formulas (implementation planned in M3/M4):
+Approved metric formulas (thermal implementation in M3, shared accounting in M4):
 
 - Occupied temperature deviation is `max(T_min - T, 0) + max(T - T_max, 0)` degrees C per zone-interval.
 - Unmet comfort is the sum of deviation times `0.25 h`. Return lower/upper contributions, per-zone totals, and the site total in degree-hours.
@@ -135,7 +135,7 @@ Document emissions/demand numeric estimates in M4 and equipment prices/annualiza
 
 ## Change control
 
-- M2 environment work is complete, including a fully offline seeded generator and tests that never call the real Open-Meteo API. Its checkpoint commit is `M2: Environment engine: tariff, weather, solar`. Stop, ask `Proceed to M3?`, and wait before M3 work.
+- M3 is complete, including the three required physical sanity scenarios and exact comfort/drift documentation. Its checkpoint commit is `M3: Thermal and comfort model`. Stop, ask `Proceed to M4?`, and wait before M4 work.
 - Keep PROGRESS.md in sync with every change. Each later module requires a separate explicit proceed.
 - Document editable defaults and approved clarifications as modules introduce them; never infer approval for further blueprint changes.
 
@@ -1606,3 +1606,118 @@ Provenance records source (`open_meteo` or `synthetic`), retrieval time, cache s
 ### Test isolation and verification limits
 
 Every pytest test blocks the default real HTTP transport before socket creation. Forecast behavior uses injected `httpx2.MockTransport`, fixed clocks and a hand-authored checked-in JSON fixture; no test calls the real Open-Meteo API. The explicit offline path and command are tested with that guard active. Disk-cache tests use a dedicated repository-owned `.pytest_cache/tmp` root so shared Windows temp ACLs cannot block them. No live forecast request is required to validate or run the offline calculation. Real service availability and upstream accuracy are not claimed by the mocked tests.
+
+## M3 thermal, comfort and drift formulas
+
+### Exact RC interval dynamics and units
+
+The blueprint equation is `C*dT/dt = (T_out - T)/R + Q_internal + Q_solar - Q_cooling`. Resistance `R` is degrees C/kW, capacitance `C` is kWh/degrees C, all Q terms are thermal kW, time is hours, and each simulation interval has `dt = 0.25 h`. Outdoor temperature and average gain/cooling powers are held constant inside an interval. All approved preset thermal/AC/occupancy defaults above are unchanged editable estimates.
+
+Define `tau = R*C`, `a = exp(-dt/tau)`, `g = 1-a` (implemented as `-expm1(-dt/tau)` for numerical stability), and `b = R*g`. For `Q = Q_internal + Q_solar - Q_cooling`, `T_eq = T_out + R*Q`. The exact update is:
+
+```text
+T_next = T_current + g*(T_eq - T_current)
+       = a*T_current + g*T_out + b*(Q_internal + Q_solar - Q_cooling)
+```
+
+This is the exact constant-forcing exponential solution, rather than a forward Euler approximation. With no gains or AC, `T(t) = T_out + (T_initial - T_out)*exp(-t/(R*C))`; it approaches outdoor temperature monotonically and does not overshoot it. With gains, it approaches `T_out + R*(Q_internal + Q_solar)`, which can exceed outdoor temperature. Doubling C doubles the time constant and the constant-forcing time to any given warming threshold. `rc_coefficients` exposes the same affine coefficients for M6; M3 has not implemented optimization.
+
+The interval mean temperature is also exact for constant forcing: `phi = g/(dt/tau)` and `T_mean = T_current + (1-phi)*(T_eq - T_current)`. Integrated envelope energy is `(T_out - T_mean)/R * dt`. The heat-balance check is:
+
+```text
+C*(T_next - T_current)
+  = envelope_energy_kwh
+    + Q_internal*dt + Q_solar*dt - Q_cooling*dt
+```
+
+Numerically unrepresentable parameters/results, nonfinite inputs, nonpositive duration, negative gain/cooling powers, and temperatures at/below absolute zero are rejected. The public simulation always uses 15-minute intervals; the primitive allows other positive durations for analytical checks. There is no artificial clamp of indoor temperature to a setpoint or comfort bound, and no active heating model.
+
+### Gains, occupancy and initial state
+
+New simulations begin at the zone's preferred temperature, as approved. A lower coasting temperature in the pre-cooling sanity comparison is produced by actually simulating its preparation phase, not by granting free initial cold.
+
+`Q_internal = background_gain_kw + occupied_gain_kw*O + additional_internal_gain_kw[t]`, where `O` is the actual zone occupancy boolean for the local interval start. `Q_solar = effective_solar_area_m2 * irradiance_w_m2[t] / 1000`. Background gain continues in empty rooms; occupancy gain stops. Additional appliance heat is supplied explicitly as a sensible thermal-gain series. Its convenience default is zero, meaning no extra appliance heat is assumed by this thermal-only call. M4 will supply accounted appliance heat from its load model; M3 does not invent heat fractions or duplicate the electrical-load engine. Background values explicitly exclude that separately supplied heat.
+
+AC compressor electrical power is not added again as indoor heat; cooling capacity is already the delivered indoor sensible heat removal for the split-AC approximation. The one-node zones are independent: there is no inter-zone exchange, latent/humidity/dehumidification state, ventilation state beyond effective R, or equipment performance curve beyond the editable COP. Weather humidity remains available but does not alter this dry-bulb RC calculation.
+
+Occupancy and AC duty/availability use each local calendar day's weekday/weekend windows and their start-inclusive/end-exclusive boundaries, including midnight crossings. AC groups normally obey their `follows_occupancy` flag. Explicit `allow_unoccupied_cooling=True` permits intentional pre-cooling in empty rooms while preserving actual occupancy for comfort scoring. Additional group-availability fractions cap running duty; the effective fraction is the minimum of the profile and the extra cap. Extra caps default to unconstrained (1). An entry `None` in a supplied setpoint schedule disables cooling for that interval. Numeric setpoints must remain inside the configured comfort band.
+
+### AC control, modulation and energy
+
+First compute the no-cooling endpoint `T_free`. For a numeric setpoint `S`, requested average cooling is `Q_req = max(0, (T_free-S)/b)`; for a disabled setpoint it is zero. There is no heating request if the room is colder than S. Multiple AC groups serve the remaining request in stable group-ID order; this is deterministic thermostat plumbing, not an optimized equipment schedule. Identical units in a group are represented as synchronized aggregate capacity, an interval-average approximation rather than independent unit staging.
+
+For a group with count n, rated cooling q, COP, minimum modulation fraction m, and available interval fraction f: `Q_cap = n*q`, `Q_delivered = min(Q_req, Q_cap*f)`, and average electrical power is `P_electric = Q_delivered/COP`.
+
+- Fixed-speed units use `Q_on = Q_cap` and `duty = Q_delivered/Q_on`.
+- Inverter units use `Q_on = max(m*Q_cap, Q_delivered/f)` and `duty = Q_delivered/Q_on` when f and delivered cooling are positive. Above their minimum output they modulate; below it they cycle at the minimum output.
+- Zero request/capacity/availability gives zero cooling, on-output, duty and electricity. Actual duty never exceeds f. When fixed-speed duty is one it is labelled full operation, not cycling.
+- The final serving group receives the remaining demand. When it fully serves that remainder, total delivery closes to the original request rather than creating a spurious floating-point residual during re-summation. Partially served requests retain their actual delivered group sum.
+
+Interval cooling/electrical energy is the corresponding average kW times 0.25 hours. COP is constant; identical COP and delivered cooling therefore give identical average electrical energy for inverter and fixed-speed operation. No unsupported startup penalty, part-load benefit or advertised inverter savings is added. Cycling is averaged within the quarter-hour and does not predict compressor start count, minimum on/off durations or sub-minute temperature ripple.
+
+When `Q_req > 0`, evaluating `T_next = S + b*(Q_req - Q_delivered)` is algebraically identical to the RC update. The implementation uses this target reference so a fully served target is represented exactly, rather than falsely violating a strict boundary by machine epsilon. A capacity deficit remains in the residual and raises actual temperature above S; this is not comfort clipping. With zero request, the ordinary RC evolution applies. Interval mean temperature and heat accounting still use actual delivered average cooling.
+
+Every thermal interval reports start/end/mean temperatures, gains, requested/delivered cooling, electrical power, per-group duty/on-output, and a nonempty reason code/explanation. Capacity shortfalls use `AC_CAPACITY_LIMIT`; no equipment, disabled schedules, unoccupied gating and unavailable equipment have distinct reasons. These thermal explanations do not claim the economic rule strategy in M5 has been built.
+
+### Exact comfort scoring convention
+
+The approved discrete comfort formulas in section 2 are implemented without a temperature epsilon or rounding. Specifically, **T[z,t] is the unrounded temperature at the end of interval t**, `O[z,t]` is occupancy during that interval, and `dt=0.25`. Bounds themselves are comfortable.
+
+```text
+D_low[z,t]  = max(T_min[z] - T[z,t], 0)
+D_high[z,t] = max(T[z,t] - T_max[z], 0)
+V[z,t]     = 1 if D_low[z,t] + D_high[z,t] > 0 else 0
+N          = sum_z,t O[z,t]
+lower_degree_hours = 0.25 * sum_z,t O[z,t] * D_low[z,t]
+upper_degree_hours = 0.25 * sum_z,t O[z,t] * D_high[z,t]
+unmet_degree_hours = lower_degree_hours + upper_degree_hours
+violation_percent = 100 * sum_z,t O[z,t]*V[z,t] / N
+comfort_fraction  = 1 - sum_z,t O[z,t]*V[z,t] / N
+comfort_percent   = 100 * comfort_fraction
+occupied_hours    = 0.25 * N
+```
+
+For `N=0`, percentage/fraction fields are null, status is `not_applicable`, and occupied degree-hours are zero. Per-zone scores use the same formulas restricted to one zone. Site aggregation sums counts and degree-hours before dividing, rather than averaging zone percentages. Site occupied_hours therefore means occupied **zone-hours** and may exceed the elapsed horizon when multiple zones are occupied.
+
+Degree-hours are the specified quarter-hour endpoint approximation, not an exact continuous discomfort integral. Start/end/mean temperatures remain visible; end-sample comfort is not a claim that every instant inside a cycling interval stayed in band. No unmet temperature is clipped or replaced with a target. Test tolerances on analytical/energy identities account only for floating arithmetic; they never alter the comfort comparison or reported samples.
+
+### Exact AC-off drift formula
+
+`predict_drift` assumes the stated outdoor temperature and total internal/solar gain powers remain constant after AC shutdown. Its primitive gain arguments default to zero; callers pass their total assumed gains explicitly, avoiding duplicate preset gains. Let `T0` be the actual post-cooling state, `H` the comfort ceiling, `tau=R*C`, and `T_eq=T_out+R*(Q_internal+Q_solar)` with no cooling.
+
+```text
+If T0 > H:                    crossing_hours = 0
+If T0 <= H and T_eq <= H:      crossing_hours = None (no future upper crossing)
+Otherwise:
+  crossing_hours = tau * ln((T_eq - T0)/(T_eq - H))
+                 = tau * log1p((H - T0)/(T_eq - H))
+```
+
+At `T0=H` with a warmer equilibrium, the future upper violation begins immediately, so the time is zero. Equality at an equilibrium ceiling never crosses it in finite time. This is an analytical constant-forcing estimate, not a promise about changing future weather. The step simulation separately resolves varying forecasts. The first sampled violation occurs at a quarter-hour endpoint and can be later than the analytical crossing.
+
+### Controlled sanity scenarios and computed evidence
+
+Reproduce with `uv run --locked python -m app.engine.thermal` from backend. These are controlled simulation inputs, not newly recommended preset values. All runs start at preferred 25 degrees C; band 23..27; R=2 degrees C/kW; zero background, occupancy and solar gains isolate the mechanisms; all intervals are occupied. C=3 kWh/degrees C uses the approved household living-room mass; C=6 doubles only that mass. The fixed offline weather contract uses 60% RH and zero irradiance; humidity is inactive in this sensible-only model.
+
+| Requested check | Explicit conditions | Computed result |
+| --- | --- | --- |
+| AC off: approach outdoor temperature | Outdoor 40 degrees C, no cooling, R=2, initial 25 | C=3: 34.481808 degrees C after 6 h and 39.725265 after 24 h; C=6: 30.902040 after 6 h and 37.969971 after 24 h. Both warm monotonically toward 40 without overshoot. |
+| Pre-cooled versus normal | Both start at 25; first 1 h outdoors 25 with the same 8 kW cooling unit, COP 3.2; targets 23 versus 25. Then outdoors 40 with both ACs off. | Actual coasting states are 23 and 25 degrees C. Analytical times to 27 are 96.575035 versus 51.516304 min: 45.058731 extra min. First sampled violations occur at 105 versus 60 min after shutdown. Pre-cooling consumes 2.063252 kWh electrical energy; stored cold is not free. |
+| Undersized AC | Outdoors 40 for 24 h; 1 kW thermal cooling capacity, COP 3.2, target 25; same R/C and no gains | Ends at 37.761897 degrees C; 189.739470 unmet degree-hours; 92/96 occupied intervals violate the band (95.833333%); comfort 4.166667%. Simulated electricity is 7.5 kWh; temperatures are not clipped. |
+
+Independent tests compare trajectories and drift roots with closed-form equations, check integrated heat balance and COP/duty identities, and verify zero-cooling coasting after the actual preparation phase. A cold-outdoor case also reports lower-band discomfort instead of inventing heating. No physical failure was hidden by weakening a test or changing an approved preset default.
+
+### Unchanged-preset sizing diagnostic
+
+An additional offline diagnostic uses all six unchanged presets, their preferred setpoints, normal occupancy gating, June 15 2026 synthetic weather with seed 42, and zero additional appliance heat. These are thermal-control outputs, not Baseline/Rules/Optimizer comparisons or savings estimates:
+
+| Preset | Occupied comfort percent | Unmet degree-hours |
+| --- | ---: | ---: |
+| Household | 57.894737 | 46.429965 |
+| Apartment | 56.250000 | 29.327317 |
+| School | 52.500000 | 11.839813 |
+| Clinic | 7.236842 | 79.657420 |
+| Small Office | 0.000000 | 52.038728 |
+| Community Hall | 14.285714 | 10.878114 |
+
+The poor comfort is exposed, not normalized away. Some approved R/gain/cooling estimates imply undersized AC during hot occupied periods; empty rooms also absorb heat before occupancy-only cooling begins. The supplied example inputs are not a calibrated building design, and these results do not establish that any real site performs this way. The solver follows the stated RC physics and capacities; its analytical and conservation checks pass. No thermal or appliance default has been changed to manufacture the blueprint's comfort target. Calibration/sizing of the reference strategies must be reviewed before claiming that target in later modules.

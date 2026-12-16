@@ -7,10 +7,10 @@
 - [x] User confirmed Phase 1 and supplied eight specification decisions.
 - [x] Phase 2: record decisions in `docs/ASSUMPTIONS.md` and prepare the M0-M12 checklist below.
 - [x] User approves the plan and explicitly proposed conventions, with deterministic shared scheduling, naive costed baseline SOC restoration, exact formulas, and continuous progress updates.
-- [ ] Phase 3: M0-M2 completed; M3-M12 each require a separate explicit proceed.
+- [ ] Phase 3: M0-M3 completed; M4-M12 each require a separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M0-M2 are complete; awaiting `Proceed to M3?`. M3 and later modules require separate approval. `docs/BLUEPRINT.md` is unchanged; `docs/ASSUMPTIONS.md` is the approved companion specification.
+M0-M3 are complete; awaiting `Proceed to M4?`. M4 and later modules require separate approval. `docs/BLUEPRINT.md` is unchanged; `docs/ASSUMPTIONS.md` is the approved companion specification.
 
 ## Rules for every module
 
@@ -30,7 +30,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 - [x] M0 Foundation and repo setup
 - [x] M1 Domain models and catalogs
 - [x] M2 Environment engine: tariff, weather, solar
-- [ ] M3 Thermal and comfort model
+- [x] M3 Thermal and comfort model
 - [ ] M4 Baseline simulator and battery model
 - [ ] M5 Rule-based smart decision engine
 - [ ] M6 LP optimizer
@@ -133,7 +133,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 ## M2: Environment engine: tariff, weather, solar
 
-**Status:** Complete, 2026-12-16. M2 only; M3 has not started.
+**Status:** Complete, 2026-12-16. At the M2 checkpoint M3 had not started; the user subsequently approved it.
 
 **Actual files created:** `backend/app/engine/__init__.py`; `backend/app/engine/environment/__init__.py`, `__main__.py`, `timebase.py`, `tariff.py`, `weather.py`, `solar.py`, `cache.py`; `backend/app/domain/weather.py`; `backend/tests/test_timebase.py`, `test_tariff.py`, `test_weather.py`, `test_solar.py`; `backend/tests/fixtures/weather/open_meteo_hourly.json` and its README.
 
@@ -164,7 +164,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 **Environment:** Windows, CPython 3.11.14, uv 0.9.6, NumPy 2.4.6, Node 24.21.0. Verified Make targets with ignored local GNU Make 4.4.1; `python tools/tasks.py test/lint/build` invokes the same tasks without Make.
 
-**Commit title:** `M2: Environment engine: tariff, weather, solar` (checkpoint hash reported after committing). **Checkpoint:** awaiting explicit `Proceed to M3?`.
+**Commit:** `eea3585` — `M2: Environment engine: tariff, weather, solar`. **Checkpoint:** user approved M3; see its record below.
 
 **Files:** Create `backend/app/engine/environment/tariff.py`, `weather.py`, `solar.py`, `timebase.py`; `backend/app/domain/weather.py`. Create `backend/tests/test_tariff.py`, `test_weather.py`, `test_solar.py`, `test_timebase.py`, frozen provider fixtures in `backend/tests/fixtures/weather/`. Update dependencies/locks, assumptions, progress as needed.
 
@@ -180,6 +180,43 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 ## M3: Thermal and comfort model
 
+**Status:** Complete, 2026-12-16. M3 only; M4 has not started.
+
+**Actual files created:** `backend/app/engine/thermal/__init__.py`, `rc.py`, `ac.py`, `comfort.py`, `simulation.py`, `sanity.py`, `__main__.py`; `backend/tests/test_thermal_rc.py`, `test_ac.py`, `test_comfort.py`, `test_thermal_simulation.py`.
+
+**Actual files updated:** `README.md`, `docs/ASSUMPTIONS.md`, `PROGRESS.md`. No dependencies, approved domain/catalog/preset defaults, environment functions, API routes, frontend source, blueprint or AGENTS.md changed.
+
+**Built:** Exact constant-forcing exponential RC evolution, integrated mean temperature and heat accounting, shared affine coefficients for the later LP, finite/physical input checks and analytical AC-off drift. AC capacity/count/availability/COP limits, inverter modulation/minimum-output cycling, fixed-speed full-output duty, and actual cooling/electrical energy are explicit. Zone/site setpoint simulation starts at preferred temperature, handles occupancy, explicit extra internal heat and solar gain, and returns explainable intervals plus immutable numeric views. Disabled or unavailable AC cannot prevent drift by clipping temperature; there is no invented heating.
+
+**Comfort:** Unrounded interval-end samples use the approved exact formulas: occupied lower/upper/total degree-hours, violation percentage, comfort fraction/percent and explicit no-occupancy status. Site aggregation weights occupied zone-intervals rather than averaging percentages. Target-reference evaluation is the same affine RC equation and avoids floating-point target residuals; it does not hide real capacity deficits or add a comfort epsilon.
+
+| Required physical check | Computed result |
+| --- | --- |
+| AC off, outdoor 40 degrees C, initial 25, R=2, zero gains | At 6 h: C=3 gives 34.481808 degrees C; C=6 gives 30.902040. At 24 h: 39.725265 and 37.969971. Both approach 40 monotonically without overshoot. |
+| Actual pre-cooling, then both ACs off | Both start at preferred 25. A 1 h preparation at outdoor 25 with the same 8 kW/COP 3.2 unit yields 23 vs 25. Coasting at outdoor 40 reaches the 27 ceiling analytically after 96.575035 vs 51.516304 min, adding 45.058731 min. First sampled violations: 105 vs 60 min. Pre-cooling uses 2.063252 kWh. |
+| Undersized AC, 1 kW thermal/COP 3.2, outdoor 40, target 25 | After 24 h: 37.761897 degrees C; 189.739470 unmet degree-hours; 92/96 occupied intervals outside band (95.833333%); comfort 4.166667%; simulated electricity 7.5 kWh. |
+
+**Sanity input meaning:** All controlled runs use C=3 unless doubled, band 23..27, no background/occupant/solar gains, and full occupancy. The first-hour preparation is actually simulated; no free initial cold is assigned. `uv run --locked python -m app.engine.thermal` from backend regenerates every number and checks the physical relationships. Independent tests compare with analytical trajectories/roots and integrated heat/COP identities.
+
+| Check | Result |
+| --- | --- |
+| `make test` | PASS: 203 backend tests + 6 frontend tests, no skips |
+| `make lint` | PASS: ruff lint/format (43 files), strict mypy (42 files), strict TypeScript, ESLint with zero warnings, Prettier |
+| `make build` | PASS: TypeScript and Vite production bundle |
+| Standalone sanity command, final rerun | PASS: all three requested scenarios; computed numbers match the documented evidence |
+| Preset trajectories | PASS: all six validate/round-trip, remain deterministic/finite, preserve inputs, and reconcile group/zone power |
+| Scope/whitespace review | PASS: approved presets/catalog/domain/environment/blueprint/rules unchanged; M1 default-reference consistency test passes |
+
+**Physical finding, not hidden:** An additional unchanged-preset hot-day run with occupancy-only preferred-setpoint control, June 15 synthetic seed 42 and no extra appliance heat gives Household 57.894737% comfort / 46.429965 degree-hours and Clinic 7.236842% / 79.657420 degree-hours. The complete six-preset table is in ASSUMPTIONS.md. Some approved estimates imply undersized cooling and occupied warm-up/cool-down delays. The RC equation and heat balance are consistent; no default or test was changed to manufacture a 95% score. Later reference scenarios need sizing/calibration review before that target can be claimed.
+
+**Documentation/decisions:** Exact RC, mean-temperature, energy, thermostat, modulation, occupancy/gain, endpoint comfort and drift formulas are recorded in ASSUMPTIONS.md, together with numerical-reference evaluation and controlled conditions. No unapproved blueprint change. No new preset physical estimates were introduced. Additional appliance heat is explicit and defaults to zero in a thermal-only call; M4 owns the accounted electrical-load heat input.
+
+**Known issues/limits:** No unresolved local test/lint/type/build failures. Hosted CI remains unverified without a Git remote. This is a sensible-only one-node model with independent zones, constant COP and interval-averaged cycling; no sub-minute comfort, startup losses, active heating, latent heat or inter-zone coupling is claimed. Degree-hours use the approved quarter-hour endpoint approximation. Drift prediction assumes constant future forcing. Grid/inverter/battery dispatch belongs to M4; economic rules/optimization are not implemented.
+
+**Environment:** Windows, CPython 3.11.14, NumPy 2.4.6, uv 0.9.6, Node 24.21.0; same locked tooling and ignored local GNU Make as M2. Python task-runner equivalents invoke the same checks. Real HTTP stays blocked in tests; sanity cases are entirely offline and deterministic.
+
+**Commit title:** `M3: Thermal and comfort model` (checkpoint hash reported after committing). **Checkpoint:** awaiting explicit `Proceed to M4?`.
+
 **Files:** Create `backend/app/engine/thermal/rc.py`, `ac.py`, `comfort.py`, `simulation.py`; `backend/tests/test_thermal_rc.py`, `test_ac.py`, `test_comfort.py`, `test_thermal_simulation.py`. Update assumptions with discretization, units, interval semantics and validated preset defaults; update progress.
 
 **Key functions/components:** Pure RC step and zone/setpoint simulation, occupancy/background/appliance/solar gains without double counting, inverter modulation and fixed-speed duty cycling. Start at preferred setpoint. Comfort score, degree-hours, occupied violation percentage, explicit no-occupancy status, and `predict_drift`. Share thermal coefficients/discretization with the future LP.
@@ -188,9 +225,9 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 **Done when**
 
-- [ ] Thermal energy/units are consistent; undersized AC produces visible violations rather than clipped temperatures.
-- [ ] Drift/pre-cooling and occupied comfort acceptance tests pass.
-- [ ] Full tests/linters pass; commit `M3: Thermal and comfort model`; stop.
+- [x] Thermal energy/units are consistent; undersized AC produces visible violations rather than clipped temperatures.
+- [x] Drift/pre-cooling and occupied comfort acceptance tests pass; required scenario numbers recorded.
+- [x] Full tests/linters/build pass; record complete for `M3: Thermal and comfort model`; stop at this checkpoint.
 
 ## M4: Baseline simulator and battery model
 
