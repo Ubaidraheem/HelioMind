@@ -1,6 +1,6 @@
 # HelioMind assumptions and specification amendments
 
-Status: Approved specification. The user approved the Phase 2 plan and every marked proposal, with the additional conditions recorded below. M0 and M1 are complete; M2 requires explicit proceed. Engine requirements remain specifications until their modules are approved.
+Status: Approved specification. The user approved the Phase 2 plan and every marked proposal, with the additional conditions recorded below. M0-M2 are complete; M3 requires explicit proceed. Thermal/dispatch/optimization requirements remain specifications until their modules are approved.
 
 Read this file with `BLUEPRINT.md` and `../AGENTS.md` before implementing a module. The blueprint remains unchanged. These eight decisions control where they explicitly amend it; all other blueprint requirements still apply. Ask before any further specification change.
 
@@ -135,7 +135,7 @@ Document emissions/demand numeric estimates in M4 and equipment prices/annualiza
 
 ## Change control
 
-- M1 domain models/catalogs/presets and the full default reference are complete. Its checkpoint commit is `M1: Domain models and catalogs`. Stop, ask `Proceed to M2?`, and wait before any M2 work.
+- M2 environment work is complete, including a fully offline seeded generator and tests that never call the real Open-Meteo API. Its checkpoint commit is `M2: Environment engine: tariff, weather, solar`. Stop, ask `Proceed to M3?`, and wait before M3 work.
 - Keep PROGRESS.md in sync with every change. Each later module requires a separate explicit proceed.
 - Document editable defaults and approved clarifications as modules introduce them; never infer approval for further blueprint changes.
 
@@ -1545,3 +1545,64 @@ Inherits `water_pump` catalog defaults.
 | `count` | `2` | Small illustrative inventory; replace with surveyed appliance counts. |
 
 <!-- M1-DEFAULTS:END -->
+
+## M2 environment conventions and editable estimates
+
+### Timebase, alignment and units
+
+`build_timebase(start_date, timezone, days=...)` starts at local midnight and advances in UTC by 900 elapsed seconds per interval, converting each timestamp back to the requested timezone. Supported horizons are 1, 2 and 7 elapsed days, producing 96, 192 and 672 intervals. Default timezone remains Asia/Karachi; WeatherRequest defaults to two days for tomorrow's solar look-ahead and seed 42 for reproducibility. The default tariff resolver returns one day. `WeatherSeries.day(i)` selects a 96-step block without changing provenance. WeatherSeries stores validated immutable tuples for serialization; `.arrays()` returns aligned, read-only float64 NumPy arrays backed by immutable bytes.
+
+Each timestamp labels the interval start. Temperature, humidity and cloud estimates are evaluated at the interval midpoint. Tariff prices apply to the start-inclusive/exclusive-end clock windows, using the interval's actual local calendar date. Saturday and Sunday use the weekend variant; a crossing-midnight tariff window covers both clock pieces of that variant, as documented in M1. Units are degrees C, percent humidity/cloud, irradiance W/m², power kW, energy kWh, and configured currency per kWh.
+
+The invariant is always 96 steps per 24 elapsed hours. In a timezone with daylight-saving transitions, a fixed elapsed-day block can end at a different local clock hour; repeated/skipped local hours retain their correct UTC offsets. The default Asia/Karachi is unaffected. Dates with no valid local midnight (for example a skipped calendar date) are rejected. The synthetic daylight curve is a local-clock demo approximation, not an astronomical sunrise model.
+
+### Offline generation and exact formulas
+
+`WeatherProvider.get_weather(request, offline=True)` bypasses HTTP and cache reads entirely. It works with an empty cache and no internet. Pure `generate_synthetic_weather` requires explicit retrieval time; its numeric arrays depend only on the request and editable settings. The provider's clock only supplies provenance. For each local date, use `Generator(PCG64(SeedSequence([seed, local_date.toordinal()])))` to draw a 96-by-3 matrix of standard normal values. Select its quarter-hour row for temperature, humidity and cloud noise. This preserves matching values across 24-hour, 48-hour, seven-day and overlapping-date requests and does not modify global NumPy random state. Dependency versions are locked for repeatability.
+
+Let `h` be local midpoint hours and `c = cos(2*pi*(h - temperature_peak_hour)/24)`. Temperature is `mean_temperature_c + temperature_amplitude_c*c + temperature_noise_std_c*Z_temperature`. Humidity is `clip(mean_humidity_percent - humidity_amplitude_percent*c + humidity_noise_std_percent*Z_humidity, 0, 100)`. Cloud cover is `clip(mean_cloud_cover_percent + cloud_noise_std_percent*Z_cloud, 0, 100)`.
+
+For synthetic daylight, `p = (h - sunrise_hour)/(sunset_hour - sunrise_hour)`. Clear-sky irradiance is `peak_irradiance_w_m2 * sin(pi*p)` for `0 < p < 1`, otherwise exactly zero. Cloud-adjusted synthetic irradiance is `clear_sky * (1 - cloud_attenuation_fraction * cloud_cover_percent / 100)`. These convenience settings are uncalibrated editable hot-day estimates; location coordinates do not add climate/season/astronomical corrections to synthetic weather. The timezone still determines local dates and clock hours.
+
+| Editable estimate / setting | Default | One-line justification |
+| --- | --- | --- |
+| WeatherRequest.days | 2 (48 h) | Provides the approved tomorrow-solar look-ahead while dispatch stays 24 h. |
+| WeatherRequest.seed | 42 | A fixed editable seed makes demonstrations reproducible. |
+| mean_temperature_c | 32 degrees C | Illustrates a hot day without claiming a location-specific forecast. |
+| temperature_amplitude_c | 6 degrees C | Provides an illustrative daily heating/cooling swing. |
+| temperature_peak_hour | 15:00 | Illustrates afternoon heat lag behind solar noon. |
+| temperature_noise_std_c | 0.25 degrees C | Adds small seeded variability to the smooth temperature cycle. |
+| mean_humidity_percent | 60% | Supplies an editable moderate-humidity example. |
+| humidity_amplitude_percent | 15 percentage points | Illustrates lower relative humidity during afternoon warmth. |
+| humidity_noise_std_percent | 1 percentage point | Adds small reproducible humidity variation. |
+| mean_cloud_cover_percent | 25% | Illustrates a mostly sunny day and is editable for weak-solar scenarios. |
+| cloud_noise_std_percent | 10 percentage points | Adds reproducible quarter-hour cloud variation. |
+| sunrise_hour | 06:00 | Simple editable demo daylight start, not calculated sunrise. |
+| sunset_hour | 18:00 | Simple editable demo daylight end, not calculated sunset. |
+| peak_irradiance_w_m2 | 1000 W/m² | A convenient clear-sky reference matching the kW conversion normalization. |
+| cloud_attenuation_fraction | 0.75 | An illustrative linear attenuation leaves 25% irradiance at 100% cloud. |
+| cache_ttl_seconds | 3600 s | Reuses recent forecasts for an hour while exposing their age. |
+| timeout_seconds | 5 s per HTTP timeout phase | Bounds ordinary network waits before seeded fallback; not an end-to-end guarantee. |
+| cache implementation | Per-provider memory cache | Avoids implicit filesystem writes; persistent JSON caching is opt-in. |
+| offline option on the Python provider | False | Permits the blueprint live/cache/fallback workflow; set True to force synthetic. |
+| offline demonstration command | Always synthetic; household preset | Makes the documented command safe to run without network or forecast availability. |
+
+Synthetic settings are changed through `WeatherProviderSettings(synthetic=...)` / `SyntheticWeatherSettings`; daylight/cloud parameters are in `SolarCurveSettings`. The CLI allows date, horizon, seed and site selection. Its default horizon and seed match WeatherRequest. All energy reported by that command is labelled simulated and calculated from output, never a claimed saving.
+
+### Forecast normalization and cloud accounting
+
+The adapter follows the [Open-Meteo forecast API](https://open-meteo.com/en/docs). It requests UTC Unix timestamps and hourly `temperature_2m`, `relative_humidity_2m`, `cloud_cover` and `shortwave_radiation` using explicit coordinates and padded UTC dates. Returned units must be Celsius, percent and W/m². Hourly samples must be consecutive and cover all requested midpoints; missing/null/nonfinite/out-of-range values, wrong units, gaps, or insufficient coverage trigger a labelled synthetic fallback instead of extrapolation.
+
+Temperature, humidity and cloud are linearly interpolated to quarter-hour midpoints. Open-Meteo defines hourly shortwave radiation at time H as the preceding-hour mean; each quarter of `[H-1h,H)` therefore receives that mean. This conserves each complete hourly radiation integral and avoids shifting it one hour. Near sunrise/sunset this is an hourly-resolution approximation and can distribute part of an hour's daylight energy into a dark quarter-hour; synthetic curves have exact configured nighttime zeros. We do not invent sub-hour forecast detail or apply synthetic sunrise masking to real irradiance.
+
+Solar kW is `array.capacity_kw * (irradiance_w_m2 / 1000) * array.derate_fraction`. Both forecast and synthetic irradiance already account for clouds, so no second cloud attenuation is applied. This model treats forecast horizontal shortwave radiation as effective panel irradiance; no panel tilt, temperature coefficient or shading calibration is claimed. PV nameplate is a reference rating rather than an additional clipping rule: shared inverter clipping/curtailment belongs to M4. Zero installed solar produces zero kW, and nonfinite computed output is rejected. Interval energy is `solar_kw * 0.25` kWh.
+
+### Cache, provenance and failure behavior
+
+The cache key is SHA-256 of a version tag and canonical location/date/horizon request JSON, excluding seed because only actual forecast series are cached. Synthetic settings do not affect a forecast-cache key; synthetic fallbacks are never written as forecasts. A cache is fresh exactly when its source is Open-Meteo, its timestamps match the request, and `0 <= now - retrieved_at < cache_ttl_seconds`. Future-dated, expired or mismatched entries are discarded for serving purposes; the provider attempts a refresh and uses synthetic weather if that fails. It never silently presents expired data as fresh.
+
+Provenance records source (`open_meteo` or `synthetic`), retrieval time, cache status (`bypass`, `miss`, `hit`, `expired`, `unavailable`), nonnegative age, fallback reason (`offline_requested`, `transport_error`, `invalid_response`), and optional cache read/write warning. Retrieval time is the adapter's retrieval/generation time, not an upstream model issue time. A cached hit keeps its original retrieval time. Cache I/O failure is visible but does not prevent a fresh forecast or synthetic response. Persistent `JsonWeatherCache` uses a caller-selected directory, validated hashed filenames and atomic replacement; it has no SQLite dependency.
+
+### Test isolation and verification limits
+
+Every pytest test blocks the default real HTTP transport before socket creation. Forecast behavior uses injected `httpx2.MockTransport`, fixed clocks and a hand-authored checked-in JSON fixture; no test calls the real Open-Meteo API. The explicit offline path and command are tested with that guard active. Disk-cache tests use a dedicated repository-owned `.pytest_cache/tmp` root so shared Windows temp ACLs cannot block them. No live forecast request is required to validate or run the offline calculation. Real service availability and upstream accuracy are not claimed by the mocked tests.

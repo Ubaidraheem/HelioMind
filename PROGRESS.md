@@ -7,10 +7,10 @@
 - [x] User confirmed Phase 1 and supplied eight specification decisions.
 - [x] Phase 2: record decisions in `docs/ASSUMPTIONS.md` and prepare the M0-M12 checklist below.
 - [x] User approves the plan and explicitly proposed conventions, with deterministic shared scheduling, naive costed baseline SOC restoration, exact formulas, and continuous progress updates.
-- [ ] Phase 3: M0 and M1 completed; M2-M12 each require a separate explicit proceed.
+- [ ] Phase 3: M0-M2 completed; M3-M12 each require a separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M0 and M1 are complete; awaiting `Proceed to M2?`. M2 and later modules require separate approval. `docs/BLUEPRINT.md` is unchanged; `docs/ASSUMPTIONS.md` is the approved companion specification.
+M0-M2 are complete; awaiting `Proceed to M3?`. M3 and later modules require separate approval. `docs/BLUEPRINT.md` is unchanged; `docs/ASSUMPTIONS.md` is the approved companion specification.
 
 ## Rules for every module
 
@@ -29,7 +29,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 - [x] M0 Foundation and repo setup
 - [x] M1 Domain models and catalogs
-- [ ] M2 Environment engine: tariff, weather, solar
+- [x] M2 Environment engine: tariff, weather, solar
 - [ ] M3 Thermal and comfort model
 - [ ] M4 Baseline simulator and battery model
 - [ ] M5 Rule-based smart decision engine
@@ -90,7 +90,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 ## M1: Domain models and catalogs
 
-**Status:** Complete, 2026-12-16. M1 only; M2 has not started.
+**Status:** Complete, 2026-12-16. At the M1 checkpoint M2 had not started; the user subsequently approved it.
 
 **Actual files created:** `backend/app/domain/__init__.py`, `base.py`, `models.py`, `schedules.py`, `catalog.py`, `presets.py`, `defaults.py`; `backend/tests/test_domain_models.py`, `test_schedules.py`, `test_catalog.py`, `test_presets.py`.
 
@@ -117,7 +117,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 **Known issues/limits:** No unresolved local test/lint/type/build failures. Hosted CI remains unverified without a configured Git remote. Presets are uncalibrated editable estimates; no performance or savings claims. Combined-job scheduling, outage feasibility, battery dispatch/terminal restoration, and comfort simulation belong to their later modules.
 
-**Commit title:** `M1: Domain models and catalogs` (checkpoint hash reported after committing). **Checkpoint:** awaiting explicit `Proceed to M2?`.
+**Commit:** `c60c80e` — `M1: Domain models and catalogs`. **Checkpoint:** user approved M2; see its record below.
 
 **Files:** Create `backend/app/domain/models.py`, `schedules.py`, `catalog.py`, `presets.py`; create `backend/tests/test_domain_models.py`, `test_catalog.py`, `test_presets.py`. Update assumptions with implemented editable preset/appliance defaults and progress.
 
@@ -133,6 +133,39 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 ## M2: Environment engine: tariff, weather, solar
 
+**Status:** Complete, 2026-12-16. M2 only; M3 has not started.
+
+**Actual files created:** `backend/app/engine/__init__.py`; `backend/app/engine/environment/__init__.py`, `__main__.py`, `timebase.py`, `tariff.py`, `weather.py`, `solar.py`, `cache.py`; `backend/app/domain/weather.py`; `backend/tests/test_timebase.py`, `test_tariff.py`, `test_weather.py`, `test_solar.py`; `backend/tests/fixtures/weather/open_meteo_hourly.json` and its README.
+
+**Actual files updated:** `backend/pyproject.toml`, `backend/uv.lock`, `backend/tests/conftest.py`, `.gitignore`, `README.md`, `docs/ASSUMPTIONS.md`, `PROGRESS.md`. NumPy and httpx2 are locked runtime dependencies; existing HTTP tests still use in-process TestClient. Blueprint, AGENTS.md, frontend source, API routes and M1 preset/catalog defaults are unchanged.
+
+**Built:** Pure dated tariff lookup with weekday/weekend and crossing-midnight windows; fixed 24-hour elapsed horizons returning 96/192/672 timestamps; validated immutable WeatherSeries with aligned read-only float64 NumPy arrays and 96-step day selection. Explicit seed/date-local PCG64 synthetic hot-day generation works without HTTP or cache availability and is reproducible across horizons/overlapping dates without changing global random state. Solar conversion uses cloud-adjusted irradiance exactly once and preserves kW/kWh units.
+
+**Weather adapter:** Open-Meteo HTTP transport plus pure response normalization, midpoint interpolation and correct preceding-hour radiation labels. Default memory cache and opt-in atomic JSON cache record source/retrieval/age/status/fallback/warnings. Expired, future-dated or misaligned entries cannot masquerade as fresh; invalid data and network failures return labelled seeded synthetic weather. Cache errors do not destroy weather availability. The offline CLI always bypasses network/cache and prints computed environment results.
+
+**Test isolation:** An autouse fixture blocks the default real HTTP transport before socket creation; MockTransport and in-process TestClient continue to work. All forecast responses use a fixed hand-authored contract fixture, not downloaded weather. The offline CLI is also tested with the guard active. No real Open-Meteo API calls were made during implementation or verification. Pytest disk tests use a verified repository-owned `.pytest_cache/tmp`, resolving the shared Windows temp ACL error encountered in the initial run; no tests were skipped.
+
+| Check | Result |
+| --- | --- |
+| `make test` | PASS: 147 backend tests + 6 frontend tests, no skips |
+| `make lint` | PASS: ruff lint/format, strict mypy (31 files), strict TypeScript, ESLint with zero warnings, Prettier |
+| `make build` | PASS: TypeScript and Vite production bundle |
+| Offline CLI, 2026-06-15 / 2 days / seed 42 | PASS: source synthetic, cache bypass, 192 aligned weather/solar/tariff intervals, finite computed outputs |
+| Horizon and deterministic overlap checks | PASS: 96/192/672 steps, same day/seed values across horizons, independent global RNG |
+| Weather failure/cache checks | PASS: HTTP errors/timeouts/invalid JSON/units/nulls/gaps, cache hit/expiry/corruption/write error/restart, no unlabelled stale data |
+| Solar/tariff/time checks | PASS: synthetic nighttime zero, near-noon clear-sky peak, capacity/cloud scaling, no double attenuation, overflow rejection, midnight/weekday/timezone/DST boundaries |
+| Scope/whitespace review | PASS: blueprint/rules and M1 default-reference block unchanged; no M3 files |
+
+**Documentation:** README includes an offline command and Python examples. ASSUMPTIONS.md records every new editable synthetic/default setting with a one-line justification, exact RNG/temperature/humidity/cloud/solar formulas, units, cache policy, hourly resampling and fixed elapsed-time/DST conventions. The M1 complete-default documentation test still passes.
+
+**Decisions/deviations:** No unapproved blueprint change. Persistent cache and offline CLI are supporting M2 capabilities. Forecast radiation is already cloud-adjusted and is not attenuated a second time; four quarters inherit the documented preceding-hour mean. The synthetic curve uses editable fixed local daylight hours, rather than claiming calibrated astronomy or climate. All these approximations are explicit in ASSUMPTIONS.md.
+
+**Known issues/verification limits:** No unresolved local test/lint/type/build failures. Hosted CI remains unverified: no Git remote is configured. Live Open-Meteo integration was contract-tested with mocks, not exercised against the real service. Hourly irradiance approximates sunrise/sunset quarters; horizontal radiation is treated as effective panel irradiance. Shared inverter clipping belongs to M4. No thermal/dispatch/optimizer or savings claims are made in M2.
+
+**Environment:** Windows, CPython 3.11.14, uv 0.9.6, NumPy 2.4.6, Node 24.21.0. Verified Make targets with ignored local GNU Make 4.4.1; `python tools/tasks.py test/lint/build` invokes the same tasks without Make.
+
+**Commit title:** `M2: Environment engine: tariff, weather, solar` (checkpoint hash reported after committing). **Checkpoint:** awaiting explicit `Proceed to M3?`.
+
 **Files:** Create `backend/app/engine/environment/tariff.py`, `weather.py`, `solar.py`, `timebase.py`; `backend/app/domain/weather.py`. Create `backend/tests/test_tariff.py`, `test_weather.py`, `test_solar.py`, `test_timebase.py`, frozen provider fixtures in `backend/tests/fixtures/weather/`. Update dependencies/locks, assumptions, progress as needed.
 
 **Key functions/components:** Dated tariff resolver with weekday/weekend and midnight boundaries; Open-Meteo client/normalizer for temperature, humidity, cloud cover, irradiance; cache with source/freshness; seeded synthetic fallback. Support 24-hour and seven-day weather plus 48-hour dispatch look-ahead. Solar model uses capacity, clear sky/clouds, and derate; document provider-irradiance usage to avoid double cloud attenuation. Pure alignment/normalization separated from network/cache effects.
@@ -141,9 +174,9 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 
 **Done when**
 
-- [ ] 96 daily intervals, 192 look-ahead intervals, and seven-day series are consistently aligned.
-- [ ] Offline simulation is reproducible and weather provenance visible.
-- [ ] Full tests/linters pass; commit `M2: Environment engine: tariff, weather, solar`; stop.
+- [x] 96 daily intervals, 192 look-ahead intervals, and seven-day series are consistently aligned.
+- [x] Offline environment generation is reproducible and weather provenance visible.
+- [x] Full tests/linters/build pass; record complete for `M2: Environment engine: tariff, weather, solar`; stop at this checkpoint.
 
 ## M3: Thermal and comfort model
 

@@ -18,3 +18,4 @@ htmlcov/
 *.tsbuildinfo
 .env.*
 !.env.example
+.weather-cache/

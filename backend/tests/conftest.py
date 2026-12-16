@@ -1,11 +1,23 @@
 """Isolated API test clients."""
 
 from collections.abc import Iterator
+from typing import NoReturn
 
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
+
+
+@pytest.fixture(autouse=True)
+def block_real_http(monkeypatch: pytest.MonkeyPatch) -> None:
+    """MockTransport and in-process TestClient work; default HTTP transport cannot open sockets."""
+
+    def deny_request(_transport: object, _request: httpx2.Request) -> NoReturn:
+        pytest.fail("Real HTTP is forbidden in tests; use an injected MockTransport.")
+
+    monkeypatch.setattr(httpx2.HTTPTransport, "handle_request", deny_request)
 
 
 @pytest.fixture

@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M1 — domain models and catalogs.** The FastAPI health endpoint and React connection page work. The backend also provides validated site inputs, an editable appliance catalog, and six site presets. Simulation, scheduling, optimization, and their dashboards arrive in later approved modules. No savings are claimed by this release.
+**Current release: M2 — environment engine.** The backend provides validated site inputs, six presets, dated tariffs, cached weather with a fully offline seeded fallback, and solar generation. The FastAPI health endpoint and React connection page remain available. Battery/thermal dispatch, optimization, and their dashboards arrive in later approved modules. No savings are claimed by this release.
 
 ## Prerequisites
 
@@ -48,7 +48,7 @@ make build
 
 Without Make, replace each command with `python tools/tasks.py test`, `python tools/tasks.py lint`, or `python tools/tasks.py build`.
 
-- Tests: pytest input validation, schedule integrity, catalog/preset round trips, complete default-reference consistency, and TestClient health checks; Vitest/Testing Library connection, failure, retry, and response validation. Tests do not require live network calls.
+- Tests: pytest input validation, catalog/preset/default consistency, time/tariff/solar invariants, offline weather, mocked forecasts, cache recovery, and health checks; Vitest connection/retry checks. The default real HTTP transport is blocked in pytest, so no test can contact the real Open-Meteo API. Temporary test files stay in `backend/.pytest_cache/tmp`, avoiding shared Windows temp-directory permission conflicts.
 - Lint: ruff checks/formatting, strict mypy, strict TypeScript, ESLint (including React hooks), and Prettier. Component tests use accessible roles and names.
 - Build: TypeScript project checks and Vite production bundle.
 - GitHub Actions: equivalent install/test/lint/build tasks on Ubuntu and Windows for pushes and pull requests. Hosted CI requires a GitHub remote; local success is not represented as a hosted green run.
@@ -60,6 +60,7 @@ The production bundle is written to `frontend/dist`. `make build` verifies bundl
 ```text
 backend/app/          FastAPI entry point and health router
 backend/app/domain/   Validated input models, schedules, appliance catalog, presets
+backend/app/engine/environment/  Tariff, weather, cache, timebase, and solar functions
 backend/tests/        pytest API, domain, catalog, preset, and documentation tests
 frontend/src/         React 18 connection page and typed API client
 frontend/src/design/  Single source of color tokens
@@ -99,6 +100,41 @@ uv run --locked python -m app.domain.defaults
 
 The reference lists catalog values once, then every preset's values and explicit appliance overrides. Tests fail if the generated block in ASSUMPTIONS.md differs from the implementation. Custom scenarios remain independent of the example defaults.
 
+## Offline weather, tariffs, and solar
+
+From `backend/`, run a complete environment calculation with **no network access**:
+
+```sh
+uv run --locked python -m app.engine.environment --date 2026-06-15 --days 2 --seed 42
+```
+
+The command always uses synthetic weather and prints its provenance, array sizes, temperature range, and computed solar energy. Choose `--days 1`, `2`, or `7` for 96, 192, or 672 intervals; dispatch look-ahead defaults to 48 hours. Initial dependency installation needs internet; this offline calculation does not.
+
+Programmatic use from `backend/`:
+
+```python
+from datetime import date
+
+from app.domain.presets import get_preset
+from app.domain.weather import WeatherRequest
+from app.engine.environment.solar import generate_solar
+from app.engine.environment.tariff import resolve_tariff
+from app.engine.environment.weather import WeatherProvider
+
+site = get_preset("household")
+request = WeatherRequest(location=site.location, start_date=date(2026, 6, 15), days=2, seed=42)
+weather = WeatherProvider().get_weather(request, offline=True)
+arrays = weather.arrays()  # Read-only NumPy arrays, each with 192 values.
+solar_kw = generate_solar(site.solar, weather.day(0))  # First 96 intervals.
+tariff = resolve_tariff(site.tariff, request.start_date, site.location.timezone)
+```
+
+`offline=True` bypasses both HTTP and cache lookup and uses only the explicit date, seed, location timezone, and editable synthetic parameters. Matching date/seed inputs reproduce identical numeric values across horizons; retrieval metadata records when the adapter served them. The illustrative hot-day model is not calibrated to city climate or actual sunrise/sunset.
+
+With `offline=False`, the provider uses a fresh in-memory forecast cache, tries Open-Meteo on a miss/expiry, and returns seeded synthetic data if transport or response validation fails. Expired forecasts are not silently served as fresh; synthetic fallbacks are not cached as forecasts. Optional persistent caching is available through `JsonWeatherCache(Path(".weather-cache"))`. Cache I/O failures remain visible in metadata and do not prevent weather availability.
+
+Solar conversion uses the weather's cloud-adjusted irradiance once, the array kW, and its derate factor. Tariffs use actual local weekday/weekend dates, start-inclusive/end-exclusive windows, and support midnight crossings. See [M2 assumptions](docs/ASSUMPTIONS.md#m2-environment-conventions-and-editable-estimates) for formulas, units, hourly radiation semantics, DST conventions, defaults, and limitations. Weather HTTP routes are part of M7; M2 exposes Python functions and the offline command.
+
 ## Simulation specification for later modules
 
 These are binding design requirements for the later engine modules. See [ASSUMPTIONS.md](docs/ASSUMPTIONS.md) for the exact formulas, defaults, and precedence over explicitly amended blueprint checks.
@@ -110,8 +146,10 @@ These are binding design requirements for the later engine modules. See [ASSUMPT
 - Savings are always labelled **simulated**, computed from outputs, and compared under identical assumptions. Equipment prices, emission factors, and annualization are editable estimates.
 - Optimizer acceptance compares weighted objectives under the same weights. Cost Saver also checks electricity cost against rules within the documented tolerance.
 
-The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests, linters, a progress update, a named commit, and an explicit proceed gate. M2 requires a separate user proceed.
+The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests, linters, a progress update, a named commit, and an explicit proceed gate. M3 requires a separate user proceed.
 
 ## Credits
 
 Concept originally explored in a university buildathon by Iqra Sajid and team; this repository is a from-scratch reimplementation with an extended architecture by Ubaid Raheem.
+
+Forecast integration follows the [Open-Meteo forecast API documentation](https://open-meteo.com/en/docs). Tests use an authored contract fixture, not downloaded weather data.
