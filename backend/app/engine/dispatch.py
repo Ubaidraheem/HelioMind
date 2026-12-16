@@ -1,4 +1,4 @@
-"""Solar-first baseline routing through one hybrid inverter; no tariff inputs."""
+"""Shared single-inverter physical routing; policy supplies only protected energy targets."""
 
 from dataclasses import dataclass
 
@@ -20,6 +20,18 @@ class EnergyFlows:
     served_load_kw: float
     battery_energy_end_kwh: float
     terminal_restoration: bool
+    grid_charging_equivalent_kw: float = 0.0
+
+
+def terminal_energy_floor(site: Site, future_grid_slots: int) -> float:
+    """Common end-SOC reachability safeguard, with fully accounted numerical margin."""
+    if type(future_grid_slots) is not int or future_grid_slots < 0:
+        raise ValueError("future grid slots must be a nonnegative integer")
+    b = site.battery
+    minimum, maximum = energy_bounds(b)
+    capacity = min(b.max_charge_kw, site.inverter_ac_limit_kw) * b.charge_efficiency * STEP_HOURS
+    floor = max(minimum, initial_energy(b) - future_grid_slots * capacity)
+    return min(maximum, floor + 1e-8) if b.capacity_kwh else 0.0
 
 
 def route_baseline_energy(
@@ -31,26 +43,41 @@ def route_baseline_energy(
     grid_available: bool,
     future_grid_slots: int,
 ) -> EnergyFlows:
+    floor = terminal_energy_floor(site, future_grid_slots)
+    return route_energy(
+        site,
+        energy_kwh,
+        load_kw,
+        solar_kw,
+        grid_available=grid_available,
+        minimum_end_energy_kwh=floor,
+        discharge_floor_kwh=floor,
+    )
+
+
+def route_energy(
+    site: Site,
+    energy_kwh: float,
+    load_kw: float,
+    solar_kw: float,
+    *,
+    grid_available: bool,
+    minimum_end_energy_kwh: float = 0.0,
+    discharge_floor_kwh: float = 0.0,
+    grid_charge_target_kwh: float = 0.0,
+) -> EnergyFlows:
     demand = finite_number(load_kw, "load", minimum=0.0)
     solar = finite_number(solar_kw, "solar", minimum=0.0)
-    if type(future_grid_slots) is not int or future_grid_slots < 0:
-        raise ValueError("future grid slots must be a nonnegative integer")
     battery = site.battery
     inverter = site.inverter_ac_limit_kw
-    minimum, maximum = energy_bounds(battery)
-    # Guard only physical end-SOC reachability; it does not inspect tariff or solar forecasts.
-    restoration_capacity = (
-        min(battery.max_charge_kw, inverter) * battery.charge_efficiency * STEP_HOURS
-    )
-    floor = max(minimum, initial_energy(battery) - future_grid_slots * restoration_capacity)
-    # A tiny, accounted reachability margin protects exact end-SOC comparisons from roundoff.
-    if battery.capacity_kwh > 0:
-        floor = min(maximum, floor + 1e-8)
+    floor = finite_number(minimum_end_energy_kwh, "minimum end energy", minimum=0.0)
+    protected = max(floor, finite_number(discharge_floor_kwh, "discharge floor", minimum=0.0))
+    target = max(floor, finite_number(grid_charge_target_kwh, "grid charge target", minimum=0.0))
     limits = battery_limits(
         battery,
         energy_kwh,
         grid_available=grid_available,
-        discharge_floor_kwh=floor if grid_available else None,
+        discharge_floor_kwh=protected if grid_available else None,
     )
     direct = min(demand, solar, inverter)
     surplus = max(0.0, solar - direct)
@@ -66,16 +93,18 @@ def route_baseline_energy(
     )
     grid_charge = 0.0
     restoration = False
+    grid_equivalent = 0.0
     if grid_available:
         after_solar = energy_kwh + battery.charge_efficiency * solar_charge * STEP_HOURS
-        if after_solar < floor:
+        if after_solar < target:
             discharge = 0.0
             grid_charge = min(
                 max(0.0, limits.charge_kw - solar_charge),
                 inverter,
-                (floor - after_solar) / (battery.charge_efficiency * STEP_HOURS),
+                (target - after_solar) / (battery.charge_efficiency * STEP_HOURS),
             )
-            restoration = grid_charge > 0
+            restoration = grid_charge > 0 and after_solar < floor
+            grid_equivalent = grid_charge
             # Resolve virtual opposite AC flows: divert PV to storage before rectifying grid power.
             diverted = min(direct, grid_charge)
             direct -= diverted
@@ -104,4 +133,5 @@ def route_baseline_energy(
         served,
         end,
         restoration,
+        grid_equivalent,
     )

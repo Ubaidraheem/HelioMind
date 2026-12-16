@@ -7,6 +7,7 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
+from app.engine.rules_report import RuleComparison, run_rule_comparisons
 from app.main import create_app
 
 
@@ -24,3 +25,8 @@ def block_real_http(monkeypatch: pytest.MonkeyPatch) -> None:
 def client() -> Iterator[TestClient]:
     with TestClient(create_app()) as test_client:
         yield test_client
+
+
+@pytest.fixture(scope="session")
+def rule_comparisons() -> tuple[RuleComparison, ...]:
+    return run_rule_comparisons()

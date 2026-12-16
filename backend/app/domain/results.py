@@ -6,6 +6,7 @@ from pydantic import AwareDatetime, Field, StrictBool, model_validator
 
 from app.domain.base import DomainModel, Fraction, Identifier, Label, NonNegative, Percentage
 from app.domain.models import ApplianceKind, Flexibility, Scenario, TariffKind
+from app.domain.rules import RuleRunMetadata
 from app.domain.weather import WeatherSeries
 
 
@@ -210,3 +211,4 @@ class PlanResult(DomainModel):
     intervals: Annotated[tuple[PlanInterval, ...], Field(min_length=96, max_length=96)]
     issues: tuple[FeasibilityIssue, ...]
     kpis: KPIReport
+    rule_metadata: RuleRunMetadata | None = None

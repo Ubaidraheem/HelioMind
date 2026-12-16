@@ -7,10 +7,10 @@
 - [x] User confirmed Phase 1 and supplied eight specification decisions.
 - [x] Phase 2: record decisions in `docs/ASSUMPTIONS.md` and prepare the M0-M12 checklist below.
 - [x] User approves the plan and explicitly proposed conventions, with deterministic shared scheduling, naive costed baseline SOC restoration, exact formulas, and continuous progress updates.
-- [ ] Phase 3: M0-M4 completed; M5-M12 each require a separate explicit proceed.
+- [ ] Phase 3: M0-M5 implemented (M5 household cost target missed and reported); M6-M12 require separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M0-M4 and the separate M4b preset-calibration checkpoint are complete. Stopped awaiting explicit proceed to M5; M5 is unstarted. `docs/BLUEPRINT.md` is unchanged; `docs/ASSUMPTIONS.md` is the approved companion specification. The user-approved AC/envelope values are applied; baseline pre-start remains excluded and is a separate labelled experiment only. Five presets miss the requested baseline 85-95% comfort band; the reasons remain explicit.
+M0-M5 implementation and M4b are complete; stopped at M5 awaiting explicit proceed to M6. The original M5 household cost-win target is not met and is reported under the user's explicit non-win requirement. All local tests/checks pass; M4b stands without retuning. `docs/BLUEPRINT.md` is unchanged. Baseline remains naive; rules improve/preserve reference comfort using the same physics/jobs/costs. M6 is unstarted.
 
 ## Rules for every module
 
@@ -33,7 +33,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 - [x] M3 Thermal and comfort model
 - [x] M4 Baseline simulator and battery model
 - [x] M4b Preset calibration (separate checkpoint)
-- [ ] M5 Rule-based smart decision engine
+- [x] M5 Rule-based smart decision engine (implemented; household cost acceptance missed and reported)
 - [ ] M6 LP optimizer
 - [ ] M7 API and persistence
 - [ ] M8 Design system and app shell
@@ -303,6 +303,34 @@ No physics assertion was relaxed. The prior test that assumed all preset scores 
 
 ## M5: Rule-based smart decision engine
 
+**Status:** Implementation complete, 2026-12-16; original household cost-win acceptance missed and explicitly reported. Implemented the shared chronological simulator/routing, preserving baseline outputs; forecast RC reachability for comfort preparation; solar-first/pre-peak storage, peak relaxation/discharge, price-aware night charging with 48-hour weather, outage reserve and five visible mode presets. A per-zone baseline comfort guard reruns worsened zones with baseline thermal controls, never choosing a policy based on cost. Mode/guard metadata is saved with results. No M6 implementation has started.
+
+**Computed findings:** All 120 reference comparisons (six presets, four configurations, five modes) preserve/improve comfort, with physical constraints checked. Balanced has 16 strict cost wins, 2 ties and 6 increases. Household costs more in all four cases while improving temperature comfort 75% -> 100%; original blueprint household cost-win acceptance is not met. School's two no-storage cases tie and two storage cases cost more due to inventory/losses. This is reported under the user's explicit non-win requirement, without M4b retuning or a cost-based fallback. Full report and assumptions retain all outcomes; no cost acceptance pass is claimed.
+
+**Actual files changed:** Added `backend/app/domain/rules.py`; `backend/app/engine/{simulation,rule_forecast,rules,modes,explanations,rules_report}.py`; `backend/tests/{m5_fixtures,test_rules,test_modes,test_explanations}.py`; `docs/M5_RULES_REPORT.md`. Updated `backend/app/domain/results.py` for serialized mode/guard metadata, `backend/app/engine/baseline.py` as the shared-runner wrapper, `dispatch.py` for common target-based physical routing, and test fixtures in `backend/tests/conftest.py`. Updated README, assumptions and this progress record. No preset/catalog/default-reference, thermal physics, scheduler, cost formulas, dependencies, frontend or blueprint changes.
+
+**Implementation/verification scope:** Same exact baseline M4b report after extraction. The 120-comparison regression checks every interval's energy balance, SOC dynamics/bounds, terminal inventory, run energy/completion, critical protection, per-zone comfort dominance and nonempty explained reasons. Branch tests cover tomorrow-only weather changes, cross-midnight cheap charging, non-cheap necessary outage charging, terminal outage preparation, reserve access, infeasible critical/terminal supply, cold-day comfort guard, fan cycling/run protection, out-of-band targets, empty occupancy, custom efficiency/SOC/inverter bounds, zero-retention RC forecasts, deterministic reruns and JSON snapshots. Mode tests validate saved parameters and measured result differences. Report consistency checks include every non-win; no physics test was relaxed.
+
+**Reproduce:** From `backend/`, `uv run --locked python -m app.engine.rules_report`; add `--output ../docs/M5_RULES_REPORT.md` to write UTF-8 Markdown. `simulate_rules` exposes the same scenario/weather/settings/schedule inputs as baseline plus optional validated mode controls. Root `python tools/tasks.py test`, `lint`, `build` run full-project checks.
+
+**Verification evidence:** Used the existing ignored local GNU Make 4.4.1 runner (`./.tools/make.exe`), equivalent to `python tools/tasks.py`.
+
+| Check | Result |
+| --- | --- |
+| `make test` | PASS: 423 backend tests (274 existing + 149 M5) and 6 frontend tests; no skips; real HTTP blocked |
+| `make lint` | PASS: ruff, ruff format (70 files), strict mypy (69 sources), TypeScript, ESLint, Prettier |
+| `make build` | PASS: TypeScript and Vite production bundle, 28 modules |
+| Baseline/document consistency | PASS: complete M4b baseline report and generated default reference unchanged; M5 report exactly matches all 120 fresh comparisons |
+| Reference physics/comfort | PASS: all 120 plans feasible, interval balance within 1e-12 kW, bounded SOC, actual ending energy >= initial; per-zone violation counts/DH no worse than baseline |
+| Rule explanations/metadata | PASS: all 11,520 reference decision intervals have nonempty known reasons/explanations and saved mode controls |
+| Scope/whitespace | PASS: `git diff --check`; blueprint, AGENTS.md, presets/catalog and thermal/scheduler/metrics formulas unchanged |
+
+Hosted CI has not run. Passing physical/tests checks does not imply the missed household cost objective passed.
+
+**Known limitations/acceptance:** Temperature-only comfort, simplified forecasting/greedy storage targets and inventory carryover remain explicit. No guarantee of cost reduction; negative simulated savings are retained. All reference modes achieve 100% endpoint temperature comfort, which does not claim humidity/clinical/real-world comfort. A warm-process local reference timing was roughly 0.216-0.248 s per mode plan including baseline and forecast; this is limited local evidence, not a performance guarantee or solver benchmark. No M6 work is authorized.
+
+**Commit:** `M5: Rule-based smart decision engine`. **Checkpoint:** stop, report the original cost-target miss and all comparisons; ask `Proceed to M6?`.
+
 **Files:** Create `backend/app/engine/rules.py`, `modes.py`, `explanations.py`; `backend/tests/test_rules.py`, `test_modes.py`, `test_explanations.py`. Update common dispatch/load helpers only as needed, assumptions for mode defaults, and progress.
 
 **Key functions/components:** Forecast-aware SOC targets, solar-first dispatch, surplus allocation, pre-cooling, peak discharge/setpoint relaxation, cheap-grid weak-solar charging, comfort override, critical-only outage mode. Five mode presets with documented weights used by the M6 objective evaluator. Same run obligations, inverter/battery/terminal constraints as baseline. Explain primary and concurrent actions, including terminal restoration and feasibility failures.
@@ -311,9 +339,10 @@ No physics assertion was relaxed. The prior test that assumed all preset scores 
 
 **Done when**
 
-- [ ] Reference acceptance passes; adverse scenarios report actual comfort and feasibility.
-- [ ] Every interval has a reason and explanation; mode parameters are auditable.
-- [ ] Full tests/linters pass; commit `M5: Rule-based smart decision engine`; stop.
+- [ ] Original household strict cost-win acceptance: **NOT MET**. Comfort improves and all constraints pass; cost rises. Reported honestly as explicitly required by the user, without retuning or faking a pass.
+- [x] All reference comfort-dominance/physical checks pass; adverse scenarios report actual comfort and infeasibility.
+- [x] Every interval has a reason and explanation; mode parameters are auditable.
+- [x] Full tests/linters/build pass; commit `M5: Rule-based smart decision engine`; stop at this checkpoint.
 
 ## M6: LP optimizer
 

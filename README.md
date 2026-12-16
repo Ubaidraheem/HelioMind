@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M4b — approved preset calibration.** The backend provides validated presets, offline weather, tariffs, solar, exact RC room dynamics, a shared deterministic appliance scheduler, hybrid-inverter/battery dispatch and computed baseline KPIs. M4b applies the approved per-zone AC capacities and envelope resistance estimates with documented physical assumptions. It exposes target misses and physical infeasibility. The FastAPI health endpoint and React connection page remain available; simulation API routes, smart rules, optimization and dashboards belong to later approved modules. No measured savings are claimed.
+**Current release: M5 — rule-based smart decision engine.** Baseline and five rule modes share validated M4b presets, offline weather, exact thermal/battery/inverter physics, deterministic appliance jobs and computed KPIs. Rules use forecast preparation/pre-cooling, peak relaxation/discharge, cheap charging and outage readiness, with a per-zone baseline comfort guard. All reference modes preserve or improve baseline comfort; cost wins are not universal and the original household cost-win target is missed. The health API and React connection page remain available; simulation API routes, optimizer and dashboards belong to later approved modules. All savings are simulated.
 
 ## Prerequisites
 
@@ -185,7 +185,33 @@ print(result.issues)  # Explicit critical/terminal/run infeasibility; never disg
 
 Supply 192 aligned weather intervals. The baseline returns 96 explained intervals and per-zone comfort. AC operates only during occupied hours at the preferred setpoint; PV serves load, surplus charges storage, and the battery covers deficits without tariff awareness. Costed grid charging preserves terminal SOC inside the same day. During outages only critical loads operate; reserve is usable, physical bounds remain hard, and insufficient critical supply makes the result ineligible for comparison.
 
-Appliance start times are scheduled by deterministic rules, **not optimized by the LP**. `build_shared_schedule` is the common scheduler for Baseline, Rules and Optimizer; optional supplied schedules must exactly match its deterministic output. Rules and Optimizer are not implemented in M4. [M4 assumptions](docs/ASSUMPTIONS.md#m4-baseline-storage-loads-and-accounting) define scheduling, battery/inverter boundaries, numerical tolerances and every metric. Results retain the editable load-heat and emissions estimates used to compute them. All reported savings are **simulated**; zero/nonpositive reference bills and infeasible runs yield no savings percentage.
+Appliance start times are scheduled by deterministic rules, **not optimized by the LP**. `build_shared_schedule` is the common scheduler for Baseline, Rules and the future Optimizer; supplied schedules must exactly match its deterministic output. [M4 assumptions](docs/ASSUMPTIONS.md#m4-baseline-storage-loads-and-accounting) define scheduling, battery/inverter boundaries, numerical tolerances and every metric. Results retain the editable load-heat and emissions estimates used to compute them. All reported savings are **simulated**; zero/nonpositive reference bills and infeasible runs yield no savings percentage.
+
+## Rule engine and five-mode comparison
+
+From `backend/`, reproduce all 120 preset/asset/mode comparisons offline:
+
+```sh
+uv run --locked python -m app.engine.rules_report
+```
+
+[M5 simulated comparison report](docs/M5_RULES_REPORT.md) gives baseline versus rule cost, savings, comfort, unmet degree-hours, peak grid kWh and battery cycles for every preset and configuration in all five modes. It also shows the actual parameter presets, reference mode effects and every non-winning case. Balanced reduces cost in 16 of 24 reference cases; all modes improve or preserve occupied comfort. Household costs more while moving from 75% to 100% temperature comfort. School storage cases can cost more because of following-day inventory targets and losses. Negative savings and ties remain visible; no cost-based fallback or preset-specific tuning forces a win.
+
+```python
+from app.domain.models import Mode
+from app.engine.rules import simulate_rules
+from app.engine.modes import get_mode
+
+scenario = scenario.with_updates(mode=Mode.BALANCED)
+parameters = get_mode(scenario.mode)  # Validated, editable estimate snapshot.
+result = simulate_rules(scenario, weather, parameters=parameters)
+print(result.kpis.model_dump())
+print(result.rule_metadata.model_dump())
+```
+
+Cost Saver, Balanced, Comfort First, Eco and Outage Ready differ in pre-cooling, relaxation, storage targets, fan cycling and declared future objective weights. The full 48-hour forecast makes following-day solar visible to night charging. Economic pre-cooling uses available solar/unprotected battery energy; forecast comfort preparation may import grid power. Peak relaxation remains in band. Critical-only outage operation, reserve access and terminal restoration share the baseline's physical constraints. Actual mode settings, comfort-guard zones and every interval's reasons are saved with results.
+
+The comfort guard reruns any worsened zone with baseline thermal control through the shared simulator; it never selects a plan because baseline costs less. No unmet temperature is clipped or hidden. The simulator remains temperature-only: humidity, perceived fan benefit, hourly marginal carbon and detailed HVAC design are not claimed. [M5 assumptions](docs/ASSUMPTIONS.md#m5-rule-engine-policy-and-fairness) document all control equations, numerical conventions, editable defaults and the missed household cost acceptance. The M4b calibration stands without further tuning; baseline still has no early cooling. The optimizer is M6 work and has not started.
 
 ## Simulation specification for later modules
 
@@ -198,7 +224,7 @@ These are binding design requirements for the later engine modules. See [ASSUMPT
 - Savings are always labelled **simulated**, computed from outputs, and compared under identical assumptions. Equipment prices, emission factors, and annualization are editable estimates.
 - Optimizer acceptance compares weighted objectives under the same weights. Cost Saver also checks electricity cost against rules within the documented tolerance.
 
-The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests, linters, a progress update, a named commit, and an explicit proceed gate. M5 requires a separate user proceed.
+The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests, linters, a progress update, a named commit, and an explicit proceed gate. M6 requires a separate user proceed.
 
 ## Credits
 
