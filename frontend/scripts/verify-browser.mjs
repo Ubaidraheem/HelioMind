@@ -5,6 +5,9 @@ import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 
 const origin = process.env.HELIOMIND_UI_URL ?? 'http://127.0.0.1:5173';
+const capture = process.env.HELIOMIND_CAPTURE_PREFIX ?? 'm8b';
+if (!/^m8b?$/.test(capture)) throw new Error('Capture prefix must be m8 or m8b.');
+const checkpoint = capture === 'm8b' ? 'M8b' : 'M8';
 const output = fileURLToPath(new URL('../../docs/assets/', import.meta.url));
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
@@ -28,6 +31,20 @@ async function settle(target) {
   await target.waitForFunction(
     () => getComputedStyle(document.querySelector('[data-reduced-motion]')).opacity === '1',
   );
+  // Audit resting token colors after route/nav transitions, not their interpolated frames.
+  await target.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          animation.effect?.getComputedTiming().iterations === Infinity ||
+          animation.playState === 'finished' ||
+          animation.playState === 'idle',
+      ),
+  );
+  await target.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
 }
 async function fits(target) {
   assert.equal(
@@ -37,6 +54,53 @@ async function fits(target) {
   );
 }
 async function audit(target, label) {
+  const textViolations = await target.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const probe = document.createElement('span');
+    document.body.append(probe);
+    const normalize = (name) => {
+      probe.style.color = root.getPropertyValue(`--${name}`);
+      return getComputedStyle(probe).color;
+    };
+    const allowed = new Set(['heading', 'body', 'muted', 'textAccent', 'surface'].map(normalize));
+    const primary = normalize('primary');
+    const dark = normalize('heading');
+    const link = normalize('textAccent');
+    const white = normalize('surface');
+    probe.remove();
+    const failures = [];
+    const visited = new Set();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (
+        !node.textContent.trim() ||
+        !(parent instanceof HTMLElement) ||
+        !parent.getClientRects().length ||
+        visited.has(parent)
+      )
+        continue;
+      visited.add(parent);
+      const style = getComputedStyle(parent);
+      let backing = parent;
+      while (
+        backing.parentElement &&
+        getComputedStyle(backing).backgroundColor === 'rgba(0, 0, 0, 0)'
+      )
+        backing = backing.parentElement;
+      const background = getComputedStyle(backing).backgroundColor;
+      if (style.color === primary) {
+        if (Number.parseFloat(style.fontSize) < 24 || background !== dark)
+          failures.push(`Bright cyan text needs >=24px and dark slate: ${parent.className}`);
+      } else if (!allowed.has(style.color))
+        failures.push(`Unapproved text color ${style.color}: ${parent.className}`);
+      if (style.color === link && background !== white)
+        failures.push(`Small darker-cyan text needs solid white: ${parent.className}`);
+    }
+    return failures;
+  });
+  assert.deepEqual(textViolations, [], `${label} text roles`);
   const result = await new AxeBuilder({ page: target })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
@@ -76,7 +140,7 @@ try {
   assert.equal(favicon.status(), 200);
   assert((await favicon.text()).includes('<svg'));
   await audit(page, 'Desktop shell');
-  await page.screenshot({ path: `${output}/m8-shell-desktop.png`, fullPage: true });
+  await page.screenshot({ path: `${output}/${capture}-shell-desktop.png`, fullPage: true });
   await page.keyboard.press('Tab');
   assert.equal(
     await page
@@ -102,7 +166,7 @@ try {
   await page.setViewportSize({ width: 768, height: 1024 });
   await fits(page);
   await audit(page, 'Tablet shell');
-  await page.screenshot({ path: `${output}/m8-shell-tablet.png`, fullPage: true });
+  await page.screenshot({ path: `${output}/${capture}-shell-tablet.png`, fullPage: true });
   const routes = [
     ['Timeline Explorer', '/timeline'],
     ['Welcome and Setup Wizard', '/setup'],
@@ -134,7 +198,7 @@ try {
   await settle(page);
   await fits(page);
   await audit(page, 'Design gallery');
-  await page.screenshot({ path: `${output}/m8-design.png`, fullPage: true });
+  await page.screenshot({ path: `${output}/${capture}-design.png`, fullPage: true });
   const ratios = await page
     .locator('.contrast-card tbody tr')
     .evaluateAll((rows) =>
@@ -247,11 +311,12 @@ try {
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
   const report = [
-    '# M8 browser and accessibility verification',
+    `# ${checkpoint} browser and accessibility verification`,
     '',
     `Real headless Chrome against ${origin}, API live, ${browser.version()}. Screenshots show the actual shell with available saved-scenario context; no sample KPI results are supplied. Automated checks support, but do not certify, complete WCAG conformance.`,
     '',
     ...checks.map((value) => `- PASS: ${value}`),
+    '- PASS: rendered text uses approved slate/inverse roles; bright cyan is >=24px on dark slate; darker-cyan text has a solid white backing',
     '- PASS: no page errors, external HTTP requests, or missing packaged fonts',
     '',
     '## Main text pairs',
@@ -262,20 +327,20 @@ try {
     '',
     '## Screenshots',
     '',
-    '![Desktop shell](assets/m8-shell-desktop.png)',
+    `![Desktop shell](assets/${capture}-shell-desktop.png)`,
     '',
-    '![Tablet shell](assets/m8-shell-tablet.png)',
+    `![Tablet shell](assets/${capture}-shell-tablet.png)`,
     '',
-    '![Design gallery](assets/m8-design.png)',
+    `![Design gallery](assets/${capture}-design.png)`,
     '',
   ].join('\n');
   await writeFile(
-    fileURLToPath(new URL('../../docs/M8_UI_REPORT.md', import.meta.url)),
+    fileURLToPath(new URL(`../../docs/${checkpoint.toUpperCase()}_UI_REPORT.md`, import.meta.url)),
     report,
     'utf-8',
   );
   console.log(
-    `PASS: ${checks.length} browser check groups. Screenshots and docs/M8_UI_REPORT.md written.`,
+    `PASS: ${checks.length} browser check groups. ${checkpoint} screenshots and report written.`,
   );
 } finally {
   await browser.close();

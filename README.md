@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M8 — Design system and app shell.** A responsive React workspace now has all nine screen routes, a complete token palette, locally bundled fonts, accessible primitives, a `/design` gallery, actual saved-scenario switching and visible assumptions. Unbuilt screens use honest empty states; the M9 setup wizard and M10 dashboards have not started. API responses now negotiate gzip compression without changing results. M7's four-strategy APIs, SQLModel/SQLite/Alembic snapshots, CSV, explicit cash bills/inventory credits and gross-bill headline savings remain available. All figures are simulated with perfect foresight. PDF remains the authorized `TODO M12`/501.
+**Current release: M8b — Color refinement.** The M8 workspace now uses neutral slate text and cyan brand fills/accents. Accessible darker cyan handles small links and contrast-critical boundaries; bright cyan value text is large and backed by dark slate. All nine screen routes, offline fonts, primitives, `/design`, real saved-scenario context and assumptions remain available. Unbuilt screens use honest empty states; M9 and later modules have not started. Numerical results, APIs and gzip transport are unchanged. All figures are simulated with perfect foresight. PDF remains the authorized `TODO M12`/501.
 
 ## Prerequisites
 
@@ -74,11 +74,11 @@ PROGRESS.md          Approved M0–M12 plan and checkpoint evidence
 
 React 18, strict TypeScript, Tailwind, FastAPI, and Pydantic v2 follow the blueprint. The complete M8 palette and typography/spacing/radius/shadow/motion tokens live in `frontend/src/design/tokens.ts`. Both development servers stop when the runner is interrupted or either server fails.
 
-## M8 workspace and design system
+## M8 workspace and M8b color refinement
 
 Run `python tools/tasks.py dev` and visit [the shell](http://127.0.0.1:5173/), [the design gallery](http://127.0.0.1:5173/design), or [the assumptions summary](http://127.0.0.1:5173/assumptions). The sidebar links all nine blueprint screens. Desktop uses a full sidebar, tablet an icon rail with accessible names, and narrow screens a keyboard-contained navigation dialog. Unbuilt screen contents are explicitly labelled previews with EmptyState, not fabricated dashboards. The selector loads the twenty most recent saved scenarios from `/api/scenarios`; changing it preserves the actual scenario name/date/mode context across routes. It does not run a new simulation. Empty, loading, error, timeout and retry states remain explicit.
 
-The exact palette, energy colors, body/muted text and white surface tokens are shared by Tailwind and CSS variables. Source tests reject raw hex/RGB/HSL colors and built-in palette shortcuts outside the token file. Midnight is limited to logo geometry and pressed button states; the palette demonstrates it with a small logo rather than a large dark fill. The SVG logo and favicon share one token-derived source; Vite serves/builds the favicon and full downloadable assumptions specification, so neither needs a duplicated color or document source.
+The exact palette, energy colors, body/muted text and white surface tokens are shared by Tailwind and CSS variables. M8b's approved palette overrides the original blueprint text colors: headings are neutral slate, body and muted text retain their slate roles, and primary/accent cyan supplies fills and decorative graphics. Source tests reject raw hex/RGB/HSL colors and built-in palette shortcuts outside the token file. Midnight is confined to logo geometry; pressed buttons use a supporting light fill with dark slate text. The SVG logo and favicon share one token-derived source; Vite serves/builds the favicon and full downloadable assumptions specification, so neither needs a duplicated color or document source.
 
 Plus Jakarta Sans Variable and Inter Variable are installed through Fontsource npm packages and bundled locally. Fonts need no internet connection once dependencies/assets are installed. Figures use tabular numerals. Buttons, Card, Stat, Tabs, Slider, Select, Stepper, Tooltip, Badge, Skeleton, EmptyState, Toast and SimulatedBadge are shown in `/design`. The gallery controls are labelled design previews, not model controls. Stat uses an honest empty value until data exists, and always includes SimulatedBadge. Tabs support roving focus/arrow/Home/End; inputs retain native keyboard controls; tooltips support focus, hover, click, Escape and blur; toasts announce politely, pause on hover/focus and can be dismissed. Skip navigation, route-heading focus, focus rings, reduced-motion routing and CSS animation reduction are included.
 
@@ -88,16 +88,18 @@ Main enabled text/control contrast ratios (unrounded values determine test accep
 | --- | ---: |
 | Body / white | 10.35:1 |
 | Body / page tint | 8.55:1 |
-| Heading / white | 10.20:1 |
-| Heading / page tint | 8.42:1 |
+| Heading / white | 14.63:1 |
+| Heading / page tint | 12.07:1 |
 | Muted / white | 4.76:1 |
-| White / primary button | 4.87:1 |
-| White / primary hover | 10.20:1 |
-| White / pressed button | 17.75:1 |
-| Heading / secondary button | 8.42:1 |
-| Heading / secondary hover | 7.59:1 |
+| Slate / cyan primary button | 6.37:1 |
+| Slate / primary hover | 7.55:1 |
+| Slate / pressed button | 9.82:1 |
+| Heading / secondary button | 12.07:1 |
+| Heading / secondary hover | 10.89:1 |
+| Accessible cyan text / white | 4.641171:1 |
+| Large cyan figure / dark slate | 6.37:1 |
 
-All normal-text pairs pass 4.5:1; focus/input borders pass 3:1, and muted text also passes on the worst-case frosted surface. Battery/peak badges use colored dots on white because the bright fills do not meet normal-text contrast with body slate. Color is accompanied by text. These checks and automated browser scans support accessibility; they are not a complete independent WCAG certification.
+All normal-text pairs pass 4.5:1; input borders and the darker outer edge of the cyan focus ring pass 3:1. Bright brand cyan is not used for light-surface text: its white contrast is only 2.296593:1. Small cyan links use the slightly deeper `textAccent` token on solid white (computed ratio 4.641170905585956:1), and bright cyan figures are at least 36px on dark slate. Desktop decorative icons use cyan with labels; contrast-critical icon-only controls/tablet icons use the darker cyan. Battery/peak badges retain labelled dots on white. These checks and automated browser scans support accessibility; they are not a complete independent WCAG certification. [M8b assumptions](docs/ASSUMPTIONS.md#m8b-color-refinement) record exact role values and the contrast margin.
 
 With the development servers running, reproduce the actual browser captures/checks from `frontend/`:
 
@@ -105,13 +107,13 @@ With the development servers running, reproduce the actual browser captures/chec
 npm run verify:browser
 ```
 
-The script uses installed Chrome headlessly. On a machine without Chrome, run `npx playwright install chromium` and set `HELIOMIND_CHROME_CHANNEL=chromium` (PowerShell: `$env:HELIOMIND_CHROME_CHANNEL='chromium'`). It checks desktop 1440×1000, tablet 768×1024 and mobile 390×844 layouts, all nine destinations, actual API connectivity, local fonts/favicon, keyboard controls, modal focus, normal/reduced motion and automated WCAG A/AA scans on five surfaces. No real external HTTP is used. Screenshots depict the actual current workspace without sample KPI results. [Browser evidence](docs/M8_UI_REPORT.md) contains the checks and full contrast table.
+The script uses installed Chrome headlessly. On a machine without Chrome, run `npx playwright install chromium` and set `HELIOMIND_CHROME_CHANNEL=chromium` (PowerShell: `$env:HELIOMIND_CHROME_CHANNEL='chromium'`). It checks desktop 1440×1000, tablet 768×1024 and mobile 390×844 layouts, all nine destinations, actual API connectivity, local fonts/favicon, keyboard controls, modal focus, normal/reduced motion and automated WCAG A/AA scans on five surfaces. It also checks rendered text roles and forbids small/light-surface bright cyan text. No real external HTTP is used. Screenshots depict the actual current workspace without sample KPI results. [M8b browser evidence](docs/M8B_UI_REPORT.md) contains the checks and full contrast table. Historical [M8 evidence](docs/M8_UI_REPORT.md) and its original images are retained; the default capture prefix is now `m8b`.
 
-![M8 desktop shell](docs/assets/m8-shell-desktop.png)
+![M8b desktop shell](docs/assets/m8b-shell-desktop.png)
 
-![M8 tablet shell](docs/assets/m8-shell-tablet.png)
+![M8b tablet shell](docs/assets/m8b-shell-tablet.png)
 
-![M8 design gallery](docs/assets/m8-design.png)
+![M8b design gallery](docs/assets/m8b-design.png)
 
 ### Gzip transport measurement
 

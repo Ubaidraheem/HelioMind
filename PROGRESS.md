@@ -10,7 +10,7 @@
 - [ ] Phase 3: M0-M8 implemented; historical M5 cost miss addressed by M5c. M9-M12 require separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M0-M8 and M4b/M5b/M5c are complete. M8 adds the token-based design system, offline fonts, accessible primitives, responsive nine-screen shell, actual saved-scenario context, assumptions, design gallery and requested API gzip transport. Unbuilt views are honest EmptyState previews. All accepted M7/M6 numerical results/defaults remain unchanged. M8 stops at `Proceed to M9?`; no M9 work has started. Historical calibration/fairness/solar/optimizer/API evidence remains recorded below.
+M0-M8 and M4b/M5b/M5c/M8b are complete. M8b refines the M8 workspace to neutral slate text and cyan brand fills/accents, with contrast-safe darker cyan and large-value foreground rules. Unbuilt views remain honest EmptyState previews. All accepted M7/M6 numerical results/defaults and gzip transport remain unchanged. M8b stops at `Proceed to M9?`; no M9 work has started. Historical calibration/fairness/solar/optimizer/API/design evidence remains recorded below.
 
 ## Rules for every module
 
@@ -39,6 +39,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 - [x] M6 LP optimizer
 - [x] M7 API and persistence (separate checkpoint; awaiting M8 authorization)
 - [x] M8 Design system and app shell (separate checkpoint; awaiting M9 authorization)
+- [x] M8b Color refinement (separate checkpoint; awaiting M9 authorization)
 - [ ] M9 Setup wizard
 - [ ] M10 Dashboard and Timeline Explorer
 - [ ] M11 What-If Lab, Resilience and Investment Advisor
@@ -488,6 +489,28 @@ Hosted CI has not run. Passing physical/tests checks does not imply the missed h
 
 - [x] Shell/primitives work at tablet width, meet checked AA contrast, and use token colors only.
 - [x] Full tests/linters/type checks/build and real browser verification pass; commit `M8: Design system and app shell`; stop.
+
+## M8b: Color refinement
+
+**Status:** Complete, 2026-12-17. Separately approved design amendment only. Headings use neutral slate, body/muted retain their slate roles, and cyan is the primary fill/accent. Supporting fills/gradients and energy semantics remain. Midnight is confined to the logo; pressed buttons use a supporting light fill with slate text. M9 remains unstarted.
+
+**Changes/files:** Updated frontend tokens/theme/CSS, Stat's presentation-only emphasis variant, `/design` palette/specimens and contrast table; source color-role/contrast/primitive tests; browser verification script; README/ASSUMPTIONS/PROGRESS. Added `docs/M8B_UI_REPORT.md` and three fresh `docs/assets/m8b-*.png` captures. Original M8 report/images are retained as historical evidence. No dependency, backend, simulation, preset, tariff, numerical tolerance or result changes.
+
+**Contrast/decisions:** Brand cyan on white is only 2.296593:1, so bright cyan text is restricted to >=24px on a dark slate background (the demonstrated value is 36px), where it reaches 6.369749:1. Default light-surface values stay slate. Small cyan text uses a solid white backing and the final slightly deeper cyan within the user-approved approximate shade: computed ratio **4.641170905585956:1**. The initial nominal 4.522788:1 reference shade produced a browser observation of 4.46:1 during compositing; adding color margin fixed it without lowering any threshold. Focus has a bright outline and darker outer edge (4.641171:1 white / 3.830250:1 page). Decorative labelled icons use brand cyan; contrast-critical/tablet icon-only strokes use darker cyan. Slider/step/tab boundaries remain visible.
+
+**Main ratios:** Heading/white 14.628718:1, heading/page 12.072739:1; body/white 10.354746:1, body/page 8.545529:1; muted/white 4.758843:1; slate/primary 6.369749:1, hover 7.554021:1, pressed 9.818321:1; secondary 12.072739:1, secondary hover 10.885036:1. The complete table is computed from tokens in the gallery and report.
+
+**Tests:** Root `python tools/tasks.py test` passes **667 backend tests in 231.49 s and 74 frontend tests**, no skips. Eight additional frontend cases cover new contrast pairs, approved brand/text roles, foreground restrictions and the dark value-panel variant; all prior physical/API/front-end behavior remains tested. Real browser checks assert every rendered text color belongs to approved slate/inverse roles, bright cyan text is large/dark-backed and darker-cyan text is white-backed. Exact role scans wait for finite nav/route transitions to settle instead of misclassifying interpolation frames; thresholds are unchanged. All ten existing browser groups and automated WCAG A/AA scans on desktop/tablet shell, desktop/tablet gallery and mobile navigation pass. No external HTTP/page errors. Fresh desktop (1440px), tablet (768px) and full gallery images were inspected visually.
+
+**Linters/build:** Root `python tools/tasks.py lint` passes ruff/format (116 files), strict mypy (115 source files), TypeScript, ESLint and Prettier. Root production build passes (2686 modules; JS 349.22 kB / 114.31 kB gzip; CSS 32.14 kB / 9.10 kB gzip), with packaged fonts, favicon and updated assumptions download. Browser script formatting was fixed before the final passing lint. `git diff --check` passes. Hosted CI was not observed; local equivalents pass.
+
+**Reproduce:** Root `python tools/tasks.py dev`; open `/` and `/design`. Root tests/lint/build as above. From frontend `npm run verify:browser` now saves M8b evidence by default. Full numeric contrast derivation and binding palette table are in `docs/ASSUMPTIONS.md#m8b-color-refinement`.
+
+**Scope/issues:** Only the authorized color refinement and its supporting accessible presentation/tests/documentation. No invented result values and no M9 implementation. No blocking issue remains; automated browser checks support accessibility without claiming independent full certification.
+
+**Commit:** `M8b: Color refinement` (exact hash supplied in checkpoint report/Git log).
+
+**User checkpoint:** Stop, report fresh images/contrast and ask `Proceed to M9?`.
 
 ## M9: Setup wizard
 

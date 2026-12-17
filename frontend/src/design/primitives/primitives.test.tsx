@@ -18,6 +18,12 @@ import { ToastProvider } from './Toast';
 import { useToast } from './toast-context';
 
 describe('buttons and information primitives', () => {
+  it('offers a dark value panel for large cyan figures without inventing a result', () => {
+    const { container } = render(<Stat label="Bill preview" value="—" unit="PKR" emphasis />);
+    expect(container.querySelector('.stat')).toHaveClass('stat-emphasis');
+    expect(screen.getByText('Simulated')).toBeVisible();
+    expect(screen.getByText('PKR')).toBeVisible();
+  });
   it('uses native keyboard activation and blocks disabled/loading actions', async () => {
     const click = vi.fn();
     const user = userEvent.setup();

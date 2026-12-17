@@ -48,7 +48,7 @@ export function DesignPage() {
         <div className="gallery-heading">
           <span className="eyebrow">01 / FOUNDATIONS</span>
           <h2 id="palette-heading">An optimistic palette.</h2>
-          <p>Ocean blues anchor the workspace. Energy colors add meaning, with labels alongside.</p>
+          <p>Slate keeps text calm and readable. Cyan brings the workspace into focus.</p>
         </div>
         <Card className="palette-card">
           <div className="palette-grid">
@@ -67,9 +67,13 @@ export function DesignPage() {
             ))}
           </div>
           <p className="gallery-note">
-            Midnight is reserved for the logo and pressed buttons. Bright semantic colors are paired
-            with labels; battery and peak badges use colored dots on white for readable text.
+            Bright cyan is for fills and graphic accents. Small cyan text uses the darker textAccent
+            token on white. Bright cyan figures appear only at large sizes on dark slate. Midnight
+            stays inside the logo; energy colors keep their labels.
           </p>
+          <a className="text-link" href="#contrast-heading">
+            Accessible cyan link · contrast checked below
+          </a>
         </Card>
       </section>
       <section aria-labelledby="type-heading">
@@ -228,6 +232,7 @@ export function DesignPage() {
         </div>
         <div className="gallery-grid">
           <Stat
+            emphasis
             label="Gross bill preview"
             value="—"
             unit="PKR"

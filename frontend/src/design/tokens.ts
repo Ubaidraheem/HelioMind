@@ -1,12 +1,14 @@
 export const tokens = {
   colors: {
-    primary: '#0077B6',
+    primary: '#00BCD4',
+    supportBlue: '#0077B6',
     secondary: '#0096C7',
-    accent: '#00B4D8',
+    accent: '#00BCD4',
+    textAccent: '#00818D',
     highlight: '#48CAE4',
     soft: '#90E0EF',
     fill: '#ADE8F4',
-    heading: '#023E8A',
+    heading: '#1E293B',
     body: '#334155',
     muted: '#64748B',
     page: '#CAF0F8',
@@ -33,15 +35,17 @@ export const tokens = {
   },
   radii: { control: '10px', card: '16px', pill: '999px' },
   shadows: {
-    card: '0 8px 32px -12px rgb(2 62 138 / 0.12)',
-    floating: '0 16px 48px -16px rgb(2 62 138 / 0.22)',
+    card: '0 8px 32px -12px rgb(30 41 59 / 0.10)',
+    floating: '0 16px 48px -16px rgb(30 41 59 / 0.20)',
+    focus: '0 0 0 4px var(--surface), 0 0 0 6px var(--textAccent)',
   },
   surfaces: { glass: 'rgb(255 255 255 / 0.96)' },
   motion: { fast: 0.15, route: 0.2, slow: 0.25, ease: [0.22, 1, 0.36, 1] },
   layout: { sidebar: '248px', rail: '80px', content: '1360px' },
 } as const;
 
-// Bright fills are accents, never white-on-bright body text. Audit actual text pairs.
+// Bright cyan is a fill/decorative accent; text uses slate or textAccent on white.
+// Cyan figures are at least 24px on the dark slate value surface, never on light surfaces.
 export const textPairs = [
   { name: 'Body / white', foreground: tokens.colors.body, background: tokens.colors.surface },
   { name: 'Body / page tint', foreground: tokens.colors.body, background: tokens.colors.page },
@@ -52,11 +56,32 @@ export const textPairs = [
     background: tokens.colors.page,
   },
   { name: 'Muted / white', foreground: tokens.colors.muted, background: tokens.colors.surface },
-  { name: 'Primary button', foreground: tokens.colors.surface, background: tokens.colors.primary },
-  { name: 'Primary hover', foreground: tokens.colors.surface, background: tokens.colors.heading },
-  { name: 'Pressed button', foreground: tokens.colors.surface, background: tokens.colors.midnight },
+  { name: 'Primary button', foreground: tokens.colors.heading, background: tokens.colors.primary },
+  { name: 'Primary hover', foreground: tokens.colors.heading, background: tokens.colors.highlight },
+  { name: 'Pressed button', foreground: tokens.colors.heading, background: tokens.colors.soft },
   { name: 'Secondary button', foreground: tokens.colors.heading, background: tokens.colors.page },
   { name: 'Secondary hover', foreground: tokens.colors.heading, background: tokens.colors.fill },
+  {
+    name: 'Accessible cyan text / white',
+    foreground: tokens.colors.textAccent,
+    background: tokens.colors.surface,
+  },
+  {
+    name: 'Active sidebar / cyan',
+    foreground: tokens.colors.heading,
+    background: tokens.colors.primary,
+  },
+  { name: 'Badge / cyan', foreground: tokens.colors.heading, background: tokens.colors.primary },
+  {
+    name: 'Large cyan figure / dark slate',
+    foreground: tokens.colors.primary,
+    background: tokens.colors.heading,
+  },
+  {
+    name: 'Inverse unit / dark slate',
+    foreground: tokens.colors.surface,
+    background: tokens.colors.heading,
+  },
   { name: 'Solar badge', foreground: tokens.colors.body, background: tokens.colors.solar },
   {
     name: 'Battery badge (dot on white)',

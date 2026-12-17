@@ -28,17 +28,15 @@ describe('single source of color truth', () => {
     }
     expect(violations).toEqual([]);
   });
-  it('required blueprint palette values remain exact', () => {
+  it('supporting blueprint fills and energy semantics remain exact', () => {
     const blueprint = readFileSync(resolve('../docs/BLUEPRINT.md'), 'utf-8').toUpperCase();
     for (const name of [
-      'primary',
+      'supportBlue',
       'secondary',
-      'accent',
       'highlight',
       'soft',
       'fill',
       'page',
-      'heading',
       'midnight',
       'body',
       'muted',
@@ -49,12 +47,26 @@ describe('single source of color truth', () => {
     ] as const)
       expect(blueprint).toContain(tokens.colors[name]);
   });
-  it('midnight is confined to logo geometry and pressed-state CSS', () => {
+  it('matches the user-approved M8b text and brand roles', () => {
+    const approved = readFileSync(resolve('../docs/ASSUMPTIONS.md'), 'utf-8').split(
+      '## M8b: Color refinement',
+    )[1];
+    expect(approved).toBeDefined();
+    const rows = new Map(
+      [...(approved ?? '').matchAll(/^\| `([A-Za-z]+)` \| `(#[\dA-F]{6})` \|/gm)].map((match) => [
+        match[1],
+        match[2],
+      ]),
+    );
+    for (const role of ['primary', 'accent', 'heading', 'body', 'muted', 'textAccent'] as const)
+      expect(rows.get(role)).toBe(tokens.colors[role]);
+  });
+  it('midnight is confined to logo geometry and never becomes text', () => {
     const files = sources(resolve('src'));
     const violations = files
       .filter((file) => !['tokens.ts', 'logo.ts', 'color-policy.test.ts'].includes(basename(file)))
       .filter((file) => {
-        const contents = readFileSync(file, 'utf-8').replace(/\.button:active\s*\{[^}]*\}/g, '');
+        const contents = readFileSync(file, 'utf-8');
         return /tokens\.colors\.midnight|var\(--midnight\)/.test(contents);
       });
     expect(violations).toEqual([]);

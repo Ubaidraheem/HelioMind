@@ -15,8 +15,18 @@ describe('WCAG sRGB contrast', () => {
     expect(() => luminance('invalid')).toThrow();
   });
   it('focus and input-boundary pairs pass non-text contrast', () => {
-    expect(contrastRatio(tokens.colors.primary, tokens.colors.page)).toBeGreaterThanOrEqual(3);
+    // Cyan alone fails on light surfaces. The compound focus ring has a dark-cyan outer edge.
+    expect(contrastRatio(tokens.colors.textAccent, tokens.colors.page)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(tokens.colors.textAccent, tokens.colors.surface)).toBeGreaterThanOrEqual(
+      3,
+    );
     expect(contrastRatio(tokens.colors.muted, tokens.colors.surface)).toBeGreaterThanOrEqual(3);
+  });
+  it('keeps bright cyan out of light-surface text and small foreground roles', () => {
+    expect(contrastRatio(tokens.colors.primary, tokens.colors.surface)).toBeLessThan(3);
+    expect(contrastRatio(tokens.colors.textAccent, tokens.colors.page)).toBeLessThan(4.5);
+    expect(contrastRatio(tokens.colors.primary, tokens.colors.heading)).toBeGreaterThanOrEqual(4.5);
+    expect(tokens.shadows.focus).toContain('var(--textAccent)');
   });
   it('muted text passes on the worst-case 96% frosted surface over page tint', () => {
     const backdrop = tokens.colors.page;

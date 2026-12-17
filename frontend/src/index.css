@@ -44,10 +44,12 @@
   }
   :focus-visible {
     outline: 2px solid var(--primary);
-    outline-offset: 4px;
+    outline-offset: 2px;
+    box-shadow: var(--focus-ring-shadow);
   }
   h1:focus {
     outline: none;
+    box-shadow: none;
   }
   button,
   input,
@@ -157,16 +159,24 @@
   color: var(--heading);
 }
 .nav-link.nav-active {
-  background: var(--page);
+  background: var(--primary);
   color: var(--heading);
   font-weight: 650;
+  border-left: 3px solid var(--textAccent);
+  padding-left: 11px;
+}
+.nav-link > svg {
+  color: var(--primary);
+}
+.nav-link.nav-active > svg {
+  color: var(--heading);
 }
 .nav-active::after {
   content: '';
   margin-left: auto;
   width: 5px;
   height: 5px;
-  background: var(--primary);
+  background: var(--heading);
   border-radius: 50%;
 }
 .sidebar-bottom {
@@ -190,12 +200,12 @@
   font-weight: 500;
 }
 .small-orbit {
-  color: var(--heading);
+  color: var(--primary);
 }
 .sidebar-note > svg {
   margin-left: auto;
   flex-shrink: 0;
-  color: var(--heading);
+  color: var(--primary);
 }
 .app-body {
   margin-left: var(--sidebar-width);
@@ -285,7 +295,7 @@
   min-width: 40px;
   min-height: 40px;
   border-radius: var(--radius-control);
-  color: var(--heading);
+  color: var(--textAccent);
 }
 .icon-link:hover {
   background: var(--page);
@@ -459,7 +469,7 @@ main {
   height: 62px;
   border-radius: 18px;
   background: var(--page);
-  color: var(--heading);
+  color: var(--primary);
   display: grid;
   place-items: center;
   border: 1px solid var(--fill);
@@ -563,15 +573,15 @@ main {
 }
 .button-primary {
   background: var(--primary);
-  color: var(--surface);
+  color: var(--heading);
 }
 .button-primary:hover {
-  background: var(--heading);
+  background: var(--highlight);
 }
 .button-secondary {
   background: var(--page);
   color: var(--heading);
-  border-color: var(--primary);
+  border-color: var(--textAccent);
 }
 .button-secondary:hover {
   background: var(--fill);
@@ -584,8 +594,8 @@ main {
   background: var(--page);
 }
 .button:active {
-  background: var(--midnight);
-  color: var(--surface);
+  background: var(--soft);
+  color: var(--heading);
 }
 .button:disabled {
   opacity: 0.55;
@@ -613,7 +623,7 @@ main {
   line-height: 1.35;
   font-weight: 550;
   white-space: nowrap;
-  background: var(--page);
+  background: var(--primary);
   color: var(--heading);
 }
 .badge-solar {
@@ -659,6 +669,15 @@ main {
   font-family: theme('fontFamily.body');
   font-size: 12px;
   margin-left: 9px;
+}
+.stat-emphasis .stat-value {
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  color: var(--primary);
+  background: var(--heading);
+}
+.stat-emphasis .stat-unit {
+  color: var(--surface);
 }
 .stat-description {
   font-size: 11px;
@@ -719,7 +738,36 @@ code {
   width: 100%;
   min-height: 28px;
   cursor: pointer;
-  accent-color: var(--primary);
+  appearance: none;
+  background: var(--transparent);
+}
+.slider-field input::-webkit-slider-runnable-track {
+  height: 6px;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: var(--page);
+}
+.slider-field input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border: 2px solid var(--heading);
+  border-radius: 50%;
+  background: var(--primary);
+}
+.slider-field input::-moz-range-track {
+  height: 4px;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: var(--page);
+}
+.slider-field input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--heading);
+  border-radius: 50%;
+  background: var(--primary);
 }
 .slider-extents {
   display: flex;
@@ -742,8 +790,8 @@ code {
 }
 .tab-list > button[aria-selected='true'] {
   color: var(--heading);
-  background: var(--page);
-  border-bottom-color: var(--primary);
+  background: var(--primary);
+  border-bottom-color: var(--textAccent);
   font-weight: 600;
 }
 .tab-panel {
@@ -799,8 +847,9 @@ code {
 .stepper [aria-current='step'] .step-number,
 .stepper .step-complete .step-number {
   background: var(--primary);
-  color: var(--surface);
-  border-color: var(--primary);
+  color: var(--heading);
+  border-color: var(--textAccent);
+  border-width: 2px;
 }
 .tooltip-wrap {
   position: relative;
@@ -809,7 +858,7 @@ code {
 .tooltip-trigger {
   padding: 10px;
   border-radius: 50%;
-  color: var(--heading);
+  color: var(--textAccent);
 }
 .tooltip-content {
   position: absolute;
@@ -1079,7 +1128,8 @@ tbody tr:last-child td {
   max-width: 800px;
 }
 .text-link {
-  color: var(--primary);
+  color: var(--textAccent);
+  background: var(--surface);
   text-decoration: underline;
   text-underline-offset: 4px;
   font-size: 12px;
@@ -1108,6 +1158,12 @@ tbody tr:last-child td {
 }
 
 @media (max-width: 1100px) {
+  .nav-link > svg {
+    color: var(--textAccent);
+  }
+  .nav-link.nav-active > svg {
+    color: var(--heading);
+  }
   .sidebar-container {
     width: var(--rail-width);
   }
