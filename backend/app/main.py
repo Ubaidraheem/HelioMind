@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from starlette.middleware.base import RequestResponseEndpoint
+from starlette.middleware.gzip import GZipMiddleware
 from starlette.responses import Response
 
 from app.api import compare, export, presets, scenarios, simulate, sites, weather
@@ -49,6 +50,7 @@ def create_app(
         responses={status: {"model": ErrorResponse} for status in (400, 404, 409, 422, 500, 501)},
     )
     application.state.services = state
+    application.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
     install_error_handlers(application)
 
     @application.middleware("http")

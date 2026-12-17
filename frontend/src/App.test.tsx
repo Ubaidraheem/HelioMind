@@ -1,100 +1,183 @@
-import { act, render, screen } from '@testing-library/react';
+import { render, screen, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-
 import App from './App';
+import { workspaceScreens } from './app/navigation';
 
-function healthyResponse(): Response {
-  return new Response(JSON.stringify({ status: 'ok', service: 'heliomind-api' }));
+function requestUrl(input: RequestInfo | URL): string {
+  return typeof input === 'string' ? input : 'url' in input ? input.url : input.href;
 }
 
-describe('workspace health connection', () => {
-  it('shows the loading state until the actual request resolves', async () => {
-    let finish: ((response: Response) => void) | undefined;
-    const fetchMock = vi.fn<typeof fetch>(
-      () =>
-        new Promise<Response>((resolve) => {
-          finish = resolve;
-        }),
-    );
-    vi.stubGlobal('fetch', fetchMock);
-    render(<App />);
+function setup(scenarios: unknown[] = []) {
+  window.history.replaceState({}, '', '/');
+  vi.stubGlobal('scrollTo', vi.fn());
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>((input) =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify(
+            requestUrl(input).includes('/health')
+              ? { status: 'ok', service: 'heliomind-api' }
+              : { scenarios },
+          ),
+        ),
+      ),
+    ),
+  );
+}
+const saved = [
+  { id: 'one', name: 'Saved household', metadata: { date: '2026-06-15', mode: 'balanced' } },
+  { id: 'two', name: 'Saved school', metadata: { date: '2026-06-16', mode: 'eco' } },
+];
 
-    expect(screen.getByRole('status')).toHaveTextContent('Checking API connection');
-    expect(screen.getByRole('button')).toBeDisabled();
-
-    await act(async () => {
-      finish?.(healthyResponse());
-      await Promise.resolve();
-    });
-    expect(await screen.findByRole('status')).toHaveTextContent('API connected');
-    expect(fetchMock).toHaveBeenCalledOnce();
-    const [request, options] = fetchMock.mock.calls[0] ?? [];
-    expect(request).toBe('/api/health');
-    expect(options?.cache).toBe('no-store');
-    expect(options?.signal).toBeInstanceOf(AbortSignal);
-  });
-
-  it('reports a failed request and recovers when the user retries', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('Network unavailable.'))
-      .mockResolvedValueOnce(healthyResponse());
-    vi.stubGlobal('fetch', fetchMock);
+describe('workspace shell', () => {
+  it('does not offer a non-working scenario action when the saved list is empty', async () => {
+    setup();
     const user = userEvent.setup();
     render(<App />);
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('Network unavailable.');
-    expect(screen.getByRole('status')).toHaveTextContent('API unavailable');
-    await user.click(screen.getByRole('button', { name: 'Check connection' }));
-    expect(await screen.findByText('API connected')).toBeVisible();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await screen.findByText('API connected');
+    await user.click(screen.getByRole('link', { name: 'Reports and Scenarios' }));
+    expect(screen.getByRole('button', { name: 'No saved scenarios yet' })).toBeDisabled();
   });
-
-  it.each([
-    [new Response('Unavailable', { status: 503 }), 'HTTP 503'],
-    [
-      new Response(JSON.stringify({ status: 'ok', service: 'another-service' })),
-      'unexpected health response',
-    ],
-  ])('does not call an invalid API response connected', async (response, message) => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
+  it('has all nine named navigation destinations, real health and honest empty state', async () => {
+    setup();
     render(<App />);
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(message);
-    expect(screen.getByRole('status')).toHaveTextContent('API unavailable');
+    for (const item of workspaceScreens)
+      expect(
+        within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('link', {
+          name: item.label,
+        }),
+      ).toHaveAttribute('href', item.path);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Command Center');
+    expect(await screen.findByText('API connected')).toBeVisible();
+    expect(screen.getByRole('combobox', { name: 'Recent scenarios' })).toBeDisabled();
+    expect(screen.getByText(/This view is not available yet/)).toBeVisible();
+    expect(
+      screen.getByText(/All figures are simulated, with perfect-foresight weather/),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute(
+      'href',
+      '#main-content',
+    );
   });
-
-  it('aborts an in-flight request when the page unmounts', () => {
-    const fetchMock = vi.fn<typeof fetch>(() => new Promise<Response>(() => {}));
-    vi.stubGlobal('fetch', fetchMock);
-    const { unmount } = render(<App />);
-    const options = fetchMock.mock.calls[0]?.[1];
-
-    unmount();
-    expect(options?.signal?.aborted).toBe(true);
+  it.each(workspaceScreens)('navigates to $label and moves focus to its heading', async (item) => {
+    setup();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText('API connected');
+    await user.click(screen.getByRole('link', { name: item.label }));
+    const heading = await screen.findByRole('heading', { name: item.label, level: 1 });
+    expect(heading).toBeVisible();
+    expect(screen.getByRole('link', { name: item.label })).toHaveAttribute('aria-current', 'page');
+    if (item.path !== '/') expect(heading).toHaveFocus();
   });
-
-  it('reports a timeout instead of checking indefinitely', async () => {
-    vi.useFakeTimers();
+  it('switches actual saved scenario context and preserves it across routes', async () => {
+    setup(saved);
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('option', { name: 'Saved school' });
+    expect(screen.getByRole('combobox')).toHaveValue('one');
+    await user.selectOptions(screen.getByRole('combobox'), 'two');
+    expect(screen.getByRole('heading', { name: 'Saved school' })).toBeVisible();
+    expect(screen.getByRole('status', { name: 'Notifications' })).toHaveTextContent(
+      'Switched to Saved school.',
+    );
+    await user.click(screen.getByRole('link', { name: 'Timeline Explorer' }));
+    expect(screen.getByRole('combobox')).toHaveValue('two');
+    expect(screen.getByRole('heading', { name: 'Saved school' })).toBeVisible();
+  });
+  it('shows every primitive on the design route and provides an assumptions summary', async () => {
+    setup();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('link', { name: 'Design system' }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Quietly precise. Clearly human.',
+    );
+    expect(screen.getByRole('slider', { name: 'Preview setpoint' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Preview toast' }));
+    expect(screen.getByRole('status', { name: 'Notifications' })).toHaveTextContent(
+      'No scenario was changed.',
+    );
+    await user.click(
+      within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Assumptions summary' }),
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'A clearer view of the assumptions.',
+    );
+    expect(
+      screen.getByRole('link', { name: 'Download the full assumptions specification' }),
+    ).toHaveAttribute('download', 'ASSUMPTIONS.md');
+  });
+  it('handles unknown addresses without losing the shell', async () => {
+    setup();
+    window.history.replaceState({}, '', '/missing');
+    render(<App />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Page not found');
+    expect(screen.getByRole('link', { name: 'Return to Command Center' })).toHaveAttribute(
+      'href',
+      '/',
+    );
+    await screen.findByText('API connected');
+  });
+  it('recovers a failed scenarios request with a visible retry', async () => {
+    setup();
+    let attempts = 0;
     vi.stubGlobal(
       'fetch',
-      vi.fn<typeof fetch>(
-        (_input, options) =>
-          new Promise<Response>((_resolve, reject) => {
-            options?.signal?.addEventListener('abort', () => {
-              reject(new DOMException('Aborted', 'AbortError'));
-            });
-          }),
-      ),
+      vi.fn<typeof fetch>((input) => {
+        if (requestUrl(input).includes('/health'))
+          return Promise.resolve(
+            new Response(JSON.stringify({ status: 'ok', service: 'heliomind-api' })),
+          );
+        attempts += 1;
+        return Promise.resolve(
+          attempts === 1
+            ? new Response('Unavailable', { status: 503 })
+            : new Response(JSON.stringify({ scenarios: saved })),
+        );
+      }),
+    );
+    const user = userEvent.setup();
+    render(<App />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Scenarios could not be loaded');
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByRole('option', { name: 'Saved household' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toBeEnabled();
+  });
+  it('aborts both shell requests when unmounted', () => {
+    setup();
+    const mock = vi.fn<typeof fetch>(() => new Promise<Response>(() => {}));
+    vi.stubGlobal('fetch', mock);
+    const { unmount } = render(<App />);
+    unmount();
+    expect(mock.mock.calls).toHaveLength(2);
+    expect(mock.mock.calls.every((call) => call[1]?.signal?.aborted)).toBe(true);
+  });
+  it('renders without route animation when reduced motion is requested', async () => {
+    setup();
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: query.includes('prefers-reduced-motion'),
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
     );
     render(<App />);
-
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(5000);
+      await Promise.resolve();
     });
-
-    expect(screen.getByRole('alert')).toHaveTextContent('The connection timed out.');
-    expect(screen.getByRole('button', { name: 'Check connection' })).toBeEnabled();
+    // Live browser verification also checks the motion preference and computed CSS.
+    expect(document.querySelector('[data-reduced-motion]')).toHaveAttribute(
+      'data-reduced-motion',
+      'true',
+    );
   });
 });

@@ -1,8 +1,31 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { logoSvg } from './src/design/logo';
+import { readFileSync } from 'node:fs';
+
+const assumptions = () => readFileSync(new URL('../docs/ASSUMPTIONS.md', import.meta.url), 'utf-8');
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'heliomind-favicon',
+      configureServer(server) {
+        server.middlewares.use('/favicon.svg', (_request, response) => {
+          response.setHeader('Content-Type', 'image/svg+xml');
+          response.end(logoSvg());
+        });
+        server.middlewares.use('/assumptions.md', (_request, response) => {
+          response.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+          response.end(assumptions());
+        });
+      },
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'favicon.svg', source: logoSvg() });
+        this.emitFile({ type: 'asset', fileName: 'assumptions.md', source: assumptions() });
+      },
+    },
+  ],
   server: {
     proxy: {
       '/api': 'http://127.0.0.1:8000',

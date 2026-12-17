@@ -7,10 +7,10 @@
 - [x] User confirmed Phase 1 and supplied eight specification decisions.
 - [x] Phase 2: record decisions in `docs/ASSUMPTIONS.md` and prepare the M0-M12 checklist below.
 - [x] User approves the plan and explicitly proposed conventions, with deterministic shared scheduling, naive costed baseline SOC restoration, exact formulas, and continuous progress updates.
-- [ ] Phase 3: M0-M7 implemented; historical M5 cost miss addressed by M5c. M8-M12 require separate explicit proceed.
+- [ ] Phase 3: M0-M8 implemented; historical M5 cost miss addressed by M5c. M9-M12 require separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M0-M7 and M4b/M5b/M5c are complete. M7 adds four-strategy APIs, explicit gross/credit/adjusted fields, primary gross-bill savings, metadata, SQLModel/SQLite/Alembic snapshots, CSV and validated errors. It preserves all accepted M6 engines/defaults. The PDF deferral to M12 is explicitly authorized. M7 stops at `Proceed to M8?`; no M8 work has started. Historical calibration/fairness/solar/optimizer evidence remains recorded below.
+M0-M8 and M4b/M5b/M5c are complete. M8 adds the token-based design system, offline fonts, accessible primitives, responsive nine-screen shell, actual saved-scenario context, assumptions, design gallery and requested API gzip transport. Unbuilt views are honest EmptyState previews. All accepted M7/M6 numerical results/defaults remain unchanged. M8 stops at `Proceed to M9?`; no M9 work has started. Historical calibration/fairness/solar/optimizer/API evidence remains recorded below.
 
 ## Rules for every module
 
@@ -38,7 +38,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 - [x] M5c Solar-aware pre-cooling (36/36 solar targets; 86/86 previous wins protected)
 - [x] M6 LP optimizer
 - [x] M7 API and persistence (separate checkpoint; awaiting M8 authorization)
-- [ ] M8 Design system and app shell
+- [x] M8 Design system and app shell (separate checkpoint; awaiting M9 authorization)
 - [ ] M9 Setup wizard
 - [ ] M10 Dashboard and Timeline Explorer
 - [ ] M11 What-If Lab, Resilience and Investment Advisor
@@ -458,16 +458,36 @@ Hosted CI has not run. Passing physical/tests checks does not imply the missed h
 
 ## M8: Design system and app shell
 
-**Files:** Expand `frontend/src/design/tokens.ts`; create typography/spacing helpers and `frontend/src/design/primitives/{Button,Card,Stat,Tabs,Slider,Select,Stepper,Tooltip,Badge,Skeleton,EmptyState,Toast}.tsx`. Create `frontend/src/app/{AppShell,Sidebar,TopBar,router,providers}.tsx`, `frontend/src/features/design/DesignPage.tsx`, design/app tests. Update App/styles, Tailwind mappings, dependencies/locks, progress.
+**Status:** Complete, 2026-12-17 (began 2026-12-16). M8 only plus the explicitly requested gzip transport task. Implemented token-based design system, packaged offline fonts, accessible primitives/SimulatedBadge, nine-screen responsive shell, honest EmptyState views, actual recent saved-scenario context, assumptions summary/download, shared SVG logo/favicon and `/design` gallery. No M9 wizard, M10 dashboard or fabricated result values are included.
+
+**Implementation checkpoint:** Gzip level 6/minimum 1024 passes negotiation/small-response/full decoded equality tests. Real five-sample-per-pair localhost benchmark is recorded in `docs/M8_GZIP_REPORT.md`: unchanged cached JSON shrinks 1,700,087 → 128,967 raw body bytes (92.414%); cold identity/gzip median 1.502424/1.540250 s, warm 0.055249/0.081214 s. Compression adds local CPU time; no latency improvement is claimed. Complete KPIs and physical interval output remain identical.
+
+**UI/browser evidence:** Full palette/typography/spacing/radii/shadow/motion tokens, local variable-font packages, tabular numerals, nine routes and actual recent-scenario API context are implemented. Source guards reject raw colors/default palette shortcuts outside tokens; midnight is confined to logo/pressed states. Real headless Chrome 158.0.8127.108 passes desktop shell, tablet shell, desktop/tablet gallery and mobile navigation with zero automated WCAG A/AA violations. Ten browser groups also cover all routes, heading/skip focus, local fonts/favicon, native slider/tabs/tooltip/toast, modal containment/Escape/return focus, normal/reduced motion and no external HTTP/page errors. Browser-discovered label/name and inert-background focus-restoration defects were corrected, not waived. Screenshots at desktop 1440×1000/tablet 768×1024 viewports and full gallery are stored under `docs/assets/m8-*.png` and visually inspected. `docs/M8_UI_REPORT.md` records the evidence. Automated scans support accessibility, not an independent complete certification.
+
+**Files created:** Frontend `src/design/{contrast.ts,contrast.test.ts,color-policy.test.ts,theme.ts,logo.ts,LogoMark.tsx}`, all thirteen requested primitives (including SimulatedBadge) plus toast context and primitive tests; `src/app/{AppShell,Sidebar,TopBar,router,providers}.tsx`, navigation/scenario context; `src/features/{design/DesignPage,workspace/WorkspacePage,assumptions/AssumptionsPage,connection/ConnectionStatus}.tsx` and retained original health tests; `src/lib/scenarios.ts` and validation tests; `scripts/verify-browser.mjs`. Backend `benchmarks/benchmark_gzip.py`, `tests/api/test_gzip.py`. Reports `docs/M8_GZIP_REPORT.md`, `docs/M8_UI_REPORT.md` and three PNG captures.
+
+**Files updated:** Backend app wiring (two-line middleware addition), frontend App/tests, full tokens/styles/main, ESLint/Vite/index/TypeScript configuration, npm manifest/lock, test setup; README/ASSUMPTIONS/PROGRESS. Tailwind continues to derive all colors/fonts from the expanded existing token import. Vite generates the favicon and downloadable assumptions from their original sources. No engine, preset, monetary field or numerical tolerance changes.
 
 **Key functions/components:** Full blueprint tokens/palette/energy semantics, restrained darkest blue, specified fonts/radii/shadows, tabular figures and motion. Accessible reusable controls and real `/design` demonstration. Sidebar navigation for nine screens, top-bar scenario switcher, tablet layout, route transitions, reduced motion. Feature contents arrive in their assigned modules; do not fabricate results to populate navigation.
 
-**Tests:** Keyboard/label/focus behavior, tabs/select/slider, tooltip/toast, reduced motion, token-color enforcement and contrast checks. Inspect tablet layout/focus visibility manually as well as automated checks.
+**Tests:** Root `python tools/tasks.py test` plus final frontend `npm test` verification passes **667 backend tests in 260.85 s and 66 frontend tests**, no skips. All prior physical/optimizer/reference comparisons and six original health/retry cases are retained. The two new backend tests verify gzip negotiation, small-response exclusion and full decoded comparison byte equality. Sixty additional frontend cases cover native/disabled/loading buttons, simulated stats/badge/card/empty/loading states, native select/slider bounds and values, tab roving focus/arrows/Home/End/disabled/unique IDs, progress, hover/focus/click/Escape/blur tooltip, announced/dismissed/limited/pausable toasts, exact palette/source-color policy/midnight constraints, unrounded contrast, navigation/focus/scenario switching/error retry/abort/reduced motion, assumptions/unknown routes and malformed scenario API data. Final empty-list Reports actions are disabled explicitly rather than attempting to focus an unavailable selector. Real external HTTP remains forbidden in pytest. Live browser checks pass separately via `npm run verify:browser`, including explicit Home/End and inert-background assertions.
+
+**Linters/build/dependencies:** Root `python tools/tasks.py lint` and final frontend lint pass ruff/check/format (116 files), strict mypy (115 source files), TypeScript, ESLint (including browser verification script) and Prettier. An initial newly added client-test formatting issue was fixed before the passing final lint. Root `python tools/tasks.py build` and final frontend `npm run build` pass: 2686 modules, final JS 348.38 kB (114.08 kB gzip), CSS 30.66 kB (8.85 kB gzip), local WOFF2 fonts, SVG favicon and full assumptions download. `npm audit --json` reports zero vulnerabilities after choosing a patched React-18-compatible router. `git diff --check` passes. The frozen M6 engine fingerprint remains `a301d42dd0c548209f9581b45e4f2ebc7dae6e7750e29999e2721bacd5f15c1f`. Hosted CI was not observed; local equivalents pass.
+
+**Contrast:** Body/white 10.35:1; body/page 8.55:1; heading/white 10.20:1; heading/page 8.42:1; muted/white 4.76:1; white/primary 4.87:1; white/hover 10.20:1; white/pressed 17.75:1; heading/secondary 8.42:1; secondary hover 7.59:1. Tests use unrounded >=4.5:1 for enabled normal text and >=3:1 for focus/input boundaries, including worst-case frosted-surface text. Solar/body is 5.07:1; battery/peak badges use labelled dots on white because slate on those fills fails normal-text contrast.
+
+**Scope/deviations/issues:** The small backend gzip task is explicitly authorized in M8. No other blueprint/default/model deviation. The selector shows the twenty most recent actual saved scenarios and changes context; it does not implement later dashboard, wizard or report workflows. Unbuilt views and no-data stats are explicit. The synthetic/perfect-foresight and stock-valuation limitations remain visible in the global footer/assumptions. Compression saves bytes but adds measured loopback CPU latency; no network-speed guarantee is claimed. No known blocking implementation issue remains. PDF remains the previously authorized M12 deferral.
+
+**Reproduce:** Root `python tools/tasks.py dev`, then `/`, `/design`, `/assumptions`; root `python tools/tasks.py test`, `lint`, `build`. With servers running, from frontend `npm run verify:browser` (headless installed Chrome; README documents bundled Chromium alternative). From backend `uv run --locked python -m benchmarks.benchmark_gzip --repeats 5 --output ../docs/M8_GZIP_REPORT.md`.
+
+**Commit:** `M8: Design system and app shell` (exact hash supplied in checkpoint report/Git log).
+
+**User checkpoint:** Stop and ask `Proceed to M9?`. No M9 implementation.
 
 **Done when**
 
-- [ ] Shell/primitives work at tablet width, meet AA contrast, and use token colors only.
-- [ ] Full tests/linters/type checks/build pass; commit `M8: Design system and app shell`; stop.
+- [x] Shell/primitives work at tablet width, meet checked AA contrast, and use token colors only.
+- [x] Full tests/linters/type checks/build and real browser verification pass; commit `M8: Design system and app shell`; stop.
 
 ## M9: Setup wizard
 

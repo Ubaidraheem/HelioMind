@@ -17,5 +17,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "tailwind.config.ts", "src/design/tokens.ts"]
+  "include": ["vite.config.ts", "tailwind.config.ts", "src/design/tokens.ts", "src/design/logo.ts"]
 }

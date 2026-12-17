@@ -1,15 +1,71 @@
 export const tokens = {
   colors: {
     primary: '#0077B6',
+    secondary: '#0096C7',
+    accent: '#00B4D8',
+    highlight: '#48CAE4',
+    soft: '#90E0EF',
+    fill: '#ADE8F4',
     heading: '#023E8A',
     body: '#334155',
     muted: '#64748B',
     page: '#CAF0F8',
     border: '#ADE8F4',
     surface: '#FFFFFF',
+    midnight: '#03045E',
+    solar: '#F5A524',
+    battery: '#2BB673',
+    grid: '#64748B',
+    peak: '#EF6461',
+    transparent: 'transparent',
+    current: 'currentColor',
   },
   fonts: {
-    heading: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
-    body: ['Inter', 'system-ui', 'sans-serif'],
+    heading: ['Plus Jakarta Sans Variable', 'system-ui', 'sans-serif'],
+    body: ['Inter Variable', 'system-ui', 'sans-serif'],
   },
+  spacing: { xs: '4px', sm: '8px', md: '16px', lg: '24px', xl: '32px', xxl: '48px' },
+  typography: {
+    h1: 'clamp(1.7rem, 2.5vw, 2.2rem)',
+    h2: '1.25rem',
+    body: '0.875rem',
+    caption: '0.75rem',
+  },
+  radii: { control: '10px', card: '16px', pill: '999px' },
+  shadows: {
+    card: '0 8px 32px -12px rgb(2 62 138 / 0.12)',
+    floating: '0 16px 48px -16px rgb(2 62 138 / 0.22)',
+  },
+  surfaces: { glass: 'rgb(255 255 255 / 0.96)' },
+  motion: { fast: 0.15, route: 0.2, slow: 0.25, ease: [0.22, 1, 0.36, 1] },
+  layout: { sidebar: '248px', rail: '80px', content: '1360px' },
 } as const;
+
+// Bright fills are accents, never white-on-bright body text. Audit actual text pairs.
+export const textPairs = [
+  { name: 'Body / white', foreground: tokens.colors.body, background: tokens.colors.surface },
+  { name: 'Body / page tint', foreground: tokens.colors.body, background: tokens.colors.page },
+  { name: 'Heading / white', foreground: tokens.colors.heading, background: tokens.colors.surface },
+  {
+    name: 'Heading / page tint',
+    foreground: tokens.colors.heading,
+    background: tokens.colors.page,
+  },
+  { name: 'Muted / white', foreground: tokens.colors.muted, background: tokens.colors.surface },
+  { name: 'Primary button', foreground: tokens.colors.surface, background: tokens.colors.primary },
+  { name: 'Primary hover', foreground: tokens.colors.surface, background: tokens.colors.heading },
+  { name: 'Pressed button', foreground: tokens.colors.surface, background: tokens.colors.midnight },
+  { name: 'Secondary button', foreground: tokens.colors.heading, background: tokens.colors.page },
+  { name: 'Secondary hover', foreground: tokens.colors.heading, background: tokens.colors.fill },
+  { name: 'Solar badge', foreground: tokens.colors.body, background: tokens.colors.solar },
+  {
+    name: 'Battery badge (dot on white)',
+    foreground: tokens.colors.body,
+    background: tokens.colors.surface,
+  },
+  {
+    name: 'Peak badge (dot on white)',
+    foreground: tokens.colors.body,
+    background: tokens.colors.surface,
+  },
+] as const;

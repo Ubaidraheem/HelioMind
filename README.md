@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M7 — API and persistence.** FastAPI exposes four-strategy comparisons, explicit cash bills and inventory credits, immutable saved scenarios, site CRUD, offline weather and CSV exports. SQLite uses SQLModel with Alembic migrations. Baseline, the labelled comfort reference, five M5c rule modes and the HiGHS optimizer retain the accepted M6 physical models and shared deterministic appliance schedule. Headline savings use gross bills; adjusted-cost savings are separate. Figures are simulated with perfect foresight, not measured savings. The frontend remains the health connection page; app shell and dashboard work require later checkpoints. PDF returns a labelled `TODO M12`/501, as explicitly authorized for M7.
+**Current release: M8 — Design system and app shell.** A responsive React workspace now has all nine screen routes, a complete token palette, locally bundled fonts, accessible primitives, a `/design` gallery, actual saved-scenario switching and visible assumptions. Unbuilt screens use honest empty states; the M9 setup wizard and M10 dashboards have not started. API responses now negotiate gzip compression without changing results. M7's four-strategy APIs, SQLModel/SQLite/Alembic snapshots, CSV, explicit cash bills/inventory credits and gross-bill headline savings remain available. All figures are simulated with perfect foresight. PDF remains the authorized `TODO M12`/501.
 
 ## Prerequisites
 
@@ -63,14 +63,72 @@ backend/app/domain/   Validated input models, schedules, appliance catalog, pres
 backend/app/engine/environment/  Tariff, weather, cache, timebase, and solar functions
 backend/app/engine/thermal/      Exact RC, AC control, comfort, drift, and sanity scenarios
 backend/tests/        pytest API, domain, catalog, preset, and documentation tests
-frontend/src/         React 18 connection page and typed API client
-frontend/src/design/  Single source of color tokens
+frontend/src/app/     Responsive sidebar/topbar, routes, saved-scenario context
+frontend/src/design/  Color/type/spacing tokens, accessible primitives, shared SVG logo
+frontend/src/features/  Design gallery, assumptions, connection and honest workspace empty states
+frontend/scripts/    Live browser/axe/layout/keyboard verification and screenshots
 tools/tasks.py        Cross-platform setup/dev/test/lint/build orchestration
 docs/                Blueprint and binding assumptions
 PROGRESS.md          Approved M0–M12 plan and checkpoint evidence
 ```
 
-React 18, strict TypeScript, Tailwind, FastAPI, and Pydantic v2 follow the blueprint. The minimal M0 palette lives only in `frontend/src/design/tokens.ts`; the complete design system belongs to M8. Both development servers stop when the runner is interrupted or either server fails.
+React 18, strict TypeScript, Tailwind, FastAPI, and Pydantic v2 follow the blueprint. The complete M8 palette and typography/spacing/radius/shadow/motion tokens live in `frontend/src/design/tokens.ts`. Both development servers stop when the runner is interrupted or either server fails.
+
+## M8 workspace and design system
+
+Run `python tools/tasks.py dev` and visit [the shell](http://127.0.0.1:5173/), [the design gallery](http://127.0.0.1:5173/design), or [the assumptions summary](http://127.0.0.1:5173/assumptions). The sidebar links all nine blueprint screens. Desktop uses a full sidebar, tablet an icon rail with accessible names, and narrow screens a keyboard-contained navigation dialog. Unbuilt screen contents are explicitly labelled previews with EmptyState, not fabricated dashboards. The selector loads the twenty most recent saved scenarios from `/api/scenarios`; changing it preserves the actual scenario name/date/mode context across routes. It does not run a new simulation. Empty, loading, error, timeout and retry states remain explicit.
+
+The exact palette, energy colors, body/muted text and white surface tokens are shared by Tailwind and CSS variables. Source tests reject raw hex/RGB/HSL colors and built-in palette shortcuts outside the token file. Midnight is limited to logo geometry and pressed button states; the palette demonstrates it with a small logo rather than a large dark fill. The SVG logo and favicon share one token-derived source; Vite serves/builds the favicon and full downloadable assumptions specification, so neither needs a duplicated color or document source.
+
+Plus Jakarta Sans Variable and Inter Variable are installed through Fontsource npm packages and bundled locally. Fonts need no internet connection once dependencies/assets are installed. Figures use tabular numerals. Buttons, Card, Stat, Tabs, Slider, Select, Stepper, Tooltip, Badge, Skeleton, EmptyState, Toast and SimulatedBadge are shown in `/design`. The gallery controls are labelled design previews, not model controls. Stat uses an honest empty value until data exists, and always includes SimulatedBadge. Tabs support roving focus/arrow/Home/End; inputs retain native keyboard controls; tooltips support focus, hover, click, Escape and blur; toasts announce politely, pause on hover/focus and can be dismissed. Skip navigation, route-heading focus, focus rings, reduced-motion routing and CSS animation reduction are included.
+
+Main enabled text/control contrast ratios (unrounded values determine test acceptance):
+
+| Pair | Ratio |
+| --- | ---: |
+| Body / white | 10.35:1 |
+| Body / page tint | 8.55:1 |
+| Heading / white | 10.20:1 |
+| Heading / page tint | 8.42:1 |
+| Muted / white | 4.76:1 |
+| White / primary button | 4.87:1 |
+| White / primary hover | 10.20:1 |
+| White / pressed button | 17.75:1 |
+| Heading / secondary button | 8.42:1 |
+| Heading / secondary hover | 7.59:1 |
+
+All normal-text pairs pass 4.5:1; focus/input borders pass 3:1, and muted text also passes on the worst-case frosted surface. Battery/peak badges use colored dots on white because the bright fills do not meet normal-text contrast with body slate. Color is accompanied by text. These checks and automated browser scans support accessibility; they are not a complete independent WCAG certification.
+
+With the development servers running, reproduce the actual browser captures/checks from `frontend/`:
+
+```sh
+npm run verify:browser
+```
+
+The script uses installed Chrome headlessly. On a machine without Chrome, run `npx playwright install chromium` and set `HELIOMIND_CHROME_CHANNEL=chromium` (PowerShell: `$env:HELIOMIND_CHROME_CHANNEL='chromium'`). It checks desktop 1440×1000, tablet 768×1024 and mobile 390×844 layouts, all nine destinations, actual API connectivity, local fonts/favicon, keyboard controls, modal focus, normal/reduced motion and automated WCAG A/AA scans on five surfaces. No real external HTTP is used. Screenshots depict the actual current workspace without sample KPI results. [Browser evidence](docs/M8_UI_REPORT.md) contains the checks and full contrast table.
+
+![M8 desktop shell](docs/assets/m8-shell-desktop.png)
+
+![M8 tablet shell](docs/assets/m8-shell-tablet.png)
+
+![M8 design gallery](docs/assets/m8-design.png)
+
+### Gzip transport measurement
+
+API GZipMiddleware negotiates compression for bodies of at least 1024 bytes, level 6. Full decoded comparison JSON is unchanged, including every strategy/KPI/interval; small health responses remain uncompressed. A separate real localhost benchmark uses raw response streams to measure wire body bytes before decompression, with five retained samples per cold/warm/encoding pair, alternating identity/gzip. It includes request, transfer, decompression and JSON parsing; startup/imports/migration are excluded.
+
+| Cache | Encoding | Median seconds | Worst seconds |
+| --- | --- | ---: | ---: |
+| Cold | identity | 1.502424 | 1.613586 |
+| Cold | gzip | 1.540250 | 1.587523 |
+| Warm | identity | 0.055249 | 0.056365 |
+| Warm | gzip | 0.081214 | 0.139455 |
+
+The identical cached body shrinks **1,700,087 → 128,967 bytes (92.414%, 13.18×)**. Gzip adds CPU time on this fast loopback connection; no latency improvement is claimed. These contemporaneous identity/gzip measurements are preferable to attributing differences from the earlier M7 timing run to compression. Costs and all physical interval outputs match exactly; original cold retrieval/solver timing metadata can vary. Existing cache policy and solver/physical models are unchanged. [Full gzip evidence](docs/M8_GZIP_REPORT.md) retains all samples. Reproduce from `backend/`:
+
+```sh
+uv run --locked python -m benchmarks.benchmark_gzip --repeats 5 --output ../docs/M8_GZIP_REPORT.md
+```
 
 ## M7 API and persistence
 
@@ -337,7 +395,7 @@ These are binding design requirements for the later engine modules. See [ASSUMPT
 - Savings are always labelled **simulated**, computed from outputs, and compared under identical assumptions. Equipment prices, emission factors, and annualization are editable estimates.
 - Optimizer acceptance compares weighted objectives under the same weights. Cost Saver also checks electricity cost against rules within the documented tolerance.
 
-The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests, linters, a progress update, a named commit, and an explicit proceed gate. M8 requires a separate user proceed.
+The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests, linters, a progress update, a named commit, and an explicit proceed gate. M9 requires a separate user proceed.
 
 ## Credits
 
