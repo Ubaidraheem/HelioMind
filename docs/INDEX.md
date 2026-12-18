@@ -20,3 +20,6 @@
 | M10 | [Command Center and Timeline Explorer](M10_ANALYSIS_REPORT.md) |
 | M11 | [What-If, Resilience and Investment Advisor](M11_EXPLORATION_REPORT.md) |
 | M12 | [Release verification and screenshots](M12_RELEASE_REPORT.md) |
+
+- [README redesign and pre-push checks](README_RELEASE_REPORT.md)
+- [Current Household and Apartment simulation evidence](README_SIMULATION_RESULTS.md)

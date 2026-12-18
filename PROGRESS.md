@@ -596,6 +596,16 @@ See [the M11 report](docs/M11_EXPLORATION_REPORT.md) for the advisor table, simu
 
 **Known limits:** Cold advisor computation takes about 25 seconds in the observed desktop run. Concurrent workload increased tablet completion time to 46 seconds. The app progressively shows results and caches full runs. The first card appeared after 13.43 and 16.76 seconds respectively. Local projections and payback are simulated estimates, and this checkout has no remote for verifying hosted CI.
 
+## README redesign and local release preparation
+
+- [x] Rebuilt the README around the live Household demo, the verified Household and Apartment comparisons, and an original application gallery. The links test checks every repository-local image and file target.
+- [x] Captured and visually inspected thirteen application views and the social preview. All PNGs are below the 600 KB cap.
+- [x] Full verification passed with 681 pytest tests and 160 Vitest tests. ESLint and TypeScript checks, Ruff, mypy, Prettier, and the production build passed.
+- [x] Reviewed local history and working-tree content, ignore rules, tracked size, and Ubuntu workflow portability.
+- [x] A fresh temporary clone installed locked dependencies and opened the seeded offline demo with an empty database. The local release checkpoint awaits permission to push.
+
+See the [pre-push evidence](docs/README_RELEASE_REPORT.md) and the [verified results](docs/README_SIMULATION_RESULTS.md). Publication awaits explicit approval.
+
 ## Approved planning decisions
 
 The user approved all marked proposals in `docs/ASSUMPTIONS.md`: identical deterministic scheduling outside LP, naive costed baseline terminal restoration, thermal/occupancy tables and critical additions, comfort aggregation, tolerance, time boundaries, and demand-charge formula. Exact formulas and explicit scheduler limitations are recorded in the spec and README. Keep this file in sync with changes.

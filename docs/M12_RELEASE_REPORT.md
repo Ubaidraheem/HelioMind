@@ -56,9 +56,10 @@ The checkout has no configured Git remote, so hosted CI status is unavailable. L
 Used a new temporary clone at `%TEMP%/heliomind-m12-20261218-181112` with an empty SQLite database. After checking out the release code, the locked installation installed Python 3.11.14 and 46 packages in the backend environment. npm installed 379 packages. The portable runner launched both servers with one command.
 
 ```powershell
+$source = (Get-Location).Path
 $clone = Join-Path $env:TEMP 'heliomind-m12-20261218-181112'
-git -c safe.directory=D:/heliomind clone --no-local --no-checkout D:/heliomind $clone
-git -c safe.directory=D:/heliomind -C $clone fetch origin master
+git -c "safe.directory=$source" clone --no-local --no-checkout $source $clone
+git -c "safe.directory=$source" -C $clone fetch origin master
 git -C $clone switch --detach FETCH_HEAD
 Set-Location $clone
 python tools/tasks.py setup
