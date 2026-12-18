@@ -14,6 +14,21 @@ import { SetupWizard } from '../features/wizard/SetupWizard';
 import { TariffWeatherPage, ZonesPage } from '../features/wizard/ConfigurationPages';
 
 const TimelineExplorer = lazy(() => import('../features/analysis/TimelineExplorer'));
+const WhatIf = lazy(() =>
+  import('../features/explore/WhatIf').then((module) => ({ default: module.WhatIf })),
+);
+const Resilience = lazy(() =>
+  import('../features/explore/Resilience').then((module) => ({ default: module.Resilience })),
+);
+const Advisor = lazy(() =>
+  import('../features/explore/Advisor').then((module) => ({ default: module.Advisor })),
+);
+
+const explorerRoutes = new Map([
+  ['/what-if', WhatIf],
+  ['/resilience', Resilience],
+  ['/advisor', Advisor],
+]);
 
 function MissingPage() {
   return (
@@ -38,36 +53,50 @@ export function AppRoutes() {
     <AnalysisProvider>
       <Routes>
         <Route element={<AppShell />}>
-          {workspaceScreens.map((screen) => (
-            <Route
-              key={screen.path}
-              path={screen.path}
-              element={
-                screen.path === '/' ? (
-                  <CommandCenter />
-                ) : screen.path === '/timeline' ? (
-                  <Suspense
-                    fallback={
-                      <div>
-                        <h1 tabIndex={-1}>Timeline Explorer</h1>
-                        <Skeleton label="Loading timeline charts" />
-                      </div>
-                    }
-                  >
-                    <TimelineExplorer />
-                  </Suspense>
-                ) : screen.path === '/setup' ? (
-                  <SetupWizard />
-                ) : screen.path === '/zones' ? (
-                  <ZonesPage />
-                ) : screen.path === '/tariff-weather' ? (
-                  <TariffWeatherPage />
-                ) : (
-                  <WorkspacePage screen={screen} />
-                )
-              }
-            />
-          ))}
+          {workspaceScreens.map((screen) => {
+            const Explorer = explorerRoutes.get(screen.path);
+            return (
+              <Route
+                key={screen.path}
+                path={screen.path}
+                element={
+                  Explorer ? (
+                    <Suspense
+                      fallback={
+                        <div>
+                          <h1 tabIndex={-1}>{screen.label}</h1>
+                          <Skeleton />
+                        </div>
+                      }
+                    >
+                      <Explorer />
+                    </Suspense>
+                  ) : screen.path === '/' ? (
+                    <CommandCenter />
+                  ) : screen.path === '/timeline' ? (
+                    <Suspense
+                      fallback={
+                        <div>
+                          <h1 tabIndex={-1}>Timeline Explorer</h1>
+                          <Skeleton label="Loading timeline charts" />
+                        </div>
+                      }
+                    >
+                      <TimelineExplorer />
+                    </Suspense>
+                  ) : screen.path === '/setup' ? (
+                    <SetupWizard />
+                  ) : screen.path === '/zones' ? (
+                    <ZonesPage />
+                  ) : screen.path === '/tariff-weather' ? (
+                    <TariffWeatherPage />
+                  ) : (
+                    <WorkspacePage screen={screen} />
+                  )
+                }
+              />
+            );
+          })}
           <Route path="/design" element={<DesignPage />} />
           <Route path="/assumptions" element={<AssumptionsPage />} />
           <Route path="*" element={<MissingPage />} />

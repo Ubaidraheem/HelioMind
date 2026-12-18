@@ -7,10 +7,10 @@
 - [x] User confirmed Phase 1 and supplied eight specification decisions.
 - [x] Phase 2: record decisions in `docs/ASSUMPTIONS.md` and prepare the M0-M12 checklist below.
 - [x] User approves the plan and explicitly proposed conventions, with deterministic shared scheduling, naive costed baseline SOC restoration, exact formulas, and continuous progress updates.
-- [ ] Phase 3: M0-M10 implemented and checked. M11 and M12 require separate explicit proceed.
+- [ ] Phase 3: M0-M11 implemented and checked. M12 requires separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M10 is complete. The Command Center and Timeline Explorer consume the four-strategy comparisons from Setup and saved API snapshots. M11 is the next checkpoint.
+M10 is complete. The Command Center and Timeline Explorer consume the four-strategy comparisons from Setup and saved API snapshots. M11 adds verified What-If, Resilience and Investment Advisor workflows.
 
 ## Rules for every module
 
@@ -567,17 +567,18 @@ See [the M10 report](docs/M10_ANALYSIS_REPORT.md) for verification and reproduct
 
 ## M11: What-If Lab, Resilience and Investment Advisor
 
-**Files:** Create `backend/app/api/{whatif,resilience,advisor}.py`, `backend/app/services/{whatif,resilience,advisor,projections}.py`, API/service tests, `backend/benchmarks/benchmark_whatif.py`. Create `frontend/src/features/whatif/WhatIfLab.tsx`, `frontend/src/features/resilience/ResilienceSimulator.tsx`, `frontend/src/features/advisor/InvestmentAdvisor.tsx`, supporting hooks/controls/tests. Update assumptions with all economic/scaling defaults, routes/API clients/README/progress.
+**Status:** Complete, 2026-12-18.
 
-**Key functions/components:** `/api/whatif` real override/rerun for battery, solar, peak price, setpoints, with debounce and stale-request handling. `/api/resilience` chosen outage start, critical/comfort survival, reserve access, first physical failure, horizon censoring and terminal restoration diagnostics. `/api/advisor` 30-day simulations for solar/battery alternatives, visible editable equipment/emissions/annualization estimates, honest rankings/no-payback states. All savings labelled simulated and cost/comfort shown together.
+The three routes are registered by `backend/app/api/explore.py` with typed contracts in `explore_schemas.py`. Separate what-if, outage continuation and advisor services share the existing simulation, battery routing and zone physics. The three lazy screens, their API parser, debounce/cancellation hook, component tests and styles are in `frontend/src/features/explore/`. Dashboard scenario selection flows through all three screens. The browser verifier is `frontend/scripts/verify-explore.mjs`.
 
-**Tests:** Override versus direct rerun and original-scenario immutability; stale frontend responses ignored. Analytically checkable survival, reserve, critical limits, comfort, no energy, horizon and terminal failures. Trace 30-day output to annual savings/payback, economic edits, zero/negative savings and repeatability. Measure about-one-second what-if reference goal with environment/scope.
+The advisor uses four weighted seasonal days as authorized for M11. What-If compares the requested strategy against its original result with the Baseline alongside it. The outage continuation uses the selected strategy's pre-outage state and applies its explicit finite horizon. The investment estimates compare Rules gross bills for current and expanded asset mixes. The new defaults route serves editable price and projection defaults. See the M11 assumptions for sizing, failure, projection and payback conventions.
 
-**Done when**
+- [x] Real workflows, visible provenance, explicit fallback, and accounting traceable to simulated data.
+- [x] Production browser flow and accessibility checks pass on desktop and tablet. Cold What-If edits take 1.76–3.22 s including the UI and miss the approximate 1 s goal. Cached replay takes 0.32–0.33 s. The resilience API takes 0.033–0.036 s and advisor takes 24.54–26.99 s. The report includes six screenshots and raw timings.
+- [x] 677 backend and 160 frontend tests, Ruff, mypy, TypeScript, ESLint, Prettier and the production build pass. Commit `M11: What-If Lab, Resilience and Investment Advisor`.
+See [the M11 report](docs/M11_EXPLORATION_REPORT.md) for the advisor table, simulation outcomes and reproduction commands.
 
-- [ ] All three workflows use real simulations and visible assumptions; advisor values trace to outputs.
-- [ ] Performance goal and any miss are reported honestly.
-- [ ] Full tests/linters/type checks/build pass; commit `M11: What-If Lab, Resilience and Investment Advisor`; stop.
+**User checkpoint:** Stop and ask `Proceed to M12?`.
 
 ## M12: Reports, alerts, polish and release
 

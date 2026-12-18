@@ -213,12 +213,63 @@ class SimulationService:
         )
         self._cache: OrderedDict[str, tuple[float, ComparisonResponse]] = OrderedDict()
         self._pending: dict[str, Future[ComparisonResponse]] = {}
+        self._selected_cache: OrderedDict[str, tuple[float, dict[str, StrategyResponse]]] = (
+            OrderedDict()
+        )
         self._lock = Lock()
 
     def clear_cache(self) -> None:
         """Clear completed comparisons; in-flight requests are not cancelled."""
         with self._lock:
             self._cache.clear()
+            self._selected_cache.clear()
+
+    def selected_plans(
+        self, inputs: ResolvedInputs, strategy: Strategy
+    ) -> tuple[dict[str, StrategyResponse], bool]:
+        """Reuse the full comparison when available or compute only the requested pair."""
+        key = input_hash(inputs)
+        selected_key = f"{key}:{strategy}"
+        with self._lock:
+            full = self._cache.get(key)
+            if full is not None and self.clock() - full[0] < self.ttl_seconds:
+                self._cache.move_to_end(key)
+                return {name: full[1].results[name] for name in ("baseline", strategy)}, True
+            cached = self._selected_cache.get(selected_key)
+            if cached is not None and self.clock() - cached[0] < self.ttl_seconds:
+                self._selected_cache.move_to_end(selected_key)
+                return dict(cached[1]), True
+            self._selected_cache.pop(selected_key, None)
+        s, w = inputs.scenario, inputs.weather
+        baseline = simulate_baseline(
+            s, w, load_settings=inputs.load_settings, metrics_settings=inputs.metrics_settings
+        )
+        plan = baseline
+        if strategy in ("rules", "optimizer"):
+            plan = simulate_rules(
+                s,
+                w,
+                parameters=inputs.rule_parameters,
+                schedule=baseline.schedule,
+                load_settings=inputs.load_settings,
+                metrics_settings=inputs.metrics_settings,
+            )
+            if strategy == "optimizer":
+                plan = safe_optimizer(inputs, plan)
+        elif strategy == "comfort_matched_reference":
+            # The reference's lead depends on the paired Rules plan.
+            plan = self._plans(inputs, include_optimizer=False)[strategy]
+        results: dict[str, StrategyResponse] = {
+            "baseline": strategy_response(baseline, baseline, inputs, "baseline", key),
+            strategy: strategy_response(plan, baseline, inputs, strategy, key),
+        }
+        if not results[strategy].fallback:
+            with self._lock:
+                self._selected_cache[selected_key] = (self.clock(), results)
+                self._selected_cache.move_to_end(selected_key)
+                while len(self._selected_cache) > self.max_entries:
+                    self._selected_cache.popitem(last=False)
+        return dict(results), False
 
     def resolve(self, request: SimulationRequest) -> ResolvedInputs:
         scenario = request.scenario

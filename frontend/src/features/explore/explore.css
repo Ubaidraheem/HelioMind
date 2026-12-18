@@ -1,0 +1,89 @@
+.explore-grid,
+.explore-pair {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.explore-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.explore-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.explore-figure {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.explore-result,
+.explore-pair {
+  margin-block: 16px;
+}
+.previous-result {
+  opacity: 0.8;
+}
+.explore-assumptions {
+  list-style: disc;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 8px;
+}
+.survival-value {
+  font-size: 1.6rem;
+  color: var(--heading);
+}
+.advisor-form,
+.advisor-form fieldset,
+.advisor-form label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.advisor-form {
+  gap: 18px;
+}
+.advisor-form fieldset {
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: var(--radius-control);
+}
+.advisor-form input {
+  min-width: 0;
+  width: 100%;
+  background: var(--surface);
+  color: var(--body);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-control);
+  min-height: 42px;
+  padding: 8px;
+}
+.advisor-form details > div {
+  margin-block: 12px;
+}
+.advisor-form button {
+  justify-self: start;
+}
+.advisor-metrics {
+  display: grid;
+  gap: 12px;
+}
+.advisor-metrics dd {
+  margin: 3px 0 0;
+  font-weight: 600;
+}
+@media (max-width: 1050px) {
+  .explore-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .explore-grid,
+  .explore-pair {
+    grid-template-columns: 1fr;
+  }
+}

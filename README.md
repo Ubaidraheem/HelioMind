@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M10 — Dashboard and Timeline Explorer.** Run a four-strategy comparison through Setup, then open the Command Center to see simulated costs, comfort and energy KPIs. The Timeline Explorer shows the 96 decisions, supports two-strategy comparisons, and includes a comfort heatmap and appliance energy breakdown.
+**Current release: M11 — What-If Lab, Resilience and Investment Advisor.** Start a comparison in Setup or select a saved scenario. From the dashboard, open What-If to rerun selected asset and comfort inputs, Resilience to test an outage from the selected plan, or Investment Advisor to project gross-bill savings and payback from four synthetic seasonal days. See the [M11 report](docs/M11_EXPLORATION_REPORT.md) and [assumptions](docs/ASSUMPTIONS.md#m11-what-if-lab-resilience-and-investment-advisor).
 
 ## Prerequisites
 

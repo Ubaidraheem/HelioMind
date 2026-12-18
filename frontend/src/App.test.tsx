@@ -64,6 +64,9 @@ describe('workspace shell', () => {
   it.each(workspaceScreens)('navigates to $label and moves focus to its heading', async (item) => {
     // Test focus independently of cold module transformation in the test runner.
     if (item.path === '/timeline') await import('./features/analysis/TimelineExplorer');
+    if (item.path === '/what-if') await import('./features/explore/WhatIf');
+    if (item.path === '/resilience') await import('./features/explore/Resilience');
+    if (item.path === '/advisor') await import('./features/explore/Advisor');
     setup();
     const user = userEvent.setup();
     render(<App />);

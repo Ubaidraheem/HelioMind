@@ -1,0 +1,134 @@
+[
+  {
+    "device": "desktop",
+    "optimizer": {
+      "httpMs": 2902.859,
+      "uiMs": 3220.8217000000004
+    },
+    "rules": {
+      "httpMs": 2158.662,
+      "uiMs": 2464.959499999999
+    },
+    "cache": {
+      "httpMs": 31.05,
+      "uiMs": 323.72199999999793
+    },
+    "resilience": {
+      "httpMs": 36.247,
+      "uiMs": 600.3080000000009
+    },
+    "advisor": {
+      "httpMs": 26994.468,
+      "uiMs": 27192.831200000004,
+      "serverSeconds": 26.97394000001077
+    },
+    "advisorOptions": [
+      {
+        "upgrade": {
+          "solar_kw": 2,
+          "battery_kwh": 0
+        },
+        "investment": 350000,
+        "annual_savings": 17046.392983745816,
+        "discounted_payback_years": null,
+        "payback_status": "none_within_horizon"
+      },
+      {
+        "upgrade": {
+          "solar_kw": 0,
+          "battery_kwh": 5
+        },
+        "investment": 475000,
+        "annual_savings": 13581.787276748126,
+        "discounted_payback_years": null,
+        "payback_status": "none_within_horizon"
+      },
+      {
+        "upgrade": {
+          "solar_kw": 2,
+          "battery_kwh": 5
+        },
+        "investment": 825000,
+        "annual_savings": 52685.30313897276,
+        "discounted_payback_years": null,
+        "payback_status": "none_within_horizon"
+      }
+    ],
+    "outage": {
+      "hours": 5,
+      "critical": 5,
+      "cooling": 3,
+      "coolingFailure": "2026-06-15T22:00:00+05:00",
+      "coolingReasons": [
+        "COMFORT_CEILING",
+        "AC_CAPACITY_LIMIT"
+      ]
+    }
+  },
+  {
+    "device": "tablet",
+    "optimizer": {
+      "httpMs": 1593.077,
+      "uiMs": 1901.8963999999978
+    },
+    "rules": {
+      "httpMs": 1469.045,
+      "uiMs": 1757.1420999999973
+    },
+    "cache": {
+      "httpMs": 26.364,
+      "uiMs": 328.32510000000184
+    },
+    "resilience": {
+      "httpMs": 32.56,
+      "uiMs": 564.4018999999971
+    },
+    "advisor": {
+      "httpMs": 24537.622,
+      "uiMs": 24634.7667,
+      "serverSeconds": 24.51629729999695
+    },
+    "advisorOptions": [
+      {
+        "upgrade": {
+          "solar_kw": 2,
+          "battery_kwh": 0
+        },
+        "investment": 350000,
+        "annual_savings": 17046.392983745816,
+        "discounted_payback_years": null,
+        "payback_status": "none_within_horizon"
+      },
+      {
+        "upgrade": {
+          "solar_kw": 0,
+          "battery_kwh": 5
+        },
+        "investment": 475000,
+        "annual_savings": 13581.787276748126,
+        "discounted_payback_years": null,
+        "payback_status": "none_within_horizon"
+      },
+      {
+        "upgrade": {
+          "solar_kw": 2,
+          "battery_kwh": 5
+        },
+        "investment": 825000,
+        "annual_savings": 52685.30313897276,
+        "discounted_payback_years": null,
+        "payback_status": "none_within_horizon"
+      }
+    ],
+    "outage": {
+      "hours": 5,
+      "critical": 5,
+      "cooling": 3,
+      "coolingFailure": "2026-06-15T22:00:00+05:00",
+      "coolingReasons": [
+        "COMFORT_CEILING",
+        "AC_CAPACITY_LIMIT"
+      ]
+    }
+  }
+]

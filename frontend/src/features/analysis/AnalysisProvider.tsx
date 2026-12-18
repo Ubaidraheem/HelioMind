@@ -19,7 +19,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
     error: string | null;
   }>();
   const [override, setOverride] = useState<{ key: string; mode: Mode; original: Analysis }>();
-  const active = pathname === '/' || pathname === '/timeline';
+  const active = ['/', '/timeline', '/what-if', '/resilience', '/advisor'].includes(pathname);
   const source = selected?.id ?? (summary ? 'draft:' + summary.input_hash : '');
   const requested = override?.key === source ? override : undefined;
   const key = source + '|' + (requested?.mode ?? 'original') + '|' + String(attempt);

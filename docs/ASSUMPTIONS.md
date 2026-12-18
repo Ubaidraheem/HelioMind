@@ -2405,3 +2405,43 @@ assumptions version in API results continues to identify that numerical specific
   (perfect foresight) for every strategy.** The under-two-minute wizard target is measured with a
   scripted real Household/Balanced/96-step/two-zone flow on this machine, including API requests,
   screenshots and checks; it is not a human usability or hardware-independent guarantee.
+
+## M11: What-If Lab, Resilience and Investment Advisor
+
+The three exploration responses identify these conventions as `M11-v1`. Their underlying plans retain the comparison engine provenance and physical models. All exploration results are simulated with perfect-foresight weather.
+
+### What-If replay
+
+- The original and modified cases share the date, seed, resolved weather, operating mode, scheduling rules and metrics settings. The request can choose Rules or Optimizer. Optimizer uses the required Rules reference and falls back to it if solving fails. Both cases include the occupancy-only Baseline for their own inputs. Deltas are modified minus original for each role. Nullable metrics stay unavailable when either side is undefined. Negative adjusted cost retains its existing inventory-credit explanation.
+- No override preserves the original models and numbers. A band override applies to all rooms. The preferred temperature is also the shared model’s starting temperature for that run. Peak-price overrides replace the peak rates on both tariff variants.
+- Existing battery charge and discharge limits and inverter capacity stay fixed when equipment energy capacity changes. Turning storage off clears battery power limits. Adding storage where none is installed uses 0.3 kW per kWh, based on the reference household’s 3 kW / 10 kWh ratio. An added hybrid inverter, when none exists, is sized to the greatest of installed solar kW and either battery power limit. Existing clipping remains in the simulation.
+- Completed subset results use the existing resolved input hash plus strategy. The app-owned separate LRU holds up to 16 entries for 300 seconds by default. Full comparisons can satisfy matching requests. Optimizer fallback responses are excluded from cache. The browser debounces edits by 250 ms and cancels obsolete waits. A running server computation may still finish and populate the cache.
+
+### Outage continuation
+
+- Both branches start from the selected plan’s start-of-interval battery energy and per-zone temperatures. Critical requests and solar come from the same plan and forecast. Critical demand is dispatched first. The critical-plus-cooling branch targets the upper comfort limit in occupied zones. Remaining electrical headroom constrains AC via a shared availability fraction. Critical-only survival tracks electricity service, even if rooms warm.
+- The shared dispatch and RC functions apply inverter clipping, battery charge/discharge power, efficiency, available PV and per-zone AC capacity. The on-grid reserve is usable during outages. The physical minimum SOC remains the battery floor. A separate scenario continuation has no grid recovery or terminal SOC restoration within its test window.
+- Survival counts fully successful 15-minute intervals before the first failed interval. A critical shortfall is reported at interval start. Occupied ceiling breaches are checked at both boundaries and reported at the first violating boundary. The comparison uses the existing 1e-8 numerical audit tolerance for shortfalls and crossing detection. Reasons can identify inverter capacity, battery power, physical reserve, absence of storage, AC capacity, and the occupied ceiling. Exact within-interval failure times are unavailable.
+- The horizon is the earlier of the requested duration or midnight on the selected plan day. If service lasts throughout, the API reports a finite capped duration. Charts continue through the requested simulated horizon after loss. The countdown shows how much tested service remains from a selected elapsed sample.
+
+### Advisor defaults and formulas
+
+| Editable input | Default | Reason |
+| --- | --- | --- |
+| Installed solar cost | 175,000 PKR/kW | Round illustrative budget for modules, balance of system and installation. Enter a current local quote for planning. |
+| Installed battery cost | 95,000 PKR/kWh | Round illustrative installed storage budget including pack and integration. Enter a current local quote for planning. |
+| Discount rate | 8% per year | Illustrative constant real hurdle rate for time value. |
+| Annual savings degradation | 1% per year | Sensitivity assumption for declining useful generation and storage contribution. |
+| Analysis horizon | 20 years | Bounded illustrative equipment planning horizon. No replacements are included. |
+| Seasonal dates | January 15, April 15, July 15, October 15 | Four mid-month dates in the scenario year represent one quarter each. The dates are fixed. |
+| Seasonal mean temperature | 23, 30, 33, 28 °C | Illustrative cool, warming, hot and retreating-season inputs for a Karachi-style example. The values are synthetic scenarios. |
+| Days represented | 90, 92, 92, 91 | Quarter lengths in a 365-day year. Their sum is the annualization basis and is editable even in leap years. |
+| Equipment options | +2 kW, +5 kWh, or both | Small increments relative to the reference household. The price panel also accepts custom additions. |
+
+The configured tariff currency is used throughout. The PKR price estimates are examples and do not convert to other currencies. Sites billed in another currency must supply their own unit prices.
+
+Each representative date generates 48 hours of seeded synthetic weather for a 24-hour Rules run. The existing synthetic diurnal amplitude, noise, humidity, cloud and solar curve apply. The seasonal mean changes per bucket. Site location, user tariff, mode and seed are retained. The date selects its normal weekday or weekend schedule for the whole bucket, so the four weighted days do not sample both day types in every quarter. Scheduled outages are excluded from annual bills. Each day starts at its original SOC percentage and preferred temperatures. The advisor shares the same asset-sizing convention as What-If.
+
+For each option, annual year-one savings are `sum(weight × (current Rules gross_bill − upgraded Rules gross_bill))`. Equipment options compare with the current asset mix and the same Rules policy. Inventory credit contributes nothing to the annual savings. Seasonal detail exposes both occupied comfort percentages so a gross-bill difference can be read beside comfort. Any infeasible sample makes the projection unavailable. Capital cost is added solar kW times the installed solar unit price plus added storage kWh times the installed battery unit price. The model excludes maintenance, replacements, financing, rebates, salvage and tariff escalation.
+
+For year `y`, discounted savings equal `year_one_savings × (1 − degradation)^(y − 1) / (1 + discount)^y`. Payback interpolates within the first year whose cumulative discounted savings cover capital cost. An option may have negative bill savings, zero bill savings, or positive savings that never recover the equipment cost inside the chosen analysis horizon. These have separate labels. Perfect foresight, independent representative days and omitted ownership costs can overstate real-world savings. Results are scenario estimates and depend on the actual site, weather, prices, schedules and tariffs.
