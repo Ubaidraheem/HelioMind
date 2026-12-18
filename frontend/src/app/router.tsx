@@ -6,6 +6,8 @@ import { DesignPage } from '../features/design/DesignPage';
 import { AssumptionsPage } from '../features/assumptions/AssumptionsPage';
 import { workspaceScreens } from './navigation';
 import { AppShell } from './AppShell';
+import { SetupWizard } from '../features/wizard/SetupWizard';
+import { TariffWeatherPage, ZonesPage } from '../features/wizard/ConfigurationPages';
 
 function MissingPage() {
   return (
@@ -30,7 +32,21 @@ export function AppRoutes() {
     <Routes>
       <Route element={<AppShell />}>
         {workspaceScreens.map((screen) => (
-          <Route key={screen.path} path={screen.path} element={<WorkspacePage screen={screen} />} />
+          <Route
+            key={screen.path}
+            path={screen.path}
+            element={
+              screen.path === '/setup' ? (
+                <SetupWizard />
+              ) : screen.path === '/zones' ? (
+                <ZonesPage />
+              ) : screen.path === '/tariff-weather' ? (
+                <TariffWeatherPage />
+              ) : (
+                <WorkspacePage screen={screen} />
+              )
+            }
+          />
         ))}
         <Route path="/design" element={<DesignPage />} />
         <Route path="/assumptions" element={<AssumptionsPage />} />

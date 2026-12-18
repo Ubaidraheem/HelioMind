@@ -7,10 +7,10 @@
 - [x] User confirmed Phase 1 and supplied eight specification decisions.
 - [x] Phase 2: record decisions in `docs/ASSUMPTIONS.md` and prepare the M0-M12 checklist below.
 - [x] User approves the plan and explicitly proposed conventions, with deterministic shared scheduling, naive costed baseline SOC restoration, exact formulas, and continuous progress updates.
-- [ ] Phase 3: M0-M8 implemented; historical M5 cost miss addressed by M5c. M9-M12 require separate explicit proceed.
+- [ ] Phase 3: M0-M9 implemented and checked. Historical M5 cost miss addressed by M5c. M10-M12 require separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M0-M8 and M4b/M5b/M5c/M8b are complete. M8b refines the M8 workspace to neutral slate text and cyan brand fills/accents, with contrast-safe darker cyan and large-value foreground rules. Unbuilt views remain honest EmptyState previews. All accepted M7/M6 numerical results/defaults and gzip transport remain unchanged. M8b stops at `Proceed to M9?`; no M9 work has started. Historical calibration/fairness/solar/optimizer/API/design evidence remains recorded below.
+M0-M8 and M4b/M5b/M5c/M8b are complete. M9 is complete at its verification checkpoint: six editable preset-driven steps, local draft persistence, shared configuration editors, and a real four-strategy result. M8b colors and all accepted numerical defaults/results remain unchanged. The only backend addition exposes the existing appliance catalog. M10 remains unstarted; stop after M9 and ask `Proceed to M10?`. Historical evidence remains below.
 
 ## Rules for every module
 
@@ -40,7 +40,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 - [x] M7 API and persistence (separate checkpoint; awaiting M8 authorization)
 - [x] M8 Design system and app shell (separate checkpoint; awaiting M9 authorization)
 - [x] M8b Color refinement (separate checkpoint; awaiting M9 authorization)
-- [ ] M9 Setup wizard
+- [x] M9 Setup wizard
 - [ ] M10 Dashboard and Timeline Explorer
 - [ ] M11 What-If Lab, Resilience and Investment Advisor
 - [ ] M12 Reports, alerts, polish and release
@@ -514,6 +514,8 @@ Hosted CI has not run. Passing physical/tests checks does not imply the missed h
 
 ## M9: Setup wizard
 
+**Status:** Complete. M9 only: six editable preset-driven steps, backend-matched field validation, Zustand draft persistence, accessible peak-window dragging/keyboard controls, real site save and four-strategy comparison, progress/error/fallback/result summary, reusable zones/tariff-weather editors, and measured real Household flows/captures at desktop/tablet. A read-only endpoint exposes the existing appliance catalog to avoid duplicated equipment defaults in the client. No physical/default changes or M10 dashboard implementation.
+
 **Files:** Create `frontend/src/features/wizard/{SetupWizard,SiteStep,AppliancesStep,AssetsStep,TariffStep,ComfortStep,ReviewStep}.tsx`, `store.ts`, `validation.ts`, wizard tests. Create reusable editors and actual screen components under `frontend/src/features/zones/` and `frontend/src/features/tariff-weather/`; typed API contracts/hooks under `frontend/src/lib/`. Update routes/providers, locks as needed, progress.
 
 **Key functions/components:** Six-step wizard with real presets, zones/appliance counters/computed power, asset settings/energy-flow animation, draggable tariff windows with keyboard editing, comfort/occupancy, review/Run. Zustand draft persistence, per-step validation, real create-site/comparison requests with recoverable errors. Expose editable SOC/reserve/thermal defaults and run obligations; tariffs labelled examples. Reuse editors for Zones and Appliances and Tariff and Weather screens, with real updates and weather provenance, so all blueprint screens have an owner.
@@ -522,9 +524,27 @@ Hosted CI has not run. Passing physical/tests checks does not imply the missed h
 
 **Done when**
 
-- [ ] Empty state reaches a real result; measure under-two-minute flow goal.
-- [ ] Invalid values show accessible inline errors; editable inputs match assumptions.
-- [ ] Full tests/linters/type checks/build pass; commit `M9: Setup wizard`; stop.
+- [x] Empty state reaches a real result; measure under-two-minute flow goal.
+- [x] Invalid values show accessible inline errors; editable inputs match assumptions.
+- [x] Full tests/linters/type checks/build pass; commit `M9: Setup wizard`; stop.
+
+**Actual implementation/files:** Six steps, result summary, reusable configuration pages, field/error controls, tariff boundary arithmetic, persistent store and validation live under `frontend/src/features/wizard/`. Shared `ConfigurationPages.tsx` hosts the Zones and Appliances and Tariff and Weather routes (editors are reused rather than duplicated into separate feature folders). Typed API/domain contracts live in `frontend/src/lib/{domain,planning-api}.ts`; routes and Stepper gating are updated. Added Zustand/Zod/Immer to locked frontend dependencies, component/store/API tests, canonical fixtures and their generator, the real Playwright verifier, `docs/M9_WIZARD_REPORT.md`, 14 PNGs and machine-readable browser measurements. README and ASSUMPTIONS describe the shipped controls and limits.
+
+**Backend scope:** Only `GET /api/catalog/appliances`, `CatalogResponse`, router registration and one API contract test; the existing twelve catalog defaults are exposed unchanged. No migrations, schema/engine calibration, mode weights, tariffs, scheduler, optimizer, accounting or numeric tolerances changed. The accepted M6 simulation fingerprint remains `a301d42dd0c548209f9581b45e4f2ebc7dae6e7750e29999e2721bacd5f15c1f`.
+
+**Behavior/decisions:** All six presets fully prefill editable fields; blank numeric buffers and step progress survive refresh. Shared deterministic scheduling stays outside the LP. Count edits scale whole-group run energy/profiles, restore zero-count backups and preserve uninterrupted windows. AC capacity/COP/watts maintain their physical identity. Peak dragging and keyboard edits snap to 15 minutes and preserve full-day tariff coverage, including midnight. Run saves the site before a real four-strategy comparison, exposes progress/cancel/retry and field errors, labels weather and optimizer fallback, and invalidates results on every edit. Compact results persist; full interval plans stay in memory. Gross bills headline savings; inventory credit is separately labelled, negative adjusted cost is not income, missing comfort stays N/A, and the API's existing comfort-match gate prevents lower-comfort baseline savings claims against the comfort-matched reference.
+
+**Tests:** Root `python tools/tasks.py test` passed 668 backend tests (278.30 s) and the full frontend suite. The final frontend-only follow-up after the last presentation/error-path fixes passed 149 tests in 25.00 s (75 new frontend cases over M8b), including all previous tests. No skips. Coverage includes all six step editors, 29 backend-generated mutation parity cases, all six canonical presets, SOC/tariff/comfort/run constraints, storage corruption/quota/refresh, count/profile restoration, API save/PUT/lost acknowledgement, structured errors/timeouts/retries, fallback labels, gross/inventory separation, comfort-match gating and negative/missing-value cases. Real HTTP remains blocked in pytest; component tests mock every request. Three route-focus regressions and a tariff-handle focus/reordering issue were fixed without weakening checks.
+
+**Linters/build:** Root `python tools/tasks.py lint` passed ruff/check/format (119 Python files), strict mypy (118 source files), TypeScript, ESLint and Prettier; the final frontend lint/type checks also pass. Production build passes: JS 536.13 kB / 170.02 kB gzip, CSS 41.63 kB / 11.05 kB gzip, packaged fonts/favicon/assumptions. Vite reports its advisory >500 kB chunk warning and strips two unrecognized third-party Zod PURE comment annotations; these do not fail the build. Code splitting is a future performance improvement, not a lowered check threshold. `git diff --check` passes. Hosted CI is not claimed.
+
+**Real browser evidence:** `npm run verify:wizard` from frontend against both live dev servers passes with no browser API mocks, injected state or external requests. Household/Balanced/Both/2026-06-15/seed 42, fresh browser contexts and unique API sites (cold comparisons): desktop 15.169 s and tablet 11.611 s from empty page through result, including UI interactions, reload, captures and accessibility scans before result. Save + compare + render: 2.406 s and 1.764 s. Pointer and keyboard peak edits, refresh of draft and results, shared configuration routes, real offline weather preview, reduced motion and no horizontal overflow pass. Fourteen WCAG A/AA scans show zero violations; all six steps and result summaries at 1440/768 px are captured and visually inspected. Capture positioning was corrected for fixed navigation. Test-created API sites are deleted. Full measurements and simulated cost/comfort table are in `docs/M9_WIZARD_REPORT.md`.
+
+**Reproduce/limits:** Root `python tools/tasks.py dev`, then `/setup`. Root test/lint/build commands as above; frontend `npm run verify:wizard` reproduces the real flow/screenshots. Browser automation measures the flow goal, not human completion speed or independent accessibility certification. Local storage is device/profile-local; server-side named result snapshots remain M12. Cancelling the browser wait may not cancel computation already running on the server. No physical/default/specification deviation or blocking implementation issue remains. Command Center/Timeline remain M10; the dashboard link targets the existing `/` route.
+
+**Commit:** `M9: Setup wizard` (hash supplied in checkpoint report/Git log).
+
+**User checkpoint:** Stop, report, and ask `Proceed to M10?`. Do not implement M10 without explicit proceed.
 
 ## M10: Dashboard and Timeline Explorer
 

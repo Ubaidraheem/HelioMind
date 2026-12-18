@@ -1,0 +1,3966 @@
+{
+  "provenance": "Canonical backend presets/catalog and real offline comparison; never imported by product code.",
+  "sites": [
+    {
+      "id": "household",
+      "name": "Household",
+      "site_type": "household",
+      "location": {
+        "city": "Karachi",
+        "latitude": 24.86,
+        "longitude": 67.01,
+        "timezone": "Asia/Karachi"
+      },
+      "zones": [
+        {
+          "id": "living",
+          "name": "Living room",
+          "comfort": {
+            "minimum_c": 23.0,
+            "preferred_c": 25.0,
+            "maximum_c": 27.0
+          },
+          "thermal": {
+            "resistance_c_per_kw": 4.0,
+            "capacitance_kwh_per_c": 3.0,
+            "background_gain_kw": 0.15,
+            "occupied_gain_kw": 0.4,
+            "effective_solar_area_m2": 1.5
+          },
+          "occupancy": {
+            "weekday": [
+              {
+                "start_minute": 360,
+                "end_minute": 540
+              },
+              {
+                "start_minute": 1020,
+                "end_minute": 1380
+              }
+            ],
+            "weekend": [
+              {
+                "start_minute": 480,
+                "end_minute": 1380
+              }
+            ]
+          }
+        },
+        {
+          "id": "bedroom",
+          "name": "Bedroom",
+          "comfort": {
+            "minimum_c": 23.0,
+            "preferred_c": 25.0,
+            "maximum_c": 27.0
+          },
+          "thermal": {
+            "resistance_c_per_kw": 4.0,
+            "capacitance_kwh_per_c": 2.5,
+            "background_gain_kw": 0.08,
+            "occupied_gain_kw": 0.2,
+            "effective_solar_area_m2": 0.8
+          },
+          "occupancy": {
+            "weekday": [
+              {
+                "start_minute": 1320,
+                "end_minute": 480
+              }
+            ],
+            "weekend": [
+              {
+                "start_minute": 1320,
+                "end_minute": 480
+              }
+            ]
+          }
+        }
+      ],
+      "appliances": [
+        {
+          "name": "Ceiling fan",
+          "kind": "ceiling_fan",
+          "rated_watts": 70.0,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "living-fans",
+          "zone_id": "living",
+          "count": 2
+        },
+        {
+          "name": "LED light",
+          "kind": "led_light",
+          "rated_watts": 12.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "living-lights",
+          "zone_id": "living",
+          "count": 6
+        },
+        {
+          "name": "Inverter split AC",
+          "kind": "inverter_ac",
+          "rated_watts": 2656.25,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": {
+            "cooling_capacity_kw": 8.5,
+            "cop": 3.2,
+            "inverter": true,
+            "minimum_modulation_fraction": 0.25
+          },
+          "runs": [],
+          "id": "living-ac",
+          "zone_id": "living",
+          "count": 1
+        },
+        {
+          "name": "Computer",
+          "kind": "computer",
+          "rated_watts": 120.0,
+          "flexibility": "normal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.65
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.65
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "living-computers",
+          "zone_id": "living",
+          "count": 1
+        },
+        {
+          "name": "Ceiling fan",
+          "kind": "ceiling_fan",
+          "rated_watts": 70.0,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "bedroom-fans",
+          "zone_id": "bedroom",
+          "count": 1
+        },
+        {
+          "name": "LED light",
+          "kind": "led_light",
+          "rated_watts": 12.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "bedroom-lights",
+          "zone_id": "bedroom",
+          "count": 2
+        },
+        {
+          "name": "Inverter split AC",
+          "kind": "inverter_ac",
+          "rated_watts": 1093.75,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": {
+            "cooling_capacity_kw": 3.5,
+            "cop": 3.2,
+            "inverter": true,
+            "minimum_modulation_fraction": 0.25
+          },
+          "runs": [],
+          "id": "bedroom-ac",
+          "zone_id": "bedroom",
+          "count": 1
+        },
+        {
+          "name": "Refrigerator",
+          "kind": "refrigerator",
+          "rated_watts": 150.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.35
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.35
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "refrigerator",
+          "zone_id": null,
+          "count": 1
+        },
+        {
+          "name": "Water pump motor",
+          "kind": "water_pump",
+          "rated_watts": 750.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 420,
+                  "end_minute": 450
+                },
+                "fraction": 1.0
+              },
+              {
+                "window": {
+                  "start_minute": 1080,
+                  "end_minute": 1110
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 420,
+                  "end_minute": 450
+                },
+                "fraction": 1.0
+              },
+              {
+                "window": {
+                  "start_minute": 1080,
+                  "end_minute": 1110
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "pump",
+          "zone_id": null,
+          "count": 1
+        },
+        {
+          "name": "Washing machine",
+          "kind": "washing_machine",
+          "rated_watts": 500.0,
+          "flexibility": "shiftable",
+          "critical": false,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [],
+            "weekend": [],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [
+            {
+              "id": "daily-run",
+              "energy_per_run_kwh": 0.5,
+              "duration_minutes": 60,
+              "earliest_start_minute": 540,
+              "deadline_minute": 1020,
+              "power_profile_kw": null
+            }
+          ],
+          "id": "washer",
+          "zone_id": null,
+          "count": 1
+        }
+      ],
+      "solar": {
+        "capacity_kw": 5.0,
+        "derate_fraction": 0.8,
+        "net_metering_enabled": false
+      },
+      "battery": {
+        "capacity_kwh": 10.0,
+        "max_charge_kw": 3.0,
+        "max_discharge_kw": 3.0,
+        "initial_soc_percent": 50.0,
+        "reserve_soc_percent": 20.0,
+        "minimum_soc_percent": 0.0,
+        "maximum_soc_percent": 100.0,
+        "round_trip_efficiency": 0.9,
+        "wear_cost_per_kwh": 0.0
+      },
+      "inverter_ac_limit_kw": 5.0,
+      "tariff": {
+        "name": "Editable example tariff",
+        "currency": "PKR",
+        "weekday": [
+          {
+            "name": "Off-peak",
+            "kind": "off_peak",
+            "window": {
+              "start_minute": 1320,
+              "end_minute": 360
+            },
+            "price_per_kwh": 35.0
+          },
+          {
+            "name": "Shoulder",
+            "kind": "shoulder",
+            "window": {
+              "start_minute": 360,
+              "end_minute": 1080
+            },
+            "price_per_kwh": 45.0
+          },
+          {
+            "name": "Peak",
+            "kind": "peak",
+            "window": {
+              "start_minute": 1080,
+              "end_minute": 1320
+            },
+            "price_per_kwh": 65.0
+          }
+        ],
+        "weekend": [
+          {
+            "name": "Off-peak",
+            "kind": "off_peak",
+            "window": {
+              "start_minute": 1320,
+              "end_minute": 360
+            },
+            "price_per_kwh": 35.0
+          },
+          {
+            "name": "Shoulder",
+            "kind": "shoulder",
+            "window": {
+              "start_minute": 360,
+              "end_minute": 1080
+            },
+            "price_per_kwh": 40.0
+          },
+          {
+            "name": "Peak",
+            "kind": "peak",
+            "window": {
+              "start_minute": 1080,
+              "end_minute": 1320
+            },
+            "price_per_kwh": 60.0
+          }
+        ],
+        "export_price_per_kwh": 0.0,
+        "monthly_demand_charge_per_kw": 0.0,
+        "prior_month_to_date_peak_kw": 0.0
+      }
+    },
+    {
+      "id": "apartment",
+      "name": "Apartment",
+      "site_type": "apartment",
+      "location": {
+        "city": "Karachi",
+        "latitude": 24.86,
+        "longitude": 67.01,
+        "timezone": "Asia/Karachi"
+      },
+      "zones": [
+        {
+          "id": "main",
+          "name": "Main room",
+          "comfort": {
+            "minimum_c": 23.0,
+            "preferred_c": 25.0,
+            "maximum_c": 27.0
+          },
+          "thermal": {
+            "resistance_c_per_kw": 4.0,
+            "capacitance_kwh_per_c": 3.0,
+            "background_gain_kw": 0.12,
+            "occupied_gain_kw": 0.3,
+            "effective_solar_area_m2": 1.0
+          },
+          "occupancy": {
+            "weekday": [
+              {
+                "start_minute": 0,
+                "end_minute": 540
+              },
+              {
+                "start_minute": 1020,
+                "end_minute": 1440
+              }
+            ],
+            "weekend": [
+              {
+                "start_minute": 0,
+                "end_minute": 1440
+              }
+            ]
+          }
+        }
+      ],
+      "appliances": [
+        {
+          "name": "Ceiling fan",
+          "kind": "ceiling_fan",
+          "rated_watts": 70.0,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "main-fans",
+          "zone_id": "main",
+          "count": 2
+        },
+        {
+          "name": "LED light",
+          "kind": "led_light",
+          "rated_watts": 12.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "main-lights",
+          "zone_id": "main",
+          "count": 4
+        },
+        {
+          "name": "Inverter split AC",
+          "kind": "inverter_ac",
+          "rated_watts": 2187.5,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": {
+            "cooling_capacity_kw": 7.0,
+            "cop": 3.2,
+            "inverter": true,
+            "minimum_modulation_fraction": 0.25
+          },
+          "runs": [],
+          "id": "main-ac",
+          "zone_id": "main",
+          "count": 1
+        },
+        {
+          "name": "Computer",
+          "kind": "computer",
+          "rated_watts": 120.0,
+          "flexibility": "normal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.65
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.65
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "main-computers",
+          "zone_id": "main",
+          "count": 1
+        },
+        {
+          "name": "Refrigerator",
+          "kind": "refrigerator",
+          "rated_watts": 150.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.35
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.35
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "refrigerator",
+          "zone_id": null,
+          "count": 1
+        },
+        {
+          "name": "Water pump motor",
+          "kind": "water_pump",
+          "rated_watts": 750.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 420,
+                  "end_minute": 450
+                },
+                "fraction": 1.0
+              },
+              {
+                "window": {
+                  "start_minute": 1080,
+                  "end_minute": 1110
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 420,
+                  "end_minute": 450
+                },
+                "fraction": 1.0
+              },
+              {
+                "window": {
+                  "start_minute": 1080,
+                  "end_minute": 1110
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "pump",
+          "zone_id": null,
+          "count": 1
+        },
+        {
+          "name": "Washing machine",
+          "kind": "washing_machine",
+          "rated_watts": 500.0,
+          "flexibility": "shiftable",
+          "critical": false,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [],
+            "weekend": [],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [
+            {
+              "id": "daily-run",
+              "energy_per_run_kwh": 0.5,
+              "duration_minutes": 60,
+              "earliest_start_minute": 540,
+              "deadline_minute": 1020,
+              "power_profile_kw": null
+            }
+          ],
+          "id": "washer",
+          "zone_id": null,
+          "count": 1
+        }
+      ],
+      "solar": {
+        "capacity_kw": 2.0,
+        "derate_fraction": 0.8,
+        "net_metering_enabled": false
+      },
+      "battery": {
+        "capacity_kwh": 5.0,
+        "max_charge_kw": 2.0,
+        "max_discharge_kw": 2.0,
+        "initial_soc_percent": 50.0,
+        "reserve_soc_percent": 20.0,
+        "minimum_soc_percent": 0.0,
+        "maximum_soc_percent": 100.0,
+        "round_trip_efficiency": 0.9,
+        "wear_cost_per_kwh": 0.0
+      },
+      "inverter_ac_limit_kw": 3.0,
+      "tariff": {
+        "name": "Editable example tariff",
+        "currency": "PKR",
+        "weekday": [
+          {
+            "name": "Off-peak",
+            "kind": "off_peak",
+            "window": {
+              "start_minute": 1320,
+              "end_minute": 360
+            },
+            "price_per_kwh": 35.0
+          },
+          {
+            "name": "Shoulder",
+            "kind": "shoulder",
+            "window": {
+              "start_minute": 360,
+              "end_minute": 1080
+            },
+            "price_per_kwh": 45.0
+          },
+          {
+            "name": "Peak",
+            "kind": "peak",
+            "window": {
+              "start_minute": 1080,
+              "end_minute": 1320
+            },
+            "price_per_kwh": 65.0
+          }
+        ],
+        "weekend": [
+          {
+            "name": "Off-peak",
+            "kind": "off_peak",
+            "window": {
+              "start_minute": 1320,
+              "end_minute": 360
+            },
+            "price_per_kwh": 35.0
+          },
+          {
+            "name": "Shoulder",
+            "kind": "shoulder",
+            "window": {
+              "start_minute": 360,
+              "end_minute": 1080
+            },
+            "price_per_kwh": 40.0
+          },
+          {
+            "name": "Peak",
+            "kind": "peak",
+            "window": {
+              "start_minute": 1080,
+              "end_minute": 1320
+            },
+            "price_per_kwh": 60.0
+          }
+        ],
+        "export_price_per_kwh": 0.0,
+        "monthly_demand_charge_per_kw": 0.0,
+        "prior_month_to_date_peak_kw": 0.0
+      }
+    },
+    {
+      "id": "school",
+      "name": "School or Institute",
+      "site_type": "school",
+      "location": {
+        "city": "Karachi",
+        "latitude": 24.86,
+        "longitude": 67.01,
+        "timezone": "Asia/Karachi"
+      },
+      "zones": [
+        {
+          "id": "classroom-a",
+          "name": "Classroom A",
+          "comfort": {
+            "minimum_c": 23.0,
+            "preferred_c": 25.0,
+            "maximum_c": 28.0
+          },
+          "thermal": {
+            "resistance_c_per_kw": 3.0,
+            "capacitance_kwh_per_c": 5.0,
+            "background_gain_kw": 0.1,
+            "occupied_gain_kw": 2.0,
+            "effective_solar_area_m2": 2.0
+          },
+          "occupancy": {
+            "weekday": [
+              {
+                "start_minute": 480,
+                "end_minute": 840
+              }
+            ],
+            "weekend": []
+          }
+        },
+        {
+          "id": "classroom-b",
+          "name": "Classroom B",
+          "comfort": {
+            "minimum_c": 23.0,
+            "preferred_c": 25.0,
+            "maximum_c": 28.0
+          },
+          "thermal": {
+            "resistance_c_per_kw": 3.0,
+            "capacitance_kwh_per_c": 5.0,
+            "background_gain_kw": 0.1,
+            "occupied_gain_kw": 2.0,
+            "effective_solar_area_m2": 2.0
+          },
+          "occupancy": {
+            "weekday": [
+              {
+                "start_minute": 480,
+                "end_minute": 840
+              }
+            ],
+            "weekend": []
+          }
+        },
+        {
+          "id": "office",
+          "name": "School office",
+          "comfort": {
+            "minimum_c": 23.0,
+            "preferred_c": 25.0,
+            "maximum_c": 27.0
+          },
+          "thermal": {
+            "resistance_c_per_kw": 4.0,
+            "capacitance_kwh_per_c": 3.0,
+            "background_gain_kw": 0.1,
+            "occupied_gain_kw": 0.4,
+            "effective_solar_area_m2": 1.0
+          },
+          "occupancy": {
+            "weekday": [
+              {
+                "start_minute": 480,
+                "end_minute": 960
+              }
+            ],
+            "weekend": []
+          }
+        }
+      ],
+      "appliances": [
+        {
+          "name": "Ceiling fan",
+          "kind": "ceiling_fan",
+          "rated_watts": 70.0,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "classroom-a-fans",
+          "zone_id": "classroom-a",
+          "count": 4
+        },
+        {
+          "name": "LED light",
+          "kind": "led_light",
+          "rated_watts": 12.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "classroom-a-lights",
+          "zone_id": "classroom-a",
+          "count": 8
+        },
+        {
+          "name": "Inverter split AC",
+          "kind": "inverter_ac",
+          "rated_watts": 4833.333333333333,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": {
+            "cooling_capacity_kw": 14.5,
+            "cop": 3.0,
+            "inverter": true,
+            "minimum_modulation_fraction": 0.25
+          },
+          "runs": [],
+          "id": "classroom-a-ac",
+          "zone_id": "classroom-a",
+          "count": 1
+        },
+        {
+          "name": "Ceiling fan",
+          "kind": "ceiling_fan",
+          "rated_watts": 70.0,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "classroom-b-fans",
+          "zone_id": "classroom-b",
+          "count": 4
+        },
+        {
+          "name": "LED light",
+          "kind": "led_light",
+          "rated_watts": 12.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "classroom-b-lights",
+          "zone_id": "classroom-b",
+          "count": 8
+        },
+        {
+          "name": "Inverter split AC",
+          "kind": "inverter_ac",
+          "rated_watts": 4833.333333333333,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": {
+            "cooling_capacity_kw": 14.5,
+            "cop": 3.0,
+            "inverter": true,
+            "minimum_modulation_fraction": 0.25
+          },
+          "runs": [],
+          "id": "classroom-b-ac",
+          "zone_id": "classroom-b",
+          "count": 1
+        },
+        {
+          "name": "Ceiling fan",
+          "kind": "ceiling_fan",
+          "rated_watts": 70.0,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "office-fans",
+          "zone_id": "office",
+          "count": 1
+        },
+        {
+          "name": "LED light",
+          "kind": "led_light",
+          "rated_watts": 12.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "office-lights",
+          "zone_id": "office",
+          "count": 3
+        },
+        {
+          "name": "Inverter split AC",
+          "kind": "inverter_ac",
+          "rated_watts": 3125.0,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": {
+            "cooling_capacity_kw": 10.0,
+            "cop": 3.2,
+            "inverter": true,
+            "minimum_modulation_fraction": 0.25
+          },
+          "runs": [],
+          "id": "office-ac",
+          "zone_id": "office",
+          "count": 1
+        },
+        {
+          "name": "Computer",
+          "kind": "computer",
+          "rated_watts": 120.0,
+          "flexibility": "normal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.65
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.65
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "office-computers",
+          "zone_id": "office",
+          "count": 3
+        },
+        {
+          "name": "Refrigerator",
+          "kind": "refrigerator",
+          "rated_watts": 150.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.35
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.35
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "refrigerator",
+          "zone_id": null,
+          "count": 1
+        },
+        {
+          "name": "Water pump motor",
+          "kind": "water_pump",
+          "rated_watts": 750.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 420,
+                  "end_minute": 450
+                },
+                "fraction": 1.0
+              },
+              {
+                "window": {
+                  "start_minute": 1080,
+                  "end_minute": 1110
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 420,
+                  "end_minute": 450
+                },
+                "fraction": 1.0
+              },
+              {
+                "window": {
+                  "start_minute": 1080,
+                  "end_minute": 1110
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "pump",
+          "zone_id": null,
+          "count": 1
+        },
+        {
+          "name": "Server and network circuit",
+          "kind": "server",
+          "rated_watts": 250.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.9
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.9
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "essential-network",
+          "zone_id": "office",
+          "count": 1
+        },
+        {
+          "name": "LED light",
+          "kind": "led_light",
+          "rated_watts": 12.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "essential-lighting",
+          "zone_id": null,
+          "count": 2
+        }
+      ],
+      "solar": {
+        "capacity_kw": 12.0,
+        "derate_fraction": 0.8,
+        "net_metering_enabled": false
+      },
+      "battery": {
+        "capacity_kwh": 20.0,
+        "max_charge_kw": 8.0,
+        "max_discharge_kw": 8.0,
+        "initial_soc_percent": 50.0,
+        "reserve_soc_percent": 20.0,
+        "minimum_soc_percent": 0.0,
+        "maximum_soc_percent": 100.0,
+        "round_trip_efficiency": 0.9,
+        "wear_cost_per_kwh": 0.0
+      },
+      "inverter_ac_limit_kw": 15.0,
+      "tariff": {
+        "name": "Editable example tariff",
+        "currency": "PKR",
+        "weekday": [
+          {
+            "name": "Off-peak",
+            "kind": "off_peak",
+            "window": {
+              "start_minute": 1320,
+              "end_minute": 360
+            },
+            "price_per_kwh": 35.0
+          },
+          {
+            "name": "Shoulder",
+            "kind": "shoulder",
+            "window": {
+              "start_minute": 360,
+              "end_minute": 1080
+            },
+            "price_per_kwh": 45.0
+          },
+          {
+            "name": "Peak",
+            "kind": "peak",
+            "window": {
+              "start_minute": 1080,
+              "end_minute": 1320
+            },
+            "price_per_kwh": 65.0
+          }
+        ],
+        "weekend": [
+          {
+            "name": "Off-peak",
+            "kind": "off_peak",
+            "window": {
+              "start_minute": 1320,
+              "end_minute": 360
+            },
+            "price_per_kwh": 35.0
+          },
+          {
+            "name": "Shoulder",
+            "kind": "shoulder",
+            "window": {
+              "start_minute": 360,
+              "end_minute": 1080
+            },
+            "price_per_kwh": 40.0
+          },
+          {
+            "name": "Peak",
+            "kind": "peak",
+            "window": {
+              "start_minute": 1080,
+              "end_minute": 1320
+            },
+            "price_per_kwh": 60.0
+          }
+        ],
+        "export_price_per_kwh": 0.0,
+        "monthly_demand_charge_per_kw": 0.0,
+        "prior_month_to_date_peak_kw": 0.0
+      }
+    },
+    {
+      "id": "clinic",
+      "name": "Clinic",
+      "site_type": "clinic",
+      "location": {
+        "city": "Karachi",
+        "latitude": 24.86,
+        "longitude": 67.01,
+        "timezone": "Asia/Karachi"
+      },
+      "zones": [
+        {
+          "id": "waiting",
+          "name": "Waiting room",
+          "comfort": {
+            "minimum_c": 23.0,
+            "preferred_c": 25.0,
+            "maximum_c": 27.0
+          },
+          "thermal": {
+            "resistance_c_per_kw": 4.0,
+            "capacitance_kwh_per_c": 4.0,
+            "background_gain_kw": 0.15,
+            "occupied_gain_kw": 0.8,
+            "effective_solar_area_m2": 1.5
+          },
+          "occupancy": {
+            "weekday": [
+              {
+                "start_minute": 480,
+                "end_minute": 1200
+              }
+            ],
+            "weekend": [
+              {
+                "start_minute": 480,
+                "end_minute": 1200
+              }
+            ]
+          }
+        },
+        {
+          "id": "treatment",
+          "name": "Treatment room",
+          "comfort": {
+            "minimum_c": 22.0,
+            "preferred_c": 24.0,
+            "maximum_c": 26.0
+          },
+          "thermal": {
+            "resistance_c_per_kw": 4.0,
+            "capacitance_kwh_per_c": 3.5,
+            "background_gain_kw": 0.15,
+            "occupied_gain_kw": 0.4,
+            "effective_solar_area_m2": 0.8
+          },
+          "occupancy": {
+            "weekday": [
+              {
+                "start_minute": 480,
+                "end_minute": 1200
+              }
+            ],
+            "weekend": [
+              {
+                "start_minute": 480,
+                "end_minute": 1200
+              }
+            ]
+          }
+        },
+        {
+          "id": "dispensary",
+          "name": "Dispensary",
+          "comfort": {
+            "minimum_c": 22.0,
+            "preferred_c": 24.0,
+            "maximum_c": 26.0
+          },
+          "thermal": {
+            "resistance_c_per_kw": 4.0,
+            "capacitance_kwh_per_c": 3.0,
+            "background_gain_kw": 0.1,
+            "occupied_gain_kw": 0.2,
+            "effective_solar_area_m2": 0.5
+          },
+          "occupancy": {
+            "weekday": [
+              {
+                "start_minute": 480,
+                "end_minute": 1320
+              }
+            ],
+            "weekend": [
+              {
+                "start_minute": 480,
+                "end_minute": 1320
+              }
+            ]
+          }
+        }
+      ],
+      "appliances": [
+        {
+          "name": "Ceiling fan",
+          "kind": "ceiling_fan",
+          "rated_watts": 70.0,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "waiting-fans",
+          "zone_id": "waiting",
+          "count": 2
+        },
+        {
+          "name": "LED light",
+          "kind": "led_light",
+          "rated_watts": 12.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "waiting-lights",
+          "zone_id": "waiting",
+          "count": 6
+        },
+        {
+          "name": "Inverter split AC",
+          "kind": "inverter_ac",
+          "rated_watts": 3437.5,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": {
+            "cooling_capacity_kw": 11.0,
+            "cop": 3.2,
+            "inverter": true,
+            "minimum_modulation_fraction": 0.25
+          },
+          "runs": [],
+          "id": "waiting-ac",
+          "zone_id": "waiting",
+          "count": 1
+        },
+        {
+          "name": "Ceiling fan",
+          "kind": "ceiling_fan",
+          "rated_watts": 70.0,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "treatment-fans",
+          "zone_id": "treatment",
+          "count": 1
+        },
+        {
+          "name": "LED light",
+          "kind": "led_light",
+          "rated_watts": 12.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "treatment-lights",
+          "zone_id": "treatment",
+          "count": 4
+        },
+        {
+          "name": "Inverter split AC",
+          "kind": "inverter_ac",
+          "rated_watts": 2968.75,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": {
+            "cooling_capacity_kw": 9.5,
+            "cop": 3.2,
+            "inverter": true,
+            "minimum_modulation_fraction": 0.25
+          },
+          "runs": [],
+          "id": "treatment-ac",
+          "zone_id": "treatment",
+          "count": 1
+        },
+        {
+          "name": "Ceiling fan",
+          "kind": "ceiling_fan",
+          "rated_watts": 70.0,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "dispensary-fans",
+          "zone_id": "dispensary",
+          "count": 1
+        },
+        {
+          "name": "LED light",
+          "kind": "led_light",
+          "rated_watts": 12.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "dispensary-lights",
+          "zone_id": "dispensary",
+          "count": 2
+        },
+        {
+          "name": "Inverter split AC",
+          "kind": "inverter_ac",
+          "rated_watts": 2343.75,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": {
+            "cooling_capacity_kw": 7.5,
+            "cop": 3.2,
+            "inverter": true,
+            "minimum_modulation_fraction": 0.25
+          },
+          "runs": [],
+          "id": "dispensary-ac",
+          "zone_id": "dispensary",
+          "count": 1
+        },
+        {
+          "name": "Refrigerator",
+          "kind": "refrigerator",
+          "rated_watts": 150.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.35
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.35
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "refrigerator",
+          "zone_id": null,
+          "count": 1
+        },
+        {
+          "name": "Water pump motor",
+          "kind": "water_pump",
+          "rated_watts": 750.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 420,
+                  "end_minute": 450
+                },
+                "fraction": 1.0
+              },
+              {
+                "window": {
+                  "start_minute": 1080,
+                  "end_minute": 1110
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 420,
+                  "end_minute": 450
+                },
+                "fraction": 1.0
+              },
+              {
+                "window": {
+                  "start_minute": 1080,
+                  "end_minute": 1110
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "pump",
+          "zone_id": null,
+          "count": 1
+        },
+        {
+          "name": "Designated medical circuit",
+          "kind": "medical_equipment",
+          "rated_watts": 300.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.6
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.6
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "medical-circuit",
+          "zone_id": "treatment",
+          "count": 1
+        },
+        {
+          "name": "Water heater",
+          "kind": "water_heater",
+          "rated_watts": 2000.0,
+          "flexibility": "shiftable",
+          "critical": false,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [],
+            "weekend": [],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [
+            {
+              "id": "daily-run",
+              "energy_per_run_kwh": 2.0,
+              "duration_minutes": 60,
+              "earliest_start_minute": 600,
+              "deadline_minute": 960,
+              "power_profile_kw": null
+            }
+          ],
+          "id": "water-heater",
+          "zone_id": null,
+          "count": 1
+        }
+      ],
+      "solar": {
+        "capacity_kw": 8.0,
+        "derate_fraction": 0.8,
+        "net_metering_enabled": false
+      },
+      "battery": {
+        "capacity_kwh": 15.0,
+        "max_charge_kw": 5.0,
+        "max_discharge_kw": 5.0,
+        "initial_soc_percent": 50.0,
+        "reserve_soc_percent": 20.0,
+        "minimum_soc_percent": 0.0,
+        "maximum_soc_percent": 100.0,
+        "round_trip_efficiency": 0.9,
+        "wear_cost_per_kwh": 0.0
+      },
+      "inverter_ac_limit_kw": 10.0,
+      "tariff": {
+        "name": "Editable example tariff",
+        "currency": "PKR",
+        "weekday": [
+          {
+            "name": "Off-peak",
+            "kind": "off_peak",
+            "window": {
+              "start_minute": 1320,
+              "end_minute": 360
+            },
+            "price_per_kwh": 35.0
+          },
+          {
+            "name": "Shoulder",
+            "kind": "shoulder",
+            "window": {
+              "start_minute": 360,
+              "end_minute": 1080
+            },
+            "price_per_kwh": 45.0
+          },
+          {
+            "name": "Peak",
+            "kind": "peak",
+            "window": {
+              "start_minute": 1080,
+              "end_minute": 1320
+            },
+            "price_per_kwh": 65.0
+          }
+        ],
+        "weekend": [
+          {
+            "name": "Off-peak",
+            "kind": "off_peak",
+            "window": {
+              "start_minute": 1320,
+              "end_minute": 360
+            },
+            "price_per_kwh": 35.0
+          },
+          {
+            "name": "Shoulder",
+            "kind": "shoulder",
+            "window": {
+              "start_minute": 360,
+              "end_minute": 1080
+            },
+            "price_per_kwh": 40.0
+          },
+          {
+            "name": "Peak",
+            "kind": "peak",
+            "window": {
+              "start_minute": 1080,
+              "end_minute": 1320
+            },
+            "price_per_kwh": 60.0
+          }
+        ],
+        "export_price_per_kwh": 0.0,
+        "monthly_demand_charge_per_kw": 0.0,
+        "prior_month_to_date_peak_kw": 0.0
+      }
+    },
+    {
+      "id": "small_office",
+      "name": "Small Office or Shop",
+      "site_type": "small_office",
+      "location": {
+        "city": "Karachi",
+        "latitude": 24.86,
+        "longitude": 67.01,
+        "timezone": "Asia/Karachi"
+      },
+      "zones": [
+        {
+          "id": "workspace",
+          "name": "Workspace",
+          "comfort": {
+            "minimum_c": 23.0,
+            "preferred_c": 25.0,
+            "maximum_c": 27.0
+          },
+          "thermal": {
+            "resistance_c_per_kw": 4.0,
+            "capacitance_kwh_per_c": 4.0,
+            "background_gain_kw": 0.15,
+            "occupied_gain_kw": 0.6,
+            "effective_solar_area_m2": 1.5
+          },
+          "occupancy": {
+            "weekday": [
+              {
+                "start_minute": 540,
+                "end_minute": 1080
+              }
+            ],
+            "weekend": []
+          }
+        },
+        {
+          "id": "shop",
+          "name": "Shop front",
+          "comfort": {
+            "minimum_c": 23.0,
+            "preferred_c": 25.0,
+            "maximum_c": 27.0
+          },
+          "thermal": {
+            "resistance_c_per_kw": 4.0,
+            "capacitance_kwh_per_c": 3.0,
+            "background_gain_kw": 0.15,
+            "occupied_gain_kw": 0.4,
+            "effective_solar_area_m2": 1.2
+          },
+          "occupancy": {
+            "weekday": [
+              {
+                "start_minute": 600,
+                "end_minute": 1200
+              }
+            ],
+            "weekend": [
+              {
+                "start_minute": 600,
+                "end_minute": 1200
+              }
+            ]
+          }
+        }
+      ],
+      "appliances": [
+        {
+          "name": "Ceiling fan",
+          "kind": "ceiling_fan",
+          "rated_watts": 70.0,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "workspace-fans",
+          "zone_id": "workspace",
+          "count": 2
+        },
+        {
+          "name": "LED light",
+          "kind": "led_light",
+          "rated_watts": 12.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "workspace-lights",
+          "zone_id": "workspace",
+          "count": 6
+        },
+        {
+          "name": "Inverter split AC",
+          "kind": "inverter_ac",
+          "rated_watts": 3281.25,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": {
+            "cooling_capacity_kw": 10.5,
+            "cop": 3.2,
+            "inverter": true,
+            "minimum_modulation_fraction": 0.25
+          },
+          "runs": [],
+          "id": "workspace-ac",
+          "zone_id": "workspace",
+          "count": 1
+        },
+        {
+          "name": "Computer",
+          "kind": "computer",
+          "rated_watts": 120.0,
+          "flexibility": "normal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.65
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.65
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "workspace-computers",
+          "zone_id": "workspace",
+          "count": 4
+        },
+        {
+          "name": "Ceiling fan",
+          "kind": "ceiling_fan",
+          "rated_watts": 70.0,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "shop-fans",
+          "zone_id": "shop",
+          "count": 1
+        },
+        {
+          "name": "LED light",
+          "kind": "led_light",
+          "rated_watts": 12.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "shop-lights",
+          "zone_id": "shop",
+          "count": 4
+        },
+        {
+          "name": "Inverter split AC",
+          "kind": "inverter_ac",
+          "rated_watts": 3281.25,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": {
+            "cooling_capacity_kw": 10.5,
+            "cop": 3.2,
+            "inverter": true,
+            "minimum_modulation_fraction": 0.25
+          },
+          "runs": [],
+          "id": "shop-ac",
+          "zone_id": "shop",
+          "count": 1
+        },
+        {
+          "name": "Computer",
+          "kind": "computer",
+          "rated_watts": 120.0,
+          "flexibility": "normal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.65
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.65
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "shop-computers",
+          "zone_id": "shop",
+          "count": 1
+        },
+        {
+          "name": "Refrigerator",
+          "kind": "refrigerator",
+          "rated_watts": 150.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.35
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.35
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "refrigerator",
+          "zone_id": null,
+          "count": 1
+        },
+        {
+          "name": "Water pump motor",
+          "kind": "water_pump",
+          "rated_watts": 750.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 420,
+                  "end_minute": 450
+                },
+                "fraction": 1.0
+              },
+              {
+                "window": {
+                  "start_minute": 1080,
+                  "end_minute": 1110
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 420,
+                  "end_minute": 450
+                },
+                "fraction": 1.0
+              },
+              {
+                "window": {
+                  "start_minute": 1080,
+                  "end_minute": 1110
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "pump",
+          "zone_id": null,
+          "count": 1
+        },
+        {
+          "name": "Server and network circuit",
+          "kind": "server",
+          "rated_watts": 250.0,
+          "flexibility": "normal",
+          "critical": false,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.9
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.9
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "server",
+          "zone_id": "workspace",
+          "count": 1
+        }
+      ],
+      "solar": {
+        "capacity_kw": 6.0,
+        "derate_fraction": 0.8,
+        "net_metering_enabled": false
+      },
+      "battery": {
+        "capacity_kwh": 10.0,
+        "max_charge_kw": 4.0,
+        "max_discharge_kw": 4.0,
+        "initial_soc_percent": 50.0,
+        "reserve_soc_percent": 20.0,
+        "minimum_soc_percent": 0.0,
+        "maximum_soc_percent": 100.0,
+        "round_trip_efficiency": 0.9,
+        "wear_cost_per_kwh": 0.0
+      },
+      "inverter_ac_limit_kw": 8.0,
+      "tariff": {
+        "name": "Editable example tariff",
+        "currency": "PKR",
+        "weekday": [
+          {
+            "name": "Off-peak",
+            "kind": "off_peak",
+            "window": {
+              "start_minute": 1320,
+              "end_minute": 360
+            },
+            "price_per_kwh": 35.0
+          },
+          {
+            "name": "Shoulder",
+            "kind": "shoulder",
+            "window": {
+              "start_minute": 360,
+              "end_minute": 1080
+            },
+            "price_per_kwh": 45.0
+          },
+          {
+            "name": "Peak",
+            "kind": "peak",
+            "window": {
+              "start_minute": 1080,
+              "end_minute": 1320
+            },
+            "price_per_kwh": 65.0
+          }
+        ],
+        "weekend": [
+          {
+            "name": "Off-peak",
+            "kind": "off_peak",
+            "window": {
+              "start_minute": 1320,
+              "end_minute": 360
+            },
+            "price_per_kwh": 35.0
+          },
+          {
+            "name": "Shoulder",
+            "kind": "shoulder",
+            "window": {
+              "start_minute": 360,
+              "end_minute": 1080
+            },
+            "price_per_kwh": 40.0
+          },
+          {
+            "name": "Peak",
+            "kind": "peak",
+            "window": {
+              "start_minute": 1080,
+              "end_minute": 1320
+            },
+            "price_per_kwh": 60.0
+          }
+        ],
+        "export_price_per_kwh": 0.0,
+        "monthly_demand_charge_per_kw": 0.0,
+        "prior_month_to_date_peak_kw": 0.0
+      }
+    },
+    {
+      "id": "community_hall",
+      "name": "Mosque or Community Hall",
+      "site_type": "community_hall",
+      "location": {
+        "city": "Karachi",
+        "latitude": 24.86,
+        "longitude": 67.01,
+        "timezone": "Asia/Karachi"
+      },
+      "zones": [
+        {
+          "id": "hall",
+          "name": "Main hall",
+          "comfort": {
+            "minimum_c": 23.0,
+            "preferred_c": 25.0,
+            "maximum_c": 28.0
+          },
+          "thermal": {
+            "resistance_c_per_kw": 2.0,
+            "capacitance_kwh_per_c": 8.0,
+            "background_gain_kw": 0.2,
+            "occupied_gain_kw": 3.0,
+            "effective_solar_area_m2": 3.0
+          },
+          "occupancy": {
+            "weekday": [
+              {
+                "start_minute": 300,
+                "end_minute": 360
+              },
+              {
+                "start_minute": 720,
+                "end_minute": 840
+              },
+              {
+                "start_minute": 1020,
+                "end_minute": 1260
+              }
+            ],
+            "weekend": [
+              {
+                "start_minute": 300,
+                "end_minute": 360
+              },
+              {
+                "start_minute": 720,
+                "end_minute": 840
+              },
+              {
+                "start_minute": 1020,
+                "end_minute": 1260
+              }
+            ]
+          }
+        }
+      ],
+      "appliances": [
+        {
+          "name": "Ceiling fan",
+          "kind": "ceiling_fan",
+          "rated_watts": 70.0,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "hall-fans",
+          "zone_id": "hall",
+          "count": 12
+        },
+        {
+          "name": "LED light",
+          "kind": "led_light",
+          "rated_watts": 12.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "hall-lights",
+          "zone_id": "hall",
+          "count": 24
+        },
+        {
+          "name": "Inverter split AC",
+          "kind": "inverter_ac",
+          "rated_watts": 6666.666666666667,
+          "flexibility": "thermal",
+          "critical": false,
+          "follows_occupancy": true,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": {
+            "cooling_capacity_kw": 20.0,
+            "cop": 3.0,
+            "inverter": true,
+            "minimum_modulation_fraction": 0.25
+          },
+          "runs": [],
+          "id": "hall-ac",
+          "zone_id": "hall",
+          "count": 1
+        },
+        {
+          "name": "Refrigerator",
+          "kind": "refrigerator",
+          "rated_watts": 150.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.35
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 0,
+                  "end_minute": 1440
+                },
+                "fraction": 0.35
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "refrigerator",
+          "zone_id": null,
+          "count": 1
+        },
+        {
+          "name": "Water pump motor",
+          "kind": "water_pump",
+          "rated_watts": 750.0,
+          "flexibility": "critical",
+          "critical": true,
+          "follows_occupancy": false,
+          "duty_profile": {
+            "weekday": [
+              {
+                "window": {
+                  "start_minute": 420,
+                  "end_minute": 450
+                },
+                "fraction": 1.0
+              },
+              {
+                "window": {
+                  "start_minute": 1080,
+                  "end_minute": 1110
+                },
+                "fraction": 1.0
+              }
+            ],
+            "weekend": [
+              {
+                "window": {
+                  "start_minute": 420,
+                  "end_minute": 450
+                },
+                "fraction": 1.0
+              },
+              {
+                "window": {
+                  "start_minute": 1080,
+                  "end_minute": 1110
+                },
+                "fraction": 1.0
+              }
+            ],
+            "idle_fraction": 0.0
+          },
+          "ac": null,
+          "runs": [],
+          "id": "pump",
+          "zone_id": null,
+          "count": 2
+        }
+      ],
+      "solar": {
+        "capacity_kw": 10.0,
+        "derate_fraction": 0.8,
+        "net_metering_enabled": false
+      },
+      "battery": {
+        "capacity_kwh": 15.0,
+        "max_charge_kw": 6.0,
+        "max_discharge_kw": 6.0,
+        "initial_soc_percent": 50.0,
+        "reserve_soc_percent": 20.0,
+        "minimum_soc_percent": 0.0,
+        "maximum_soc_percent": 100.0,
+        "round_trip_efficiency": 0.9,
+        "wear_cost_per_kwh": 0.0
+      },
+      "inverter_ac_limit_kw": 12.0,
+      "tariff": {
+        "name": "Editable example tariff",
+        "currency": "PKR",
+        "weekday": [
+          {
+            "name": "Off-peak",
+            "kind": "off_peak",
+            "window": {
+              "start_minute": 1320,
+              "end_minute": 360
+            },
+            "price_per_kwh": 35.0
+          },
+          {
+            "name": "Shoulder",
+            "kind": "shoulder",
+            "window": {
+              "start_minute": 360,
+              "end_minute": 1080
+            },
+            "price_per_kwh": 45.0
+          },
+          {
+            "name": "Peak",
+            "kind": "peak",
+            "window": {
+              "start_minute": 1080,
+              "end_minute": 1320
+            },
+            "price_per_kwh": 65.0
+          }
+        ],
+        "weekend": [
+          {
+            "name": "Off-peak",
+            "kind": "off_peak",
+            "window": {
+              "start_minute": 1320,
+              "end_minute": 360
+            },
+            "price_per_kwh": 35.0
+          },
+          {
+            "name": "Shoulder",
+            "kind": "shoulder",
+            "window": {
+              "start_minute": 360,
+              "end_minute": 1080
+            },
+            "price_per_kwh": 40.0
+          },
+          {
+            "name": "Peak",
+            "kind": "peak",
+            "window": {
+              "start_minute": 1080,
+              "end_minute": 1320
+            },
+            "price_per_kwh": 60.0
+          }
+        ],
+        "export_price_per_kwh": 0.0,
+        "monthly_demand_charge_per_kw": 0.0,
+        "prior_month_to_date_peak_kw": 0.0
+      }
+    }
+  ],
+  "appliances": [
+    {
+      "name": "Ceiling fan",
+      "kind": "ceiling_fan",
+      "rated_watts": 70.0,
+      "flexibility": "thermal",
+      "critical": false,
+      "follows_occupancy": true,
+      "duty_profile": {
+        "weekday": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 1.0
+          }
+        ],
+        "weekend": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 1.0
+          }
+        ],
+        "idle_fraction": 0.0
+      },
+      "ac": null,
+      "runs": [],
+      "justification": "A small example fan provides a comfort load without claiming dry-bulb cooling."
+    },
+    {
+      "name": "LED light",
+      "kind": "led_light",
+      "rated_watts": 12.0,
+      "flexibility": "critical",
+      "critical": true,
+      "follows_occupancy": true,
+      "duty_profile": {
+        "weekday": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 1.0
+          }
+        ],
+        "weekend": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 1.0
+          }
+        ],
+        "idle_fraction": 0.0
+      },
+      "ac": null,
+      "runs": [],
+      "justification": "An example LED circuit is essential when demanded, with occupancy limiting its demand."
+    },
+    {
+      "name": "Inverter split AC",
+      "kind": "inverter_ac",
+      "rated_watts": 1093.75,
+      "flexibility": "thermal",
+      "critical": false,
+      "follows_occupancy": true,
+      "duty_profile": {
+        "weekday": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 1.0
+          }
+        ],
+        "weekend": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 1.0
+          }
+        ],
+        "idle_fraction": 0.0
+      },
+      "ac": {
+        "cooling_capacity_kw": 3.5,
+        "cop": 3.2,
+        "inverter": true,
+        "minimum_modulation_fraction": 0.25
+      },
+      "runs": [],
+      "justification": "A 3.5 kW cooling unit at COP 3.2 illustrates modulating cooling availability."
+    },
+    {
+      "name": "Fixed-speed split AC",
+      "kind": "fixed_speed_ac",
+      "rated_watts": 1250.0,
+      "flexibility": "thermal",
+      "critical": false,
+      "follows_occupancy": true,
+      "duty_profile": {
+        "weekday": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 1.0
+          }
+        ],
+        "weekend": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 1.0
+          }
+        ],
+        "idle_fraction": 0.0
+      },
+      "ac": {
+        "cooling_capacity_kw": 3.5,
+        "cop": 2.8,
+        "inverter": false,
+        "minimum_modulation_fraction": 1.0
+      },
+      "runs": [],
+      "justification": "A 3.5 kW unit at COP 2.8 illustrates full-output operation with duty cycling."
+    },
+    {
+      "name": "Water pump motor",
+      "kind": "water_pump",
+      "rated_watts": 750.0,
+      "flexibility": "critical",
+      "critical": true,
+      "follows_occupancy": false,
+      "duty_profile": {
+        "weekday": [
+          {
+            "window": {
+              "start_minute": 420,
+              "end_minute": 450
+            },
+            "fraction": 1.0
+          },
+          {
+            "window": {
+              "start_minute": 1080,
+              "end_minute": 1110
+            },
+            "fraction": 1.0
+          }
+        ],
+        "weekend": [
+          {
+            "window": {
+              "start_minute": 420,
+              "end_minute": 450
+            },
+            "fraction": 1.0
+          },
+          {
+            "window": {
+              "start_minute": 1080,
+              "end_minute": 1110
+            },
+            "fraction": 1.0
+          }
+        ],
+        "idle_fraction": 0.0
+      },
+      "ac": null,
+      "runs": [],
+      "justification": "Two mandatory half-hour pumping windows illustrate essential water service."
+    },
+    {
+      "name": "Refrigerator",
+      "kind": "refrigerator",
+      "rated_watts": 150.0,
+      "flexibility": "critical",
+      "critical": true,
+      "follows_occupancy": false,
+      "duty_profile": {
+        "weekday": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 0.35
+          }
+        ],
+        "weekend": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 0.35
+          }
+        ],
+        "idle_fraction": 0.0
+      },
+      "ac": null,
+      "runs": [],
+      "justification": "A fractional compressor duty illustrates always-available critical refrigeration."
+    },
+    {
+      "name": "Water heater",
+      "kind": "water_heater",
+      "rated_watts": 2000.0,
+      "flexibility": "shiftable",
+      "critical": false,
+      "follows_occupancy": false,
+      "duty_profile": {
+        "weekday": [],
+        "weekend": [],
+        "idle_fraction": 0.0
+      },
+      "ac": null,
+      "runs": [
+        {
+          "id": "daily-run",
+          "energy_per_run_kwh": 2.0,
+          "duration_minutes": 60,
+          "earliest_start_minute": 600,
+          "deadline_minute": 960,
+          "power_profile_kw": null
+        }
+      ],
+      "justification": "One daytime resistive-heating run provides a simple uninterrupted flexible load."
+    },
+    {
+      "name": "Washing machine",
+      "kind": "washing_machine",
+      "rated_watts": 500.0,
+      "flexibility": "shiftable",
+      "critical": false,
+      "follows_occupancy": false,
+      "duty_profile": {
+        "weekday": [],
+        "weekend": [],
+        "idle_fraction": 0.0
+      },
+      "ac": null,
+      "runs": [
+        {
+          "id": "daily-run",
+          "energy_per_run_kwh": 0.5,
+          "duration_minutes": 60,
+          "earliest_start_minute": 540,
+          "deadline_minute": 1020,
+          "power_profile_kw": null
+        }
+      ],
+      "justification": "One one-hour average-power wash illustrates a complete non-interruptible run."
+    },
+    {
+      "name": "Computer",
+      "kind": "computer",
+      "rated_watts": 120.0,
+      "flexibility": "normal",
+      "critical": false,
+      "follows_occupancy": true,
+      "duty_profile": {
+        "weekday": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 0.65
+          }
+        ],
+        "weekend": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 0.65
+          }
+        ],
+        "idle_fraction": 0.0
+      },
+      "ac": null,
+      "runs": [],
+      "justification": "An occupied office computer is a normal load with an illustrative utilization factor."
+    },
+    {
+      "name": "EV charger",
+      "kind": "ev_charger",
+      "rated_watts": 7000.0,
+      "flexibility": "shiftable",
+      "critical": false,
+      "follows_occupancy": false,
+      "duty_profile": {
+        "weekday": [],
+        "weekend": [],
+        "idle_fraction": 0.0
+      },
+      "ac": null,
+      "runs": [
+        {
+          "id": "daily-run",
+          "energy_per_run_kwh": 14.0,
+          "duration_minutes": 120,
+          "earliest_start_minute": 0,
+          "deadline_minute": 420,
+          "power_profile_kw": null
+        }
+      ],
+      "justification": "A two-hour overnight charging request illustrates a deadline-constrained flexible load."
+    },
+    {
+      "name": "Server and network circuit",
+      "kind": "server",
+      "rated_watts": 250.0,
+      "flexibility": "normal",
+      "critical": false,
+      "follows_occupancy": false,
+      "duty_profile": {
+        "weekday": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 0.9
+          }
+        ],
+        "weekend": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 0.9
+          }
+        ],
+        "idle_fraction": 0.0
+      },
+      "ac": null,
+      "runs": [],
+      "justification": "An always-on IT circuit can be designated critical by the school preset."
+    },
+    {
+      "name": "Designated medical circuit",
+      "kind": "medical_equipment",
+      "rated_watts": 300.0,
+      "flexibility": "critical",
+      "critical": true,
+      "follows_occupancy": false,
+      "duty_profile": {
+        "weekday": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 0.6
+          }
+        ],
+        "weekend": [
+          {
+            "window": {
+              "start_minute": 0,
+              "end_minute": 1440
+            },
+            "fraction": 0.6
+          }
+        ],
+        "idle_fraction": 0.0
+      },
+      "ac": null,
+      "runs": [],
+      "justification": "An essential clinic circuit illustrates service continuity, not a certified medical device."
+    }
+  ],
+  "validation_cases": [
+    {
+      "path": "name",
+      "value": " ",
+      "valid": false
+    },
+    {
+      "path": "id",
+      "value": "Invalid reference",
+      "valid": false
+    },
+    {
+      "path": "location.timezone",
+      "value": "Unknown/City",
+      "valid": false
+    },
+    {
+      "path": "location.latitude",
+      "value": 91,
+      "valid": false
+    },
+    {
+      "path": "appliances.0.count",
+      "value": -1,
+      "valid": false
+    },
+    {
+      "path": "appliances.0.count",
+      "value": 1.5,
+      "valid": false
+    },
+    {
+      "path": "appliances.0.rated_watts",
+      "value": 0,
+      "valid": false
+    },
+    {
+      "path": "appliances.0.zone_id",
+      "value": "missing-zone",
+      "valid": false
+    },
+    {
+      "path": "appliances.0.duty_profile.idle_fraction",
+      "value": 1.1,
+      "valid": false
+    },
+    {
+      "path": "appliances.2.ac.cop",
+      "value": 0,
+      "valid": false
+    },
+    {
+      "path": "appliances.2.rated_watts",
+      "value": 1,
+      "valid": false
+    },
+    {
+      "path": "appliances.9.count",
+      "value": 0,
+      "valid": false
+    },
+    {
+      "path": "appliances.9.runs.0.duration_minutes",
+      "value": 16,
+      "valid": false
+    },
+    {
+      "path": "appliances.9.runs.0.energy_per_run_kwh",
+      "value": 9999,
+      "valid": false
+    },
+    {
+      "path": "appliances.9.runs.0.power_profile_kw",
+      "value": [0],
+      "valid": false
+    },
+    {
+      "path": "zones.0.comfort.preferred_c",
+      "value": 90,
+      "valid": false
+    },
+    {
+      "path": "zones.0.thermal.capacitance_kwh_per_c",
+      "value": 0,
+      "valid": false
+    },
+    {
+      "path": "zones.0.occupancy.weekday",
+      "value": [
+        {
+          "start_minute": 0,
+          "end_minute": 0
+        }
+      ],
+      "valid": false
+    },
+    {
+      "path": "zones.0.occupancy.weekday",
+      "value": [],
+      "valid": true
+    },
+    {
+      "path": "battery.initial_soc_percent",
+      "value": 101,
+      "valid": false
+    },
+    {
+      "path": "battery.reserve_soc_percent",
+      "value": -1,
+      "valid": false
+    },
+    {
+      "path": "battery.round_trip_efficiency",
+      "value": 0,
+      "valid": false
+    },
+    {
+      "path": "battery.capacity_kwh",
+      "value": 0,
+      "valid": false
+    },
+    {
+      "path": "solar.derate_fraction",
+      "value": 0,
+      "valid": false
+    },
+    {
+      "path": "inverter_ac_limit_kw",
+      "value": 0,
+      "valid": false
+    },
+    {
+      "path": "tariff.weekday.0.price_per_kwh",
+      "value": -1,
+      "valid": false
+    },
+    {
+      "path": "tariff.weekday.0.window.start_minute",
+      "value": 15,
+      "valid": false
+    },
+    {
+      "path": "tariff.currency",
+      "value": "pkr",
+      "valid": false
+    },
+    {
+      "path": "tariff.monthly_demand_charge_per_kw",
+      "value": -1,
+      "valid": false
+    }
+  ],
+  "comparison": {
+    "metadata": {
+      "simulated": true,
+      "perfect_foresight": true,
+      "assumptions_version": "M7-v1",
+      "weather_source": "synthetic",
+      "date": "2026-06-15",
+      "seed": 42,
+      "strategy": "comparison",
+      "mode": "balanced",
+      "input_hash": "0a40f3da508bc6a29816297117a337eaec41d83147fd54156c71de93108590a5",
+      "fallback": false,
+      "actual_strategy": "comparison",
+      "context": "simulation",
+      "weather_provenance": {
+        "source": "synthetic",
+        "retrieved_at": "2026-12-17T11:46:27.927050Z",
+        "cache_status": "bypass",
+        "age_seconds": 0.0,
+        "fallback_reason": "offline_requested",
+        "cache_warning": null
+      }
+    },
+    "input_hash": "0a40f3da508bc6a29816297117a337eaec41d83147fd54156c71de93108590a5",
+    "results": {
+      "baseline": {
+        "gross_bill": 662.2298709538559,
+        "inventory_credit": 0.0,
+        "adjusted_cost": 662.2298709538559,
+        "currency": "PKR",
+        "comfort_percentage": 75.0,
+        "unmet_degree_hours": 16.712119738492788,
+        "comfort_violation_percentage": 25.0,
+        "peak_hour_grid_kwh": 5.138387365421972,
+        "battery_cycles": 1.1000000005000001,
+        "negative_adjusted_cost_explanation": null,
+        "metadata": {
+          "simulated": true,
+          "perfect_foresight": true,
+          "assumptions_version": "M7-v1",
+          "weather_source": "synthetic",
+          "date": "2026-06-15",
+          "seed": 42,
+          "strategy": "baseline",
+          "mode": "balanced",
+          "input_hash": "0a40f3da508bc6a29816297117a337eaec41d83147fd54156c71de93108590a5",
+          "fallback": false,
+          "actual_strategy": "baseline",
+          "context": "simulation",
+          "weather_provenance": {
+            "source": "synthetic",
+            "retrieved_at": "2026-12-17T11:46:27.927050Z",
+            "cache_status": "bypass",
+            "age_seconds": 0.0,
+            "fallback_reason": "offline_requested",
+            "cache_warning": null
+          }
+        },
+        "fallback": false,
+        "fallback_reason": null,
+        "valid_for_comparison": true,
+        "headline_savings": {
+          "label": "Simulated gross-bill savings",
+          "basis": "gross_bill",
+          "reference_strategy": "baseline",
+          "amount": 0.0,
+          "percent": 0.0,
+          "reason": null
+        },
+        "adjusted_cost_savings": {
+          "label": "Simulated adjusted-cost savings",
+          "basis": "adjusted_cost",
+          "reference_strategy": "baseline",
+          "amount": 0.0,
+          "percent": 0.0,
+          "reason": null
+        },
+        "comfort_reference_gross_bill_savings": {
+          "label": "Simulated gross-bill savings",
+          "basis": "gross_bill",
+          "reference_strategy": "comfort_matched_reference",
+          "amount": null,
+          "percent": null,
+          "reason": "comfort_not_matched"
+        },
+        "comfort_reference_adjusted_cost_savings": {
+          "label": "Simulated adjusted-cost savings",
+          "basis": "adjusted_cost",
+          "reference_strategy": "comfort_matched_reference",
+          "amount": null,
+          "percent": null,
+          "reason": "comfort_not_matched"
+        },
+        "comfort_matched_reference": false,
+        "issues": []
+      },
+      "comfort_matched_reference": {
+        "gross_bill": 701.6581691231044,
+        "inventory_credit": 0.0,
+        "adjusted_cost": 701.6581691231044,
+        "currency": "PKR",
+        "comfort_percentage": 100.0,
+        "unmet_degree_hours": 0.0,
+        "comfort_violation_percentage": 0.0,
+        "peak_hour_grid_kwh": 5.65813479421936,
+        "battery_cycles": 1.1000000005000001,
+        "negative_adjusted_cost_explanation": null,
+        "metadata": {
+          "simulated": true,
+          "perfect_foresight": true,
+          "assumptions_version": "M7-v1",
+          "weather_source": "synthetic",
+          "date": "2026-06-15",
+          "seed": 42,
+          "strategy": "comfort_matched_reference",
+          "mode": "balanced",
+          "input_hash": "0a40f3da508bc6a29816297117a337eaec41d83147fd54156c71de93108590a5",
+          "fallback": false,
+          "actual_strategy": "comfort_matched_reference",
+          "context": "simulation",
+          "weather_provenance": {
+            "source": "synthetic",
+            "retrieved_at": "2026-12-17T11:46:27.927050Z",
+            "cache_status": "bypass",
+            "age_seconds": 0.0,
+            "fallback_reason": "offline_requested",
+            "cache_warning": null
+          }
+        },
+        "fallback": false,
+        "fallback_reason": null,
+        "valid_for_comparison": true,
+        "headline_savings": {
+          "label": "Simulated gross-bill savings",
+          "basis": "gross_bill",
+          "reference_strategy": "baseline",
+          "amount": -39.42829816924848,
+          "percent": -5.95386887523771,
+          "reason": null
+        },
+        "adjusted_cost_savings": {
+          "label": "Simulated adjusted-cost savings",
+          "basis": "adjusted_cost",
+          "reference_strategy": "baseline",
+          "amount": -39.42829816924848,
+          "percent": -5.95386887523771,
+          "reason": null
+        },
+        "comfort_reference_gross_bill_savings": {
+          "label": "Simulated gross-bill savings",
+          "basis": "gross_bill",
+          "reference_strategy": "comfort_matched_reference",
+          "amount": 0.0,
+          "percent": 0.0,
+          "reason": null
+        },
+        "comfort_reference_adjusted_cost_savings": {
+          "label": "Simulated adjusted-cost savings",
+          "basis": "adjusted_cost",
+          "reference_strategy": "comfort_matched_reference",
+          "amount": 0.0,
+          "percent": 0.0,
+          "reason": null
+        },
+        "comfort_matched_reference": true,
+        "issues": []
+      },
+      "rules": {
+        "gross_bill": 568.4835933779162,
+        "inventory_credit": 0.0,
+        "adjusted_cost": 568.4835933779162,
+        "currency": "PKR",
+        "comfort_percentage": 100.0,
+        "unmet_degree_hours": 0.0,
+        "comfort_violation_percentage": 0.0,
+        "peak_hour_grid_kwh": 2.1507393855433143,
+        "battery_cycles": 1.0705153298786736,
+        "negative_adjusted_cost_explanation": null,
+        "metadata": {
+          "simulated": true,
+          "perfect_foresight": true,
+          "assumptions_version": "M7-v1",
+          "weather_source": "synthetic",
+          "date": "2026-06-15",
+          "seed": 42,
+          "strategy": "rules",
+          "mode": "balanced",
+          "input_hash": "0a40f3da508bc6a29816297117a337eaec41d83147fd54156c71de93108590a5",
+          "fallback": false,
+          "actual_strategy": "rules",
+          "context": "simulation",
+          "weather_provenance": {
+            "source": "synthetic",
+            "retrieved_at": "2026-12-17T11:46:27.927050Z",
+            "cache_status": "bypass",
+            "age_seconds": 0.0,
+            "fallback_reason": "offline_requested",
+            "cache_warning": null
+          }
+        },
+        "fallback": false,
+        "fallback_reason": null,
+        "valid_for_comparison": true,
+        "headline_savings": {
+          "label": "Simulated gross-bill savings",
+          "basis": "gross_bill",
+          "reference_strategy": "baseline",
+          "amount": 93.74627757593964,
+          "percent": 14.15615357865243,
+          "reason": null
+        },
+        "adjusted_cost_savings": {
+          "label": "Simulated adjusted-cost savings",
+          "basis": "adjusted_cost",
+          "reference_strategy": "baseline",
+          "amount": 93.74627757593964,
+          "percent": 14.15615357865243,
+          "reason": null
+        },
+        "comfort_reference_gross_bill_savings": {
+          "label": "Simulated gross-bill savings",
+          "basis": "gross_bill",
+          "reference_strategy": "comfort_matched_reference",
+          "amount": 133.17457574518812,
+          "percent": 18.979979369672662,
+          "reason": null
+        },
+        "comfort_reference_adjusted_cost_savings": {
+          "label": "Simulated adjusted-cost savings",
+          "basis": "adjusted_cost",
+          "reference_strategy": "comfort_matched_reference",
+          "amount": 133.17457574518812,
+          "percent": 18.979979369672662,
+          "reason": null
+        },
+        "comfort_matched_reference": true,
+        "issues": []
+      },
+      "optimizer": {
+        "gross_bill": 256.2825261575538,
+        "inventory_credit": 0.0,
+        "adjusted_cost": 256.2825261575538,
+        "currency": "PKR",
+        "comfort_percentage": 100.0,
+        "unmet_degree_hours": 0.0,
+        "comfort_violation_percentage": 0.0,
+        "peak_hour_grid_kwh": 1.3877787807814457e-15,
+        "battery_cycles": 0.7780925541123903,
+        "negative_adjusted_cost_explanation": null,
+        "metadata": {
+          "simulated": true,
+          "perfect_foresight": true,
+          "assumptions_version": "M7-v1",
+          "weather_source": "synthetic",
+          "date": "2026-06-15",
+          "seed": 42,
+          "strategy": "optimizer",
+          "mode": "balanced",
+          "input_hash": "0a40f3da508bc6a29816297117a337eaec41d83147fd54156c71de93108590a5",
+          "fallback": false,
+          "actual_strategy": "optimizer",
+          "context": "simulation",
+          "weather_provenance": {
+            "source": "synthetic",
+            "retrieved_at": "2026-12-17T11:46:27.927050Z",
+            "cache_status": "bypass",
+            "age_seconds": 0.0,
+            "fallback_reason": "offline_requested",
+            "cache_warning": null
+          }
+        },
+        "fallback": false,
+        "fallback_reason": null,
+        "valid_for_comparison": true,
+        "headline_savings": {
+          "label": "Simulated gross-bill savings",
+          "basis": "gross_bill",
+          "reference_strategy": "baseline",
+          "amount": 405.9473447963021,
+          "percent": 61.300065521295174,
+          "reason": null
+        },
+        "adjusted_cost_savings": {
+          "label": "Simulated adjusted-cost savings",
+          "basis": "adjusted_cost",
+          "reference_strategy": "baseline",
+          "amount": 405.9473447963021,
+          "percent": 61.300065521295174,
+          "reason": null
+        },
+        "comfort_reference_gross_bill_savings": {
+          "label": "Simulated gross-bill savings",
+          "basis": "gross_bill",
+          "reference_strategy": "comfort_matched_reference",
+          "amount": 445.3756429655506,
+          "percent": 63.47473207960476,
+          "reason": null
+        },
+        "comfort_reference_adjusted_cost_savings": {
+          "label": "Simulated adjusted-cost savings",
+          "basis": "adjusted_cost",
+          "reference_strategy": "comfort_matched_reference",
+          "amount": 445.3756429655506,
+          "percent": 63.47473207960476,
+          "reason": null
+        },
+        "comfort_matched_reference": true,
+        "issues": []
+      }
+    }
+  }
+}

@@ -8,7 +8,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.responses import Response
 
-from app.api import compare, export, presets, scenarios, simulate, sites, weather
+from app.api import catalog, compare, export, presets, scenarios, simulate, sites, weather
 from app.api.errors import install_error_handlers
 from app.api.health import router as health_router
 from app.api.schemas import ErrorResponse, ResponseMetadata
@@ -63,6 +63,7 @@ def create_app(
 
     application.include_router(health_router)
     for router in (
+        catalog.router,
         presets.router,
         sites.router,
         weather.router,

@@ -8,6 +8,7 @@ from uuid import UUID
 from pydantic import Field, StrictBool, model_validator
 
 from app.domain.base import DomainModel, Label, NonNegative
+from app.domain.catalog import CatalogEntry
 from app.domain.models import Mode, Scenario, Site
 from app.domain.optimizer import OptimizerSettings
 from app.domain.results import LoadSettings, MetricsSettings, PlanResult
@@ -155,6 +156,11 @@ class WeatherResponse(DomainModel):
 class SiteResponse(DomainModel):
     metadata: ResponseMetadata
     site: Site
+
+
+class CatalogResponse(DomainModel):
+    metadata: ResponseMetadata
+    appliances: tuple[CatalogEntry, ...]
 
 
 class SitesResponse(DomainModel):

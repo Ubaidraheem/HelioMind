@@ -1,0 +1,82 @@
+[
+  {
+    "viewport": "desktop",
+    "flow_seconds": 15.168725499999999,
+    "run_seconds": 2.405559799999999,
+    "cache_hit": false,
+    "summary": {
+      "baseline": {
+        "gross_bill": 662.2298709538559,
+        "inventory_credit": 0,
+        "adjusted_cost": 662.2298709538559,
+        "comfort_percentage": 75,
+        "unmet_degree_hours": 16.712119738492788,
+        "fallback": false
+      },
+      "comfort_matched_reference": {
+        "gross_bill": 701.6581691231044,
+        "inventory_credit": 0,
+        "adjusted_cost": 701.6581691231044,
+        "comfort_percentage": 100,
+        "unmet_degree_hours": 0,
+        "fallback": false
+      },
+      "rules": {
+        "gross_bill": 568.4835933779162,
+        "inventory_credit": 0,
+        "adjusted_cost": 568.4835933779162,
+        "comfort_percentage": 100,
+        "unmet_degree_hours": 0,
+        "fallback": false
+      },
+      "optimizer": {
+        "gross_bill": 256.2825261575538,
+        "inventory_credit": 0,
+        "adjusted_cost": 256.2825261575538,
+        "comfort_percentage": 100,
+        "unmet_degree_hours": 0,
+        "fallback": false
+      }
+    }
+  },
+  {
+    "viewport": "tablet",
+    "flow_seconds": 11.611003800000002,
+    "run_seconds": 1.7644212000000006,
+    "cache_hit": false,
+    "summary": {
+      "baseline": {
+        "gross_bill": 662.2298709538559,
+        "inventory_credit": 0,
+        "adjusted_cost": 662.2298709538559,
+        "comfort_percentage": 75,
+        "unmet_degree_hours": 16.712119738492788,
+        "fallback": false
+      },
+      "comfort_matched_reference": {
+        "gross_bill": 701.6581691231044,
+        "inventory_credit": 0,
+        "adjusted_cost": 701.6581691231044,
+        "comfort_percentage": 100,
+        "unmet_degree_hours": 0,
+        "fallback": false
+      },
+      "rules": {
+        "gross_bill": 568.4835933779162,
+        "inventory_credit": 0,
+        "adjusted_cost": 568.4835933779162,
+        "comfort_percentage": 100,
+        "unmet_degree_hours": 0,
+        "fallback": false
+      },
+      "optimizer": {
+        "gross_bill": 256.2825261575538,
+        "inventory_credit": 0,
+        "adjusted_cost": 256.2825261575538,
+        "comfort_percentage": 100,
+        "unmet_degree_hours": 0,
+        "fallback": false
+      }
+    }
+  }
+]

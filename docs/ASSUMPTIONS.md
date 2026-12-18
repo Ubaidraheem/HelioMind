@@ -2326,3 +2326,82 @@ Supporting blue fills/gradients retain the exact approved colors in tokens: supp
 Bright cyan on white is only 2.296592665:1, so it is never used as light-surface text, even at large sizes. A Stat emphasis variant puts its at-least-36px value on a dark slate panel, where cyan reaches 6.369749:1. Small unit text there is inverse neutral white (14.628718:1); labels/descriptions stay slate on the card's light surface. The empty design specimen continues to show no invented result. Small cyan links use textAccent on a **solid white** backing: 4.641170905585956:1 (computed by the shared WCAG utility; rounded display is 4.64:1). A tinted page is not a valid background for that small-text pair. The initially considered exact reference shade measured 4.522787846917201:1 nominally but one browser audit observed 4.46:1 during compositing; the final slightly deeper shade provides margin within the user's approved approximate-cyan choice. No pass threshold was reduced.
 
 Focus uses a bright cyan outline plus a two-pixel darker-cyan outer edge with a white separator. The accessible outer edge is 4.641171:1 against white and 3.830250:1 against page tint; cyan alone is not claimed to pass non-text contrast on those surfaces. Contrast-critical functional icons use darker cyan; decorative icons may use bright cyan alongside their visible labels. The native slider retains keyboard operation with a cyan thumb and a slate boundary, and active steps/tabs retain a contrasting state boundary. The same WCAG formula and unrounded pass thresholds from M8 apply. Fresh captures and actual computed text-role/contrast checks pass on desktop, tablet and the gallery, with no automated WCAG A/AA violations. Browser audits wait for finite route/nav transitions to settle before validating exact token roles, while infinite loading animations remain permitted. `M8B_UI_REPORT.md` records the evidence and all ratios; M8 captures are retained as historical evidence.
+## M9: Setup wizard and editable browser draft
+
+M9 changes input editing and presentation only. M4b calibration, M5c rules, M6 optimization,
+M7-v1 numerical assumptions and all accepted physical/default values remain unchanged. The
+assumptions version in API results continues to identify that numerical specification.
+
+- **Preset/catalog source:** all six site templates are fetched from `/api/presets`; the twelve
+  existing appliance configurations and their justifications are fetched from the read-only
+  `/api/catalog/appliances`. The client has no copied equipment/thermal/tariff defaults. Every
+  preset wattage, count, schedule, capacity, SOC, efficiency, tariff and thermal parameter remains
+  an **editable estimate**, as documented in the preceding preset/catalog tables. Advanced editors
+  expose duty profiles, uninterrupted run requests and optional per-interval power profiles.
+- **New draft controls:** selecting a preset copies it into a fresh unique site reference. The
+  initial plan date is today's calendar date in Asia/Karachi, mode Balanced, seed 42, synthetic
+  weather enabled, and no outages. Date/mode/seed/source/outages are editable. These are UI starting
+  choices, not new physical calibration. A newly added outage is an editable example 19:00–20:00,
+  chosen as an evening reliability example, with no outage applied until explicitly added.
+- **New zones/appliances:** adding a zone copies the first existing zone's physical/comfort/schedule
+  estimates under a fresh reference for editing; it does not invent another thermal calibration.
+  Adding an appliance uses its canonical catalog configuration, one editable unit, and assigns the
+  first zone when required. Changing appliance type explicitly loads that catalog configuration.
+  Removing a zone requires moving/removing its assigned appliances first. Critical refrigerators,
+  lights and pumps retain backend critical-load constraints.
+- **Counter arithmetic:** installed electrical rating is `sum(count × rated_watts / 1000)` kW.
+  This is a simulated estimate of connected nameplate power, not actual coincident load or a
+  forecast energy KPI. Fractional/negative counts or incomplete rating inputs suppress the estimate.
+  Shiftable requests are whole-group obligations: changing a count from `n > 0` to `m > 0` scales
+  each run's energy and optional kW profile by `m/n`, preserving duration/window. At zero count,
+  active runs are cleared and their last positive-count specification is backed up for restoration.
+  A manually added run starts at 15 minutes of full current group rated power, with energy
+  `count × rated_watts / 1000 × 0.25` kWh and a 00:00–24:00 editable same-day window. This derived
+  editor seed is not a claim about typical appliance consumption; catalog run estimates remain
+  documented separately. Start times are scheduled by the **shared deterministic rules**, identically
+  for all four strategies, **not optimized by the LP**.
+- **AC editing identity:** editing cooling capacity or COP updates rated electrical watts to
+  `cooling_capacity_kw / COP × 1000`; editing watts updates capacity to `watts × COP / 1000`.
+  No capacity/COP default is changed merely by opening the editor. Invalid intermediate values
+  stay visible and block progression/submission.
+- **Tariff editing:** all prices and both weekday/weekend schedules are editable. Peak boundaries
+  snap to 15 minutes, support midnight crossing, and offer equivalent keyboard arrows/Home/End
+  and exact start/end selectors. Moving a boundary overlays the selected peak window on a 96-slot
+  day. Vacated old-peak slots inherit the nearest non-target neighbour's existing price/category
+  (equal-distance tie: preceding slot). Adjacent equal-source slots are compressed; disconnected
+  pieces receive unique names. No new price is invented. Splitting copies the existing price;
+  merging explicitly uses the preceding neighbour's price. Direct row edits may temporarily
+  create gaps/overlaps, which show errors and disable Next/Run and dragging until fixed. A new
+  occupancy window is an editable full-day 00:00–24:00 example; overlapping windows remain invalid.
+- **Validation/persistence:** the browser mirrors backend finite-number, integer-count, label,
+  identifier, timezone, 15-minute schedule, tariff coverage, run/profile/rating, comfort ordering,
+  asset/SOC and cross-field constraints. Backend validation remains authoritative. Zustand stores
+  the draft, current step, numeric input buffers, run backups, saved site reference and a compact
+  four-strategy summary in local storage (`heliomind-wizard-v1`). An unfinished numeric field stays
+  unfinished across refresh; no NaN, fake zero or previous result is substituted. Every edit clears
+  previous results. Full interval plans and request state stay in memory; storage errors are visible.
+  Persistence is local to a browser profile/device and is not a backup or multi-tab conflict service.
+- **Run/error behavior:** Run first creates/updates the site, then posts the exact editable scenario
+  to `/api/compare`. A lost create acknowledgement may reuse an identical existing site, but never
+  overwrites a different site with the same reference. Progress is visible and duplicate Runs are
+  disabled. Field-level API errors and Rules fallback labels remain visible. Cancelling stops the
+  browser wait; a server computation/site save already in flight may finish. A later Run can retry.
+  Configuration screens edit the same local draft; API sites update on Run. Saving named result
+  snapshots belongs to M12.
+- **Results:** headline savings are `baseline.gross_bill − strategy.gross_bill` and, when baseline
+  gross bill is positive, `100 × difference / baseline.gross_bill`. The second savings comparison
+  uses the labelled comfort-matched reference's gross bill with the same formula. Cost and comfort
+  are shown together for all four strategies; null comfort remains N/A for no occupied intervals.
+  Negative savings remain negative; infeasible plans have no savings claim. Savings versus the
+  comfort-matched reference also respect the API's existing comfort-match gate; a lower-comfort
+  Baseline displays "Unavailable — comfort not matched" instead of claiming a cheaper equivalent
+  service. The interface adds no new comfort tolerance. All figures carry a
+  SimulatedBadge. Any nonzero inventory credit shows gross bill, credit and adjusted cost separately;
+  negative adjusted cost is explicitly a stored-energy credit, not income. Display rounding is two
+  decimals; no rounded value is fed back into simulation.
+- **Weather/performance:** offline synthetic is the default; online requests retain the existing
+  explicit synthetic-fallback provenance. The weather screen previews three-hour samples from the
+  real 48-hour, 15-minute series, with date/timezone/seed/source. **Forecasts equal actual weather
+  (perfect foresight) for every strategy.** The under-two-minute wizard target is measured with a
+  scripted real Household/Balanced/96-step/two-zone flow on this machine, including API requests,
+  screenshots and checks; it is not a human usability or hardware-independent guarantee.

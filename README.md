@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M8b — Color refinement.** The M8 workspace now uses neutral slate text and cyan brand fills/accents. Accessible darker cyan handles small links and contrast-critical boundaries; bright cyan value text is large and backed by dark slate. All nine screen routes, offline fonts, primitives, `/design`, real saved-scenario context and assumptions remain available. Unbuilt screens use honest empty states; M9 and later modules have not started. Numerical results, APIs and gzip transport are unchanged. All figures are simulated with perfect foresight. PDF remains the authorized `TODO M12`/501.
+**Current release: M9 — Setup wizard.** Open `/setup` for six editable, API-driven steps, a persistent browser draft, and a real four-strategy comparison. Zones and Appliances and Tariff and Weather reuse the same editors and draft; weather previews retain source and fallback provenance. Gross bills headline the result, beside comfort and unmet degree-hours; inventory credit and adjusted cost are separately labelled when they differ. The M8b slate/cyan design remains. M10 and later features retain honest empty states. All figures are simulated with perfect foresight. PDF remains the authorized `TODO M12`/501.
 
 ## Prerequisites
 
@@ -32,6 +32,7 @@ python tools/tasks.py dev
 | Address | Purpose |
 | --- | --- |
 | `http://127.0.0.1:5173` | React/Vite development page |
+| `http://127.0.0.1:5173/setup` | Editable six-step wizard and first comparison |
 | `http://127.0.0.1:8000/api/health` | API liveness: status/service plus metadata |
 | `http://127.0.0.1:8000/docs` | FastAPI interactive API documentation |
 | `http://127.0.0.1:8000/openapi.json` | API schema |
@@ -404,3 +405,49 @@ The approved plan is in [PROGRESS.md](PROGRESS.md). Each module ends with tests,
 Concept originally explored in a university buildathon by Iqra Sajid and team; this repository is a from-scratch reimplementation with an extended architecture by Ubaid Raheem.
 
 Forecast integration follows the [Open-Meteo forecast API documentation](https://open-meteo.com/en/docs). Tests use an authored contract fixture, not downloaded weather data.
+
+## Setup wizard and first comparison
+
+Run `python tools/tasks.py dev` from the root, then open [Setup](http://127.0.0.1:5173/setup).
+Choose Household (or any of the six API presets), edit rooms/appliance counts, solar/storage,
+weekday/weekend tariff, comfort/occupancy and simulation settings, then Run comparison. Advanced
+controls expose every preset physical and schedule assumption. Tariff peak handles support pointer
+dragging and keyboard arrows/Home/End in 15-minute steps, including windows crossing midnight.
+Invalid fields have inline messages and block progression. **Appliance start times are scheduled
+by shared deterministic rules, not optimized by the LP.**
+
+Zustand persists the unfinished draft, active step and compact result summary on this browser.
+Numeric blanks survive refresh; editing any input clears stale results. Run creates/updates the
+site through the API before comparing Baseline, Comfort-matched reference, Rules and Optimizer.
+Progress, API field errors, weather fallback and optimizer Rules fallback are explicit. Full
+interval plans remain in memory for the next module; named saved scenario snapshots remain M12.
+A cancelled wait may leave a completed server-side site save/computation, and can be retried.
+
+The result shows gross-bill savings against both the occupancy-only Baseline and labelled
+comfort-matched reference, with all four strategies' cost, comfort and unmet degree-hours together.
+Inventory credit is never presented as income or a cash-bill reduction. Defaults, UI-derived run
+requests, count scaling, tariff dragging and persistence limits are documented in
+[the M9 assumptions](docs/ASSUMPTIONS.md#m9-setup-wizard-and-editable-browser-draft).
+No existing physical calibration, solver, baseline or numerical accounting was changed.
+
+The sole additional backend endpoint is `GET /api/catalog/appliances`, exposing the twelve
+existing canonical appliance configurations and justifications. This keeps wattages and schedules
+out of duplicated frontend defaults. The typed frontend validates the real API contract, and
+backend validation remains authoritative. Tests use fixtures generated from canonical models and
+a real offline comparison; product components never import test fixtures.
+
+With the dev servers running and Chrome installed, reproduce real browser verification:
+
+```sh
+cd frontend
+npm run verify:wizard
+```
+
+[The M9 report](docs/M9_WIZARD_REPORT.md) contains real desktop/tablet empty-to-result timings,
+the simulated Household result, and screenshots of all six steps and results at both widths.
+The script uses empty browser contexts, real API writes/comparisons and offline weather, tests
+refresh recovery and both peak-edit input methods, runs WCAG A/AA checks and deletes only the
+sites it created. From `backend`, regenerate test contracts with
+`uv run --locked python -m benchmarks.export_wizard_fixtures`, then format the resulting JSON
+with frontend Prettier. The Command Center link is ready for M10; its dashboard is not implemented
+by this checkpoint.

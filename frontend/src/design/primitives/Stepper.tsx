@@ -2,10 +2,12 @@ export function Stepper({
   steps,
   current,
   onStepChange,
+  canSelect,
 }: {
   steps: readonly string[];
   current: number;
   onStepChange?: (index: number) => void;
+  canSelect?: (index: number) => boolean;
 }) {
   return (
     <ol className="stepper" aria-label="Progress">
@@ -18,6 +20,7 @@ export function Stepper({
           {onStepChange ? (
             <button
               type="button"
+              disabled={canSelect ? !canSelect(index) : undefined}
               onClick={() => {
                 onStepChange(index);
               }}
