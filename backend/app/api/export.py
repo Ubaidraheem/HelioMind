@@ -1,14 +1,12 @@
-"""CSV is implemented; PDF is explicitly deferred by the user's M7 scope."""
-
-from typing import NoReturn
+"""Portable CSV and PDF reports for resolved or saved scenarios."""
 
 from fastapi import APIRouter, Request
 from fastapi.responses import Response
 
 from app.api.dependencies import ServicesDep, SessionDep, expose_metadata
-from app.api.errors import APIError
-from app.api.schemas import ErrorResponse, ExportRequest
+from app.api.schemas import ComparisonResponse, ExportRequest, SavedScenario
 from app.services.exports import comparison_csv
+from app.services.pdf_report import comparison_pdf
 from app.services.scenarios import get_scenario
 
 router = APIRouter(prefix="/api/export", tags=["exports"])
@@ -38,7 +36,24 @@ def csv(
     )
 
 
-@router.post("/pdf", status_code=501, response_model=ErrorResponse)
-def pdf() -> NoReturn:
-    # TODO M12: branded PDF rendering and per-page visual verification.
-    raise APIError(501, "pdf_deferred", "TODO M12: PDF export is not implemented; use CSV.")
+@router.post(
+    "/pdf",
+    response_class=Response,
+    responses={
+        200: {"content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}
+    },
+)
+def pdf(
+    payload: ExportRequest, request: Request, services: ServicesDep, session: SessionDep
+) -> Response:
+    if payload.saved_scenario_id is not None:
+        data: SavedScenario | ComparisonResponse = get_scenario(session, payload.saved_scenario_id)
+    else:
+        assert payload.request is not None
+        data = services.simulation.compare(payload.request)
+    expose_metadata(request, data.metadata)
+    return Response(
+        content=comparison_pdf(data.inputs, data.results, data.metadata),
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="heliomind-plan.pdf"'},
+    )

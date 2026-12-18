@@ -21,7 +21,9 @@ function ScenarioProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         setScenarios(items);
         setSelectedId((id) =>
-          id === 'draft' || items.some((item) => item.id === id) ? id : (items[0]?.id ?? ''),
+          id === 'draft' || id === 'demo' || items.some((item) => item.id === id)
+            ? id
+            : (items[0]?.id ?? ''),
         );
       })
       .catch((reason: unknown) => {

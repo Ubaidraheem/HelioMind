@@ -59,6 +59,8 @@ def stop_process(process: subprocess.Popen[bytes]) -> None:
 
 
 def dev() -> int:
+    api_port = os.environ.get("HELIOMIND_API_PORT", "8000")
+    web_port = os.environ.get("HELIOMIND_WEB_PORT", "5173")
     commands = [
         (
             python_command(
@@ -70,11 +72,11 @@ def dev() -> int:
                 "--host",
                 "127.0.0.1",
                 "--port",
-                "8000",
+                api_port,
             ),
             BACKEND,
         ),
-        ([executable("npm"), "run", "dev"], FRONTEND),
+        ([executable("npm"), "run", "dev", "--", "--port", web_port], FRONTEND),
     ]
     processes: list[subprocess.Popen[bytes]] = []
     shutdown_requested = False
@@ -99,7 +101,10 @@ def dev() -> int:
                     else 0,
                 )
             )
-        print("Frontend: http://127.0.0.1:5173 | API: http://127.0.0.1:8000/docs", flush=True)
+        print(
+            f"Frontend: http://127.0.0.1:{web_port} | API: http://127.0.0.1:{api_port}/docs",
+            flush=True,
+        )
         print("Press Ctrl+C to stop both applications.", flush=True)
         while not shutdown_requested:
             for process in processes:

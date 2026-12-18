@@ -208,7 +208,7 @@ def test_nested_site_ranges_and_weather_alignment_are_validated(client: TestClie
     assert r.json()["error"]["details"][0]["field"] == "weather.timestamps"
 
 
-def test_catalog_errors_openapi_and_deferred_pdf_are_documented(client: TestClient) -> None:
+def test_catalog_errors_openapi_and_pdf_are_documented(client: TestClient) -> None:
     response = client.get("/api/presets")
     assert response.status_code == 200 and len(response.json()["sites"]) == 6
     assert response.json()["metadata"]["weather_source"] is None
@@ -217,8 +217,7 @@ def test_catalog_errors_openapi_and_deferred_pdf_are_documented(client: TestClie
     missing = client.get("/api/no-such-route")
     assert missing.status_code == 404 and missing.json()["error"]["code"] == "http_error"
     pdf = client.post("/api/export/pdf")
-    assert pdf.status_code == 501 and pdf.json()["error"]["code"] == "pdf_deferred"
-    assert "TODO M12" in pdf.json()["error"]["message"]
+    assert pdf.status_code == 422 and pdf.json()["error"]["code"] == "validation_error"
     schema = client.get("/openapi.json").json()
     for path in (
         "/api/presets",

@@ -7,6 +7,7 @@ import { Button } from '../design/primitives/Button';
 import { ConnectionStatus } from '../features/connection/ConnectionStatus';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
+import { RouteBoundary } from './RouteBoundary';
 
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -121,7 +122,9 @@ export function AppShell() {
             transition={{ duration: reduced ? 0 : tokens.motion.route, ease: tokens.motion.ease }}
             data-reduced-motion={reduced ? 'true' : 'false'}
           >
-            <Outlet />
+            <RouteBoundary key={location.pathname}>
+              <Outlet />
+            </RouteBoundary>
           </motion.div>
         </main>
         <footer className="app-footer">

@@ -24,7 +24,10 @@ const Advisor = lazy(() =>
   import('../features/explore/Advisor').then((module) => ({ default: module.Advisor })),
 );
 
+const Reports = lazy(() => import('../features/reports/Reports'));
+
 const explorerRoutes = new Map([
+  ['/reports', Reports],
   ['/what-if', WhatIf],
   ['/resilience', Resilience],
   ['/advisor', Advisor],

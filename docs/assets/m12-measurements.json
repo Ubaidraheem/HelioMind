@@ -1,0 +1,94 @@
+[
+  {
+    "device": "desktop",
+    "width": 1440,
+    "height": 1000,
+    "demoMs": 5583.5707,
+    "advisorFirstMs": 13425.916099999999,
+    "advisorTotalMs": 24912.065100000003,
+    "advisorWarmMs": 129.62089999999444,
+    "advisorInitialCacheHit": false,
+    "advisorServerSeconds": 23.989885500006494,
+    "advisorOptions": [
+      {
+        "upgrade": {
+          "solar_kw": 2,
+          "battery_kwh": 5
+        },
+        "investment": 445000,
+        "annual_savings": 52685.30313897276,
+        "simple_payback_years": 8.446378277945625,
+        "discounted_payback_years": 16.420377464809928,
+        "payback_status": "payback"
+      },
+      {
+        "upgrade": {
+          "solar_kw": 2,
+          "battery_kwh": 0
+        },
+        "investment": 170000,
+        "annual_savings": 17046.392983745816,
+        "simple_payback_years": 9.972784281231782,
+        "discounted_payback_years": null,
+        "payback_status": "none_within_horizon"
+      },
+      {
+        "upgrade": {
+          "solar_kw": 0,
+          "battery_kwh": 5
+        },
+        "investment": 275000,
+        "annual_savings": 13581.787276748126,
+        "simple_payback_years": 20.247703368966548,
+        "discounted_payback_years": null,
+        "payback_status": "none_within_horizon"
+      }
+    ]
+  },
+  {
+    "device": "tablet",
+    "width": 768,
+    "height": 1024,
+    "demoMs": 1798.9502999999968,
+    "advisorFirstMs": 16762.268500000006,
+    "advisorTotalMs": 46008.39689999999,
+    "advisorWarmMs": 278.9146000000037,
+    "advisorInitialCacheHit": false,
+    "advisorServerSeconds": 45.46773899999971,
+    "advisorOptions": [
+      {
+        "upgrade": {
+          "solar_kw": 2,
+          "battery_kwh": 5
+        },
+        "investment": 445000,
+        "annual_savings": 52685.30313897276,
+        "simple_payback_years": 8.446378277945625,
+        "discounted_payback_years": 16.420377464809928,
+        "payback_status": "payback"
+      },
+      {
+        "upgrade": {
+          "solar_kw": 2,
+          "battery_kwh": 0
+        },
+        "investment": 170000,
+        "annual_savings": 17046.392983745816,
+        "simple_payback_years": 9.972784281231782,
+        "discounted_payback_years": null,
+        "payback_status": "none_within_horizon"
+      },
+      {
+        "upgrade": {
+          "solar_kw": 0,
+          "battery_kwh": 5
+        },
+        "investment": 275000,
+        "annual_savings": 13581.787276748126,
+        "simple_payback_years": 20.247703368966548,
+        "discounted_payback_years": null,
+        "payback_status": "none_within_horizon"
+      }
+    ]
+  }
+]

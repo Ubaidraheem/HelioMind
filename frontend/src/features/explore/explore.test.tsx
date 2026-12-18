@@ -199,27 +199,30 @@ describe('live simulation requests', () => {
     const upgrade = { solar_kw: 2, battery_kwh: 0 };
     const fetcher = vi.fn<typeof fetch>((_, options) =>
       Promise.resolve(
-        Response.json(
-          options?.method === 'POST'
-            ? {
+        options?.method === 'POST'
+          ? new Response(
+              JSON.stringify({
                 metadata,
                 economics,
                 currency: 'PKR',
                 elapsed_seconds: 1,
+                total_options: 1,
+                cache_hit: false,
                 assumptions: ['Gross bill only'],
                 options: [
                   {
                     upgrade,
                     investment: 100,
                     annual_savings: -50,
+                    simple_payback_years: null,
                     discounted_payback_years: null,
                     payback_status: 'none_negative_savings',
                     days: [],
                   },
                 ],
-              }
-            : { economics, options: [upgrade] },
-        ),
+              }) + '\n',
+            )
+          : Response.json({ economics, options: [upgrade] }),
       ),
     );
     vi.stubGlobal('fetch', fetcher);

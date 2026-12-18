@@ -1,14 +1,18 @@
 """Representative-day gross bill scaling and discounted equipment payback."""
 
+from collections import OrderedDict
+from collections.abc import Iterator
 from datetime import UTC, date, datetime
+from hashlib import sha256
 from math import fsum
-from time import perf_counter
+from threading import Lock
+from time import monotonic, perf_counter
 
 from pydantic import ValidationError
 
 from app.api.errors import invalid
 from app.api.explore_schemas import (
-    M11_ASSUMPTIONS_VERSION,
+    M12_ASSUMPTIONS_VERSION,
     AdvisorDay,
     AdvisorOption,
     AdvisorRequest,
@@ -17,6 +21,7 @@ from app.api.explore_schemas import (
     Overrides,
     PaybackStatus,
 )
+from app.api.schemas import ResponseMetadata
 from app.domain.weather import SyntheticWeatherSettings, WeatherRequest
 from app.engine.environment.weather import generate_synthetic_weather
 from app.services.simulation import SimulationService, input_hash, metadata
@@ -39,7 +44,20 @@ def discounted_payback(investment: float, annual: float, economics: Economics) -
     return None
 
 
+_CACHE: OrderedDict[str, tuple[float, AdvisorResponse]] = OrderedDict()
+_LOCK = Lock()
+
+
 def advisor(payload: AdvisorRequest, service: SimulationService) -> AdvisorResponse:
+    for result in advisor_updates(payload, service):
+        if len(result.options) == result.total_options:
+            return result
+    raise RuntimeError("Advisor did not finish")
+
+
+def advisor_updates(
+    payload: AdvisorRequest, service: SimulationService
+) -> Iterator[AdvisorResponse]:
     start = perf_counter()
     request = payload.request
     # Seasonal weather is generated explicitly below. Resolve only offline here.
@@ -49,6 +67,37 @@ def advisor(payload: AdvisorRequest, service: SimulationService) -> AdvisorRespo
     if payload.economics is None and site.tariff.currency != "PKR":
         raise invalid("economics", "Enter equipment prices in the site's billing currency.")
     economics = payload.economics or Economics()
+    cache_key = sha256(
+        (
+            input_hash(base)
+            + economics.model_dump_json()
+            + repr(payload.options)
+            + M12_ASSUMPTIONS_VERSION
+        ).encode()
+    ).hexdigest()
+    with _LOCK:
+        cached = _CACHE.get(cache_key)
+        if cached and monotonic() - cached[0] < 300:
+            _CACHE.move_to_end(cache_key)
+        else:
+            cached = None
+    if cached:
+        yield cached[1].with_updates(cache_hit=True, elapsed_seconds=perf_counter() - start)
+        return
+    modifications = []
+    for upgrade in payload.options:
+        try:
+            modifications.append(
+                override_site(
+                    site,
+                    Overrides(
+                        solar_kw=site.solar.capacity_kw + upgrade.solar_kw,
+                        battery_kwh=site.battery.capacity_kwh + upgrade.battery_kwh,
+                    ),
+                )
+            )
+        except ValidationError as error:
+            raise invalid("options", "An upgrade exceeds the supported asset size.") from error
     date_stamps = tuple(date(original.start_date.year, month, 15) for month in (1, 4, 7, 10))
     now = datetime.now(UTC)
     samples = []
@@ -66,17 +115,7 @@ def advisor(payload: AdvisorRequest, service: SimulationService) -> AdvisorRespo
         results, _ = service.selected_plans(sample, "rules")
         samples.append((sample, weight, mean, results["rules"]))
     options = []
-    for upgrade in payload.options:
-        try:
-            modified = override_site(
-                site,
-                Overrides(
-                    solar_kw=site.solar.capacity_kw + upgrade.solar_kw,
-                    battery_kwh=site.battery.capacity_kwh + upgrade.battery_kwh,
-                ),
-            )
-        except ValidationError as error:
-            raise invalid("options", "An upgrade exceeds the supported asset size.") from error
+    for upgrade, modified in zip(payload.options, modifications, strict=True):
         capex = upgrade.solar_kw * economics.solar_price_per_kw
         capex += upgrade.battery_kwh * economics.battery_price_per_kwh
         days = []
@@ -122,23 +161,49 @@ def advisor(payload: AdvisorRequest, service: SimulationService) -> AdvisorRespo
                 upgrade=upgrade,
                 investment=capex,
                 annual_savings=annual,
+                simple_payback_years=capex / annual if annual is not None and annual > 0 else None,
                 discounted_payback_years=payback,
                 payback_status=status,
                 days=tuple(days),
             )
         )
-    options.sort(
-        key=lambda option: (
-            option.discounted_payback_years is None,
-            option.discounted_payback_years or 0,
+        options.sort(
+            key=lambda option: (
+                option.discounted_payback_years is None,
+                option.discounted_payback_years or 0,
+            )
         )
-    )
+        response = advisor_response(
+            metadata(samples[0][0], "advisor", cache_key).with_updates(
+                assumptions_version=M12_ASSUMPTIONS_VERSION,
+                date=original.start_date,
+                actual_strategy="rules",
+            ),
+            site.tariff.currency,
+            economics,
+            tuple(options),
+            len(payload.options),
+            perf_counter() - start,
+        )
+        if len(options) == len(payload.options):
+            with _LOCK:
+                _CACHE[cache_key] = (monotonic(), response)
+                _CACHE.move_to_end(cache_key)
+                while len(_CACHE) > 16:
+                    _CACHE.popitem(last=False)
+        yield response
+
+
+def advisor_response(
+    provenance: ResponseMetadata,
+    currency: str,
+    economics: Economics,
+    options: tuple[AdvisorOption, ...],
+    total: int,
+    elapsed: float,
+) -> AdvisorResponse:
     return AdvisorResponse(
-        metadata=metadata(samples[0][0], "advisor", input_hash(base)).with_updates(
-            assumptions_version=M11_ASSUMPTIONS_VERSION,
-            date=original.start_date,
-            actual_strategy="rules",
-        ),
+        metadata=provenance,
         assumptions=(
             "Simulated estimates under perfect-foresight weather likely overstate real-world "
             "savings. The four synthetic days are sensitivity cases, not observed climate data.",
@@ -154,8 +219,9 @@ def advisor(payload: AdvisorRequest, service: SimulationService) -> AdvisorRespo
             "that repays capital. Annual gross savings decay at the entered degradation rate.",
             ASSET_ASSUMPTION,
         ),
-        currency=site.tariff.currency,
+        currency=currency,
         economics=economics,
-        options=tuple(options),
-        elapsed_seconds=perf_counter() - start,
+        options=options,
+        elapsed_seconds=elapsed,
+        total_options=total,
     )

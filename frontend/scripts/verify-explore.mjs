@@ -71,8 +71,11 @@ try {
         const received = await response;
         const status = received.status();
         assert.equal(status, 200, await received.text());
-        const data = await received.json();
-        assert.equal(data.metadata.assumptions_version, 'M11-v1');
+        const streaming = received.url().endsWith('/api/advisor/stream');
+        const data = streaming
+          ? JSON.parse((await received.text()).trim().split('\n').at(-1))
+          : await received.json();
+        assert.equal(data.metadata.assumptions_version, streaming ? 'M12-v1' : 'M11-v1');
         assert(
           data.metadata.simulated && data.metadata.perfect_foresight && data.assumptions.length,
         );
@@ -136,7 +139,7 @@ try {
       await capture('resilience');
       await page.getByRole('link', { name: 'Investment Advisor', exact: true }).click();
       await page.getByLabel(/Installed solar/).waitFor();
-      const adviceResponse = pending('/api/advisor');
+      const adviceResponse = pending('/api/advisor/stream');
       const startAdvice = performance.now();
       await page.getByRole('button', { name: 'Estimate payback' }).click();
       const advice = await measured(

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Stat } from '../../design/primitives/Stat';
@@ -7,6 +8,8 @@ import { grossSavings } from '../../lib/planning-api';
 import { AnalysisFrame, PlanNotice, StrategySelect } from './AnalysisFrame';
 import { useAnalysis } from './analysis-context';
 import { number, timeLabel } from './plan-data';
+
+const DashboardRelease = lazy(() => import('../reports/DashboardRelease'));
 
 export default function CommandCenter() {
   const { data, strategy, changeStrategy } = useAnalysis();
@@ -143,6 +146,9 @@ export default function CommandCenter() {
             </p>
           </Card>
         )}
+        <Suspense fallback={<p role="status">Loading alerts and projections…</p>}>
+          <DashboardRelease data={data} strategy={strategy} key={comparison.input_hash} />
+        </Suspense>
       </>
     );
   })();

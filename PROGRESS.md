@@ -582,19 +582,19 @@ See [the M11 report](docs/M11_EXPLORATION_REPORT.md) for the advisor table, simu
 
 ## M12: Reports, alerts, polish and release
 
-**Files:** Create `frontend/src/features/reports/{ReportsPage,ScenarioComparison,ExportControls}.tsx`, `frontend/src/features/alerts/AlertsCenter.tsx`, shared error boundaries/demo initialization. Create `backend/app/services/{alerts,demo}.py`, needed alert/projection routes, report assets/templates under `backend/app/services/report_templates/`. Expand existing export/scenario/projection tests/services. Create `frontend/playwright.config.ts`, `frontend/e2e/wizard-dashboard.spec.ts`, `frontend/e2e/demo-reports.spec.ts`, `docs/assets/` screenshots and 60-second demo GIF. Expand README; update CI/locks/assumptions/progress.
+**Status:** Complete, 2026-12-18.
 
-**Key functions/components:** Saved scenario browser/side-by-side comparison; branded report with computed KPIs/charts/all 96 decisions, cost/comfort, provenance and simulated labels. Actual low-battery/cloud/comfort alerts, seven-day/monthly projections with visible assumptions. Seeded offline demo generated through the engine. Loading/empty/error states, keyboard access, responsive polish on all nine screens. Fresh-clone one-command start, full README setup/architecture/API/design decisions/limitations and blueprint credits.
+- [x] Advisor streams completed options and caches exact repeats. It keeps all three options and four seasonal days. Installed PKR defaults are sourced, the editable 8% real discount rate is documented, and both payback measures are visible.
+- [x] What-If uses Rules during keyboard or pointer adjustment and runs the Optimizer after release when selected. Results identify the strategy.
+- [x] New Reports route saves, loads and compares snapshots. CSV and branded four-page PDF downloads work for current and saved runs.
+- [x] Command Center includes output-derived alerts and seven-day and calendar-month gross-bill estimates. The seeded offline Household demo uses the same live comparison service as the rest of the app. Route error boundaries cover the workspace.
+- [x] Desktop and tablet Chromium smoke passes the requested workflows. Captured all nine screens at each size, rendered the four PDF pages, and added the one-minute walkthrough, documentation index, README and requested credits.
+- [x] Fresh clone installed from lockfiles and launched both servers with one command. The offline Household demo rendered from an empty SQLite database in 16.34 s after the health check, with four real 96-interval plans and zero external browser requests.
+- [x] Final full checks pass. 680 pytest and 160 Vitest tests, Ruff, mypy, strict TypeScript, ESLint, Prettier, and production build. Final PDF proof inspected. Commit `M12: Reports, alerts, polish and release`. Phase 4 complete.
 
-**Tests:** Playwright wizard-to-dashboard, offline demo, explanation, scenario save/load/compare, and export smoke. Alert boundaries/projection math, report-result consistency, regression/error recovery/keyboard flow. Render and inspect every report page; confirm screenshots/GIF depict actual implemented behavior.
+**Files:** Release and export routers, advisor and PDF services, API verification, Report and Dashboard components, demo selection, route boundary, streamed advisor, What-If controls and Playwright verification. See [the M12 release report](docs/M12_RELEASE_REPORT.md) and [binding assumptions](docs/ASSUMPTIONS.md#m12-release-assumptions).
 
-**Done when**
-
-- [ ] Fresh clone starts with one documented command; offline demo and all nine screens work.
-- [ ] Reports/projections reconcile with outputs and expose assumptions/unmet comfort.
-- [ ] Full tests, linters, type checks, production build, Playwright pass; verify hosted CI where available.
-- [ ] README/assets/credits complete; commit `M12: Reports, alerts, polish and release`.
-- [ ] Phase 4: rerun complete suite, give final summary and next improvements, and disclose remaining issues.
+**Known limits:** Cold advisor computation takes about 25 seconds in the observed desktop run. Concurrent workload increased tablet completion time to 46 seconds. The app progressively shows results and caches full runs. The first card appeared after 13.43 and 16.76 seconds respectively. Local projections and payback are simulated estimates, and this checkout has no remote for verifying hosted CI.
 
 ## Approved planning decisions
 

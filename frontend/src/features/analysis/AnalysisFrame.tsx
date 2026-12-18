@@ -58,7 +58,15 @@ export function PlanNotice({ result }: { result: Comparison['results'][Strategy]
     </>
   );
 }
-export function AnalysisFrame({ title, children }: { title: string; children: ReactNode }) {
+export function AnalysisFrame({
+  title,
+  children,
+  showWithoutPlan = false,
+}: {
+  title: string;
+  children: ReactNode;
+  showWithoutPlan?: boolean;
+}) {
   const { data, loading, error, retry, mode, changeMode, name } = useAnalysis();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -105,7 +113,7 @@ export function AnalysisFrame({ title, children }: { title: string; children: Re
           <p role="alert">{error}</p>
           <Button onClick={retry}>Retry comparison</Button> <Link to="/setup">Open Setup</Link>
         </Card>
-      ) : data ? (
+      ) : data || showWithoutPlan ? (
         children
       ) : (
         <Card>

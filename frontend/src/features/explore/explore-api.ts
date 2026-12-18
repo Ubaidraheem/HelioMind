@@ -70,11 +70,14 @@ export const advisorSchema = common.extend({
   currency: text,
   economics: economicsSchema,
   elapsed_seconds: n,
+  total_options: n,
+  cache_hit: z.boolean(),
   options: z.array(
     z.object({
       upgrade,
       investment: n,
       annual_savings: n.nullable(),
+      simple_payback_years: n.nullable(),
       discounted_payback_years: n.nullable(),
       payback_status: z.enum([
         'payback',

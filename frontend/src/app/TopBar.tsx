@@ -31,7 +31,11 @@ export function TopBar({ openMenu }: { openMenu: () => void }) {
             label="Recent scenarios"
             value={
               selected?.id ??
-              (summary ? 'draft' : selectedId === 'draft' && scenarios.length ? 'draft' : '')
+              (selectedId === 'demo'
+                ? 'demo'
+                : summary || (selectedId === 'draft' && scenarios.length)
+                  ? 'draft'
+                  : '')
             }
             disabled={loading || (!summary && scenarios.length === 0)}
             onChange={(event) => {
@@ -43,6 +47,9 @@ export function TopBar({ openMenu }: { openMenu: () => void }) {
           >
             {(summary || (selectedId === 'draft' && scenarios.length > 0)) && (
               <option value="draft">{summary ? run.name + ' · Setup' : 'Setup comparison'}</option>
+            )}
+            {(summary || scenarios.length > 0) && (
+              <option value="demo">Household offline demo</option>
             )}
             {scenarios.length === 0 && !summary && (
               <option value="">

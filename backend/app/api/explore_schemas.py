@@ -10,6 +10,7 @@ from app.domain.base import DomainModel, Fraction, NonNegative, Positive
 from app.domain.models import ComfortBand
 
 M11_ASSUMPTIONS_VERSION = "M11-v1"
+M12_ASSUMPTIONS_VERSION = "M12-v1"
 
 SmartStrategy = Literal["rules", "optimizer"]
 AssetSize = Annotated[float, Field(ge=0, le=10000, strict=True)]
@@ -103,8 +104,8 @@ class Upgrade(DomainModel):
 
 
 class Economics(DomainModel):
-    solar_price_per_kw: NonNegative = 175000
-    battery_price_per_kwh: NonNegative = 95000
+    solar_price_per_kw: NonNegative = 85000
+    battery_price_per_kwh: NonNegative = 55000
     discount_rate: Fraction = 0.08
     annual_degradation: Fraction = 0.01
     analysis_years: Annotated[int, Field(ge=1, le=50, strict=True)] = 20
@@ -140,6 +141,7 @@ class AdvisorOption(DomainModel):
     upgrade: Upgrade
     investment: NonNegative
     annual_savings: float | None
+    simple_payback_years: float | None = None
     discounted_payback_years: float | None
     payback_status: PaybackStatus
     days: tuple[AdvisorDay, ...]
@@ -150,6 +152,8 @@ class AdvisorResponse(ExploreResponse):
     economics: Economics
     options: tuple[AdvisorOption, ...]
     elapsed_seconds: NonNegative
+    total_options: int = 0
+    cache_hit: bool = False
 
 
 class AdvisorDefaults(DomainModel):

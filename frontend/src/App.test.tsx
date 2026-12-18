@@ -1,6 +1,6 @@
 import { render, screen, within, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { workspaceScreens } from './app/navigation';
 
@@ -14,15 +14,17 @@ function setup(scenarios: unknown[] = []) {
   vi.stubGlobal(
     'fetch',
     vi.fn<typeof fetch>((input) =>
-      Promise.resolve(
-        new Response(
-          JSON.stringify(
-            requestUrl(input).includes('/health')
-              ? { status: 'ok', service: 'heliomind-api' }
-              : { scenarios },
+      requestUrl(input) === '/api/demo'
+        ? Promise.resolve(new Response(null, { status: 404 }))
+        : Promise.resolve(
+            new Response(
+              JSON.stringify(
+                requestUrl(input).includes('/health')
+                  ? { status: 'ok', service: 'heliomind-api' }
+                  : { scenarios },
+              ),
+            ),
           ),
-        ),
-      ),
     ),
   );
 }
@@ -32,13 +34,26 @@ const saved = [
 ];
 
 describe('workspace shell', () => {
+  beforeAll(async () => {
+    // Keep cold chart and route compilation outside the focus assertions.
+    await Promise.all([
+      import('./features/analysis/TimelineExplorer'),
+      import('./features/explore/WhatIf'),
+      import('./features/explore/Resilience'),
+      import('./features/explore/Advisor'),
+      import('./features/reports/Reports'),
+    ]);
+  }, 20000);
   it('does not offer a non-working scenario action when the saved list is empty', async () => {
     setup();
     const user = userEvent.setup();
     render(<App />);
     await screen.findByText('API connected');
     await user.click(screen.getByRole('link', { name: 'Reports and Scenarios' }));
-    expect(screen.getByRole('button', { name: 'No saved scenarios yet' })).toBeDisabled();
+    expect(
+      await screen.findByText('Save two scenarios to compare them side by side.'),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Save scenario' })).toBeDisabled();
   });
   it('has all nine named navigation destinations, real health and honest empty state', async () => {
     setup();
@@ -62,11 +77,6 @@ describe('workspace shell', () => {
     );
   });
   it.each(workspaceScreens)('navigates to $label and moves focus to its heading', async (item) => {
-    // Test focus independently of cold module transformation in the test runner.
-    if (item.path === '/timeline') await import('./features/analysis/TimelineExplorer');
-    if (item.path === '/what-if') await import('./features/explore/WhatIf');
-    if (item.path === '/resilience') await import('./features/explore/Resilience');
-    if (item.path === '/advisor') await import('./features/explore/Advisor');
     setup();
     const user = userEvent.setup();
     render(<App />);

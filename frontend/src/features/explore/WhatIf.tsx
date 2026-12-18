@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnalysisFrame } from '../analysis/AnalysisFrame';
 import { useAnalysis } from '../analysis/analysis-context';
 import type { Analysis } from '../analysis/plan-data';
@@ -34,6 +34,25 @@ function Lab({
 }) {
   const [changes, setChanges] = useState<Changes>({});
   const [strategy, setStrategy] = useState(initialStrategy);
+  const [moving, setMoving] = useState(false);
+  const effectiveStrategy = moving ? 'rules' : strategy;
+  useEffect(() => {
+    if (!moving) return;
+    const release = () => {
+      setMoving(false);
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    window.addEventListener('keyup', release);
+    window.addEventListener('blur', release);
+    return () => {
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+      window.removeEventListener('keyup', release);
+      window.removeEventListener('blur', release);
+    };
+  }, [moving]);
+
   const peak = Math.max(
     0,
     ...[...data.site.tariff.weekday, ...data.site.tariff.weekend]
@@ -44,13 +63,40 @@ function Lab({
   const result = useExploreRequest(
     '/api/whatif',
     whatIfSchema,
-    JSON.stringify({ request: originalRequest(data), strategy, overrides: changes }),
-    250,
+    JSON.stringify({
+      request: originalRequest(data),
+      strategy: effectiveStrategy,
+      overrides: changes,
+    }),
+    moving ? 100 : 250,
   );
   const currency = data.site.tariff.currency;
   return (
     <>
-      <Card className="analysis-card">
+      <Card
+        className="analysis-card"
+        onPointerDownCapture={(event) => {
+          if (event.target instanceof HTMLInputElement && event.target.type === 'range')
+            setMoving(true);
+        }}
+        onKeyDownCapture={(event) => {
+          if (
+            event.target instanceof HTMLInputElement &&
+            event.target.type === 'range' &&
+            [
+              'ArrowLeft',
+              'ArrowRight',
+              'ArrowUp',
+              'ArrowDown',
+              'Home',
+              'End',
+              'PageUp',
+              'PageDown',
+            ].includes(event.key)
+          )
+            setMoving(true);
+        }}
+      >
         <div className="explore-heading">
           <h2>Change one input or combine changes</h2>
           <Button
@@ -174,6 +220,12 @@ function Lab({
           </>
         )}
       </Card>
+      {strategy === 'optimizer' && (
+        <p className="analysis-notice">
+          Rules previews slider movement. Release to run Optimizer. Each result names the strategy
+          that produced it.
+        </p>
+      )}
       <RequestState {...result} />
       {result.data && (
         <div className={result.stale ? 'previous-result' : ''} aria-busy={result.loading}>

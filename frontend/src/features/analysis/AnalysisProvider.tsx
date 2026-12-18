@@ -2,13 +2,18 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useScenarios } from '../../app/scenario-context';
 import { useWizard } from '../wizard/store';
-import { comparisonRequest, comparisonSchema, requestJSON } from '../../lib/planning-api';
+import {
+  comparisonRequest,
+  comparisonSchema,
+  PlanningError,
+  requestJSON,
+} from '../../lib/planning-api';
 import { modeSchema, type Mode } from '../../lib/domain';
 import { AnalysisContext } from './analysis-context';
 import { mapComparison, type Analysis, type Strategy } from './plan-data';
 
 export function AnalysisProvider({ children }: { children: ReactNode }) {
-  const { selected, loading: scenariosLoading } = useScenarios();
+  const { selected, selectedId, loading: scenariosLoading } = useScenarios();
   const { pathname } = useLocation();
   const { comparison, summary, site, run, phase } = useWizard();
   const [attempt, retry] = useState(0);
@@ -19,8 +24,11 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
     error: string | null;
   }>();
   const [override, setOverride] = useState<{ key: string; mode: Mode; original: Analysis }>();
-  const active = ['/', '/timeline', '/what-if', '/resilience', '/advisor'].includes(pathname);
-  const source = selected?.id ?? (summary ? 'draft:' + summary.input_hash : '');
+  const active = ['/', '/timeline', '/what-if', '/resilience', '/advisor', '/reports'].includes(
+    pathname,
+  );
+  const source =
+    selected?.id ?? (summary && selectedId !== 'demo' ? 'draft:' + summary.input_hash : 'demo');
   const requested = override?.key === source ? override : undefined;
   const key = source + '|' + (requested?.mode ?? 'original') + '|' + String(attempt);
   const current = snapshot?.key === key ? snapshot : null;
@@ -35,7 +43,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       };
     }
   }, [comparison]);
-  const local = !selected && !requested ? draft : null;
+  const local = source.startsWith('draft:') && !requested ? draft : null;
   const data = local?.data ?? current?.data ?? null;
   const error = local?.error ?? current?.error ?? null;
   const loading =
@@ -44,7 +52,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       (phase !== 'idle' && !selected) ||
       Boolean(source && !local && !current));
   useEffect(() => {
-    if (!active || !source || local || current) return;
+    if (!active || local || current || (scenariosLoading && !summary)) return;
     const controller = new AbortController();
     async function load() {
       try {
@@ -71,6 +79,8 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
           response = await requestJSON('/api/scenarios/' + encodeURIComponent(selected.id), {
             signal: controller.signal,
           });
+        } else if (source === 'demo') {
+          response = await requestJSON('/api/demo', { signal: controller.signal }, 120000);
         } else if (site) {
           response = await requestJSON(
             '/api/compare',
@@ -85,6 +95,15 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
         const mapped = mapComparison(comparisonSchema.parse(response));
         if (!controller.signal.aborted) setSnapshot({ key, data: mapped, error: null });
       } catch (error) {
+        if (
+          source === 'demo' &&
+          error instanceof PlanningError &&
+          error.status === 404 &&
+          !controller.signal.aborted
+        ) {
+          setSnapshot({ key, data: null, error: null });
+          return;
+        }
         if (!controller.signal.aborted)
           setSnapshot({
             key,
@@ -100,7 +119,19 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
     return () => {
       controller.abort();
     };
-  }, [active, source, local, current, key, requested, selected, site, run]);
+  }, [
+    active,
+    source,
+    local,
+    current,
+    key,
+    requested,
+    selected,
+    site,
+    run,
+    scenariosLoading,
+    summary,
+  ]);
   const mode = modeSchema.safeParse(requested?.mode ?? data?.comparison.metadata.mode);
   return (
     <AnalysisContext.Provider
@@ -111,7 +142,11 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
         mode: mode.success ? mode.data : null,
         strategy,
         changeStrategy,
-        name: selected?.name ?? data?.inputs.scenario.name,
+        name:
+          selected?.name ??
+          (data && source === 'demo'
+            ? data.inputs.scenario.name + ' · Offline demo'
+            : data?.inputs.scenario.name),
         retry: () => {
           retry((value) => value + 1);
         },

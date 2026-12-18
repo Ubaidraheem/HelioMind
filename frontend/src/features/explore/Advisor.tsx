@@ -6,14 +6,9 @@ import { Card } from '../../design/primitives/Card';
 import { Button } from '../../design/primitives/Button';
 import { SimulatedBadge } from '../../design/primitives/SimulatedBadge';
 import { Assumptions, Figure, RequestState } from './ExploreUI';
-import {
-  advisorSchema,
-  defaultsSchema,
-  originalRequest,
-  useExploreRequest,
-  type Economics,
-} from './explore-api';
+import { defaultsSchema, originalRequest, useExploreRequest, type Economics } from './explore-api';
 import { z } from 'zod';
+import { useAdvisorStream } from './advisor-stream';
 
 const statuses = {
   payback: 'Discounted payback',
@@ -25,7 +20,7 @@ const statuses = {
 const seasons = ['January', 'April', 'July', 'October'] as const;
 function Inputs({ data, defaults }: { data: Analysis; defaults: z.infer<typeof defaultsSchema> }) {
   const [body, setBody] = useState<string | null>(null);
-  const result = useExploreRequest('/api/advisor', advisorSchema, body);
+  const result = useAdvisorStream(body);
   const currency = data.site.tariff.currency;
   const costs = defaults.economics;
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -47,7 +42,9 @@ function Inputs({ data, defaults }: { data: Analysis; defaults: z.infer<typeof d
         battery_kwh: numeric('battery' + String(i)),
       }))
       .filter((option) => option.solar_kw > 0 || option.battery_kwh > 0);
-    setBody(JSON.stringify({ request: originalRequest(data), options, economics }));
+    const request = JSON.stringify({ request: originalRequest(data), options, economics });
+    if (body === request) result.retry();
+    else setBody(request);
   }
   return (
     <>
@@ -173,7 +170,13 @@ function Inputs({ data, defaults }: { data: Analysis; defaults: z.infer<typeof d
           </Button>
         </form>
       </Card>
-      <RequestState {...result} />
+      <RequestState {...result} loading={result.loading && !result.data} />
+      {result.loading && result.data && !result.stale && (
+        <p role="status">
+          Options ready {result.data.options.length} of {result.data.total_options}{' '}
+          <SimulatedBadge />
+        </p>
+      )}
       {result.data && (
         <div className={result.stale ? 'previous-result' : ''} aria-busy={result.loading}>
           <h2>Options ranked by discounted payback</h2>
@@ -197,6 +200,16 @@ function Inputs({ data, defaults }: { data: Analysis; defaults: z.infer<typeof d
                       <dt>Estimated annual gross-bill savings</dt>
                       <dd>
                         <Figure value={option.annual_savings} unit={currency + '/year'} />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Simple payback</dt>
+                      <dd>
+                        {option.simple_payback_years === null ? (
+                          'No payback'
+                        ) : (
+                          <Figure value={option.simple_payback_years} unit="years" />
+                        )}
                       </dd>
                     </div>
                     <div>
