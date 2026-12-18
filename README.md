@@ -2,7 +2,7 @@
 
 Smart energy orchestration for solar, batteries, and building comfort. The planned platform compares a baseline operator, transparent rules, and a linear-programming optimizer using reproducible simulations.
 
-**Current release: M9 — Setup wizard.** Open `/setup` for six editable, API-driven steps, a persistent browser draft, and a real four-strategy comparison. Zones and Appliances and Tariff and Weather reuse the same editors and draft; weather previews retain source and fallback provenance. Gross bills headline the result, beside comfort and unmet degree-hours; inventory credit and adjusted cost are separately labelled when they differ. The M8b slate/cyan design remains. M10 and later features retain honest empty states. All figures are simulated with perfect foresight. PDF remains the authorized `TODO M12`/501.
+**Current release: M10 — Dashboard and Timeline Explorer.** Run a four-strategy comparison through Setup, then open the Command Center to see simulated costs, comfort and energy KPIs. The Timeline Explorer shows the 96 decisions, supports two-strategy comparisons, and includes a comfort heatmap and appliance energy breakdown.
 
 ## Prerequisites
 
@@ -449,5 +449,4 @@ The script uses empty browser contexts, real API writes/comparisons and offline 
 refresh recovery and both peak-edit input methods, runs WCAG A/AA checks and deletes only the
 sites it created. From `backend`, regenerate test contracts with
 `uv run --locked python -m benchmarks.export_wizard_fixtures`, then format the resulting JSON
-with frontend Prettier. The Command Center link is ready for M10; its dashboard is not implemented
-by this checkpoint.
+with frontend Prettier. The wizard result links to the Command Center. See the [M10 dashboard and timeline report](docs/M10_ANALYSIS_REPORT.md) for measurements, screenshots and verification commands.

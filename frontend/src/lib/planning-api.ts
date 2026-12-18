@@ -62,7 +62,7 @@ export const summarySchema = z.strictObject({
     optimizer: strategySummarySchema,
   }),
 });
-const comparisonSchema = z.looseObject({
+export const comparisonSchema = z.looseObject({
   metadata: metadataSchema,
   input_hash: z.string(),
   inputs: z.record(z.string(), z.unknown()),

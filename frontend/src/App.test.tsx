@@ -1,4 +1,4 @@
-import { render, screen, within, act } from '@testing-library/react';
+import { render, screen, within, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import App from './App';
@@ -52,7 +52,7 @@ describe('workspace shell', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Command Center');
     expect(await screen.findByText('API connected')).toBeVisible();
     expect(screen.getByRole('combobox', { name: 'Recent scenarios' })).toBeDisabled();
-    expect(screen.getByText(/This view is not available yet/)).toBeVisible();
+    expect(await screen.findByText('Run your first comparison')).toBeVisible();
     expect(
       screen.getByText(/All figures are simulated, with perfect-foresight weather/),
     ).toBeVisible();
@@ -62,6 +62,8 @@ describe('workspace shell', () => {
     );
   });
   it.each(workspaceScreens)('navigates to $label and moves focus to its heading', async (item) => {
+    // Test focus independently of cold module transformation in the test runner.
+    if (item.path === '/timeline') await import('./features/analysis/TimelineExplorer');
     setup();
     const user = userEvent.setup();
     render(<App />);
@@ -70,7 +72,10 @@ describe('workspace shell', () => {
     const heading = await screen.findByRole('heading', { name: item.label, level: 1 });
     expect(heading).toBeVisible();
     expect(screen.getByRole('link', { name: item.label })).toHaveAttribute('aria-current', 'page');
-    if (item.path !== '/') expect(heading).toHaveFocus();
+    if (item.path !== '/')
+      await waitFor(() => {
+        expect(screen.getByRole('heading', { name: item.label, level: 1 })).toHaveFocus();
+      });
   });
   it('switches actual saved scenario context and preserves it across routes', async () => {
     setup(saved);
@@ -79,13 +84,13 @@ describe('workspace shell', () => {
     await screen.findByRole('option', { name: 'Saved school' });
     expect(screen.getByRole('combobox')).toHaveValue('one');
     await user.selectOptions(screen.getByRole('combobox'), 'two');
-    expect(screen.getByRole('heading', { name: 'Saved school' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Saved school' })).toBeVisible();
     expect(screen.getByRole('status', { name: 'Notifications' })).toHaveTextContent(
       'Switched to Saved school.',
     );
     await user.click(screen.getByRole('link', { name: 'Timeline Explorer' }));
     expect(screen.getByRole('combobox')).toHaveValue('two');
-    expect(screen.getByRole('heading', { name: 'Saved school' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Saved school' })).toBeVisible();
   });
   it('shows every primitive on the design route and provides an assumptions summary', async () => {
     setup();

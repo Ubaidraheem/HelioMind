@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { useContext } from 'react';
+import { ScenarioContext } from '../../app/scenario-context';
 import { AlertCircle, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { z } from 'zod';
 import { Card } from '../../design/primitives/Card';
@@ -23,6 +25,7 @@ function Figure({ label, value }: { label: string; value: string }) {
   );
 }
 export function ResultSummary({ summary }: { summary: ComparisonSummary }) {
+  const scenarios = useContext(ScenarioContext);
   const baseline = summary.results.baseline;
   const weather = z
     .looseObject({ fallback_reason: z.string().nullable() })
@@ -50,7 +53,13 @@ export function ResultSummary({ summary }: { summary: ComparisonSummary }) {
             A clearer view of your energy day.
           </h2>
         </div>
-        <Link to="/" className="button button-primary">
+        <Link
+          to="/"
+          className="button button-primary"
+          onClick={() => {
+            scenarios?.select('draft');
+          }}
+        >
           Open dashboard <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </div>

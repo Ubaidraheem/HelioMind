@@ -7,10 +7,10 @@
 - [x] User confirmed Phase 1 and supplied eight specification decisions.
 - [x] Phase 2: record decisions in `docs/ASSUMPTIONS.md` and prepare the M0-M12 checklist below.
 - [x] User approves the plan and explicitly proposed conventions, with deterministic shared scheduling, naive costed baseline SOC restoration, exact formulas, and continuous progress updates.
-- [ ] Phase 3: M0-M9 implemented and checked. Historical M5 cost miss addressed by M5c. M10-M12 require separate explicit proceed.
+- [ ] Phase 3: M0-M10 implemented and checked. M11 and M12 require separate explicit proceed.
 - [ ] Phase 4: after M12, run the complete suite, summarize release, and list improvements.
 
-M0-M8 and M4b/M5b/M5c/M8b are complete. M9 is complete at its verification checkpoint: six editable preset-driven steps, local draft persistence, shared configuration editors, and a real four-strategy result. M8b colors and all accepted numerical defaults/results remain unchanged. The only backend addition exposes the existing appliance catalog. M10 remains unstarted; stop after M9 and ask `Proceed to M10?`. Historical evidence remains below.
+M10 is complete. The Command Center and Timeline Explorer consume the four-strategy comparisons from Setup and saved API snapshots. M11 is the next checkpoint.
 
 ## Rules for every module
 
@@ -41,7 +41,7 @@ File lists include creates and explicit updates. Necessary package `__init__.py`
 - [x] M8 Design system and app shell (separate checkpoint; awaiting M9 authorization)
 - [x] M8b Color refinement (separate checkpoint; awaiting M9 authorization)
 - [x] M9 Setup wizard
-- [ ] M10 Dashboard and Timeline Explorer
+- [x] M10 Dashboard and Timeline Explorer
 - [ ] M11 What-If Lab, Resilience and Investment Advisor
 - [ ] M12 Reports, alerts, polish and release
 
@@ -548,17 +548,22 @@ Hosted CI has not run. Passing physical/tests checks does not imply the missed h
 
 ## M10: Dashboard and Timeline Explorer
 
-**Files:** Create `frontend/src/features/dashboard/{CommandCenter,KpiCards,StatusStrip,PlanSummary,ComfortHeatmap,ApplianceBreakdown}.tsx`; `frontend/src/features/timeline/{TimelineExplorer,PowerChart,SocChart,TemperatureChart,TariffBands,Scrubber,DecisionExplainer}.tsx`; chart adapters/formatters and dashboard/timeline tests. Update routes/hooks/progress.
+**Status:** Complete, 2026-12-18.
 
-**Key functions/components:** Real strategy switcher, animated simulated savings/peak/solar/carbon KPIs, status/summary, adjacent cost and comfort including violations/degree-hours. Synchronized 96-step power/SOC/zone-temperature charts, comfort bands, tariff shading, scrubber and selected-interval explainer. Show action, reason, supporting values, assumptions and feasibility/fallback. Heatmap and appliance breakdown reconcile to backend output; no invented client KPIs.
+The Command Center presents six animated simulated KPIs, separate bill and inventory figures, and first-interval status. The shared strategy and mode controls use all four API plans. Changing mode reruns the API comparison using the resolved weather and inputs and the chosen mode defaults.
 
-**Tests:** Fixture-to-chart/KPI consistency, strategy switch, zero/negative savings, no occupancy, infeasible/fallback states. Correct timestamp/interval selection, keyboard scrubber and chart/table alternatives. Profile 96 steps times three strategies on tablet/desktop and record responsiveness.
+Timeline Explorer uses a lazy Recharts route with 96-step load supply stacks, tariff shading, SOC and temperature plots, synchronized comparison and a keyboard scrubber. The explainer presents the selected action, reason code, explanation and readings, and explicitly handles missing details. The heatmap shows occupied comfort and the breakdown integrates served appliance energy. The API already supplies each field, so M10 has no backend changes.
 
-**Done when**
+**Files:** Added frontend analysis pages, context and data adapters under `frontend/src/features/analysis/`, component/data-mapping tests, and `frontend/scripts/verify-analysis.mjs`. Updated routing, scenario selection, wizard handoff, typed API exports, and Vite chunking. The report includes eight real browser screenshots and raw timings under `docs/assets/`.
 
-- [ ] Every interval is explainable; every number traces to output; cost/comfort remain visible together.
-- [ ] Charts stay responsive on the reference data.
-- [ ] Full tests/linters/type checks/build pass; commit `M10: Dashboard and Timeline Explorer`; stop.
+- [x] All figures trace to the four API plans. Gross bill, inventory credit and adjusted cost stay separate.
+- [x] Every selected interval is explainable. The browser verified mouse and keyboard selection, overlay, side-by-side comparison, and a real mode rerun.
+- [x] Production timeline reached its first chart in 637 ms at desktop and 581 ms at tablet with all four plans loaded. Overlay scrub median was 29.6/29.8 ms. Main JavaScript fell from 536.13 to 455.54 kB. The timeline loads separately.
+- [x] 668 pytest and 156 Vitest tests pass. Ruff, mypy, TypeScript, ESLint, Prettier and the production build pass. Browser checks and automated accessibility scans pass at both widths. Commit `M10: Dashboard and Timeline Explorer`.
+
+See [the M10 report](docs/M10_ANALYSIS_REPORT.md) for verification and reproduction details. With a Setup summary from a prior browser session the app can rerun the draft to recover the full plans. Online weather may refresh on that replay. Named API snapshots retain their original data.
+
+**User checkpoint:** Stop and ask `Proceed to M11?`.
 
 ## M11: What-If Lab, Resilience and Investment Advisor
 

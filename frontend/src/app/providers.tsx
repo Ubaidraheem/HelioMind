@@ -20,7 +20,9 @@ function ScenarioProvider({ children }: { children: ReactNode }) {
       .then((items) => {
         if (!active) return;
         setScenarios(items);
-        setSelectedId((id) => (items.some((item) => item.id === id) ? id : (items[0]?.id ?? '')));
+        setSelectedId((id) =>
+          id === 'draft' || items.some((item) => item.id === id) ? id : (items[0]?.id ?? ''),
+        );
       })
       .catch((reason: unknown) => {
         if (active)
@@ -47,6 +49,7 @@ function ScenarioProvider({ children }: { children: ReactNode }) {
       value={{
         scenarios,
         selected: scenarios.find((item) => item.id === selectedId),
+        selectedId,
         select: setSelectedId,
         loading,
         error,

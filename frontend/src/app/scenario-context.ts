@@ -4,6 +4,7 @@ import type { ScenarioOption } from '../lib/scenarios';
 export interface ScenarioContextValue {
   scenarios: ScenarioOption[];
   selected: ScenarioOption | undefined;
+  selectedId: string;
   select: (id: string) => void;
   loading: boolean;
   error: string | null;

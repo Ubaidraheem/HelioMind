@@ -1,0 +1,18 @@
+[
+  {
+    "device": "desktop",
+    "width": 1440,
+    "height": 1000,
+    "timelineMs": 636.6226999999999,
+    "scrubMedianMs": 29.600000001490116,
+    "scrubWorstMs": 38.3999999910593
+  },
+  {
+    "device": "tablet",
+    "width": 768,
+    "height": 1024,
+    "timelineMs": 581.1214,
+    "scrubMedianMs": 29.80000000447035,
+    "scrubWorstMs": 33.70000000298023
+  }
+]

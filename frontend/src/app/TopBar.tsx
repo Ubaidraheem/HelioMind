@@ -4,9 +4,11 @@ import { Button } from '../design/primitives/Button';
 import { Select } from '../design/primitives/Select';
 import { useToast } from '../design/primitives/toast-context';
 import { useScenarios } from './scenario-context';
+import { useWizard } from '../features/wizard/store';
 
 export function TopBar({ openMenu }: { openMenu: () => void }) {
-  const { scenarios, selected, select, loading, error, retry } = useScenarios();
+  const { scenarios, selected, selectedId, select, loading, error, retry } = useScenarios();
+  const { summary, run } = useWizard();
   const { notify } = useToast();
   return (
     <header className="topbar">
@@ -27,8 +29,11 @@ export function TopBar({ openMenu }: { openMenu: () => void }) {
           <Select
             id="scenario-switcher"
             label="Recent scenarios"
-            value={selected?.id ?? ''}
-            disabled={loading || scenarios.length === 0}
+            value={
+              selected?.id ??
+              (summary ? 'draft' : selectedId === 'draft' && scenarios.length ? 'draft' : '')
+            }
+            disabled={loading || (!summary && scenarios.length === 0)}
             onChange={(event) => {
               const value = event.currentTarget.value;
               select(value);
@@ -36,7 +41,10 @@ export function TopBar({ openMenu }: { openMenu: () => void }) {
               if (name) notify(`Switched to ${name}.`);
             }}
           >
-            {scenarios.length === 0 && (
+            {(summary || (selectedId === 'draft' && scenarios.length > 0)) && (
+              <option value="draft">{summary ? run.name + ' · Setup' : 'Setup comparison'}</option>
+            )}
+            {scenarios.length === 0 && !summary && (
               <option value="">
                 {loading
                   ? 'Loading scenarios…'
