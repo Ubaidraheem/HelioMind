@@ -606,6 +606,10 @@ See [the M11 report](docs/M11_EXPLORATION_REPORT.md) for the advisor table, simu
 
 See the [pre-push evidence](docs/README_RELEASE_REPORT.md) and the [verified results](docs/README_SIMULATION_RESULTS.md). Publication awaits explicit approval.
 
+## README author credit
+
+Updated the README at the user's request to credit Ubaid Raheem as the project's designer and developer. Verified the README links before publishing the documentation correction.
+
 ## Approved planning decisions
 
 The user approved all marked proposals in `docs/ASSUMPTIONS.md`: identical deterministic scheduling outside LP, naive costed baseline terminal restoration, thermal/occupancy tables and critical additions, comfort aggregation, tolerance, time boundaries, and demand-charge formula. Exact formulas and explicit scheduler limitations are recorded in the spec and README. Keep this file in sync with changes.

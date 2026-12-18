@@ -139,6 +139,6 @@ With Chrome and both local servers running, regenerate the screenshot gallery wi
 - Inventory credit estimates the value of remaining battery energy. Gross bills are reported separately.
 - Savings and payback are simulated estimates. Real outcomes depend on equipment, weather, tariffs, occupancy, and forecast quality.
 
-## Credits
+## Author
 
-Concept originally explored in a university buildathon by Iqra Sajid and team. This repository is a from-scratch reimplementation with an extended architecture by Ubaid Raheem.
+Designed and developed by **Ubaid Raheem**.
